@@ -24,7 +24,7 @@ The current public ToggleGroup stylesheet supplies a horizontal inline group, to
 
 ## Accessibility
 
-Use a named group and stable item values and names. Each enabled item is independently tabbable; Enter and Space activate it. Do not assume arrow-key or roving focus behavior. Keep disabled items inert and pressed state exposed. Native Web supplies static semantics and styling; coordinated selection is provided by the managed framework ports. Human assistive-technology acceptance remains separate from automated checks.
+Use a named group and stable item values and names. Each enabled item is independently tabbable; Enter and Space activate it. Do not assume arrow-key or roving focus behavior. Keep disabled items inert and pressed state exposed. Native `disabled` removes the item from sequential keyboard focus. Use `aria-disabled="true"` when a disabled command must remain discoverable by keyboard: managed ports reject its selection request, while consuming applications must guard any independent click handler. Both use disabled styling and the focusable form retains its focus indicator. Native Web supplies static semantics and styling; coordinated selection is provided by the managed framework ports. Human assistive-technology acceptance remains separate from automated checks.
 
 The React Studio uses the shared choice collection editor for labels, values, icons and disabled state. Add, remove or reorder choices while operating the actual pressed buttons. Changing to single selection retains only the first selected item in collection order; blank or duplicate authored values use unique item IDs and the generated source shows the resolved values. The demo limits its collection to two through six choices; the component does not impose that limit.
 

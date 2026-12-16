@@ -185,7 +185,7 @@ test('Button consolidates authored guidance and checked-in example links into it
   await expect(studio.getByRole('region',{name:'Generated React usage'})).toContainText('@vyrnforge/react/button');
 });
 
-test('Retired Button, Text and ToggleButton learning URLs resolve to the integrated workspace without JavaScript',async({browser},testInfo)=>{
+test('Retired Button, Text and Button-family group learning URLs resolve to the integrated workspace without JavaScript',async({browser},testInfo)=>{
   const context=await browser.newContext({javaScriptEnabled:false,viewport:{width:375,height:812}});
   try{
     const page=await context.newPage();
@@ -231,6 +231,26 @@ test('Retired Button, Text and ToggleButton learning URLs resolve to the integra
       expect((await page.request.get(href)).ok(),href).toBe(true);
     }
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
+    for (const [route, count, guidance] of [
+      ['components/toggle-group/',4,'@vyrnforge/react/toggle-group'],
+      ['patterns/button-group/',6,'Composition contract'],
+    ]) {
+      await page.goto('/next/react/'+route+'learn/');
+      await expect(page).toHaveURL(url=>url.pathname.endsWith('/next/react/'+route) && url.hash==='#studio-api');
+      await expect(page.locator('[data-vf-docs-learning-guide]')).toHaveCount(0);
+      const groupApi=page.locator('#studio-api');
+      await groupApi.locator(':scope > summary').click();
+      if(route.startsWith('components/')) await groupApi.getByText('Setup and usage reference',{exact:true}).click();
+      await expect(groupApi).toContainText(guidance);
+      await groupApi.getByText('Runnable examples',{exact:true}).click();
+      const examples=groupApi.getByRole('list',{name:'Runnable examples'});
+      await expect(examples.getByRole('link')).toHaveCount(count);
+      for(const link of await examples.getByRole('link').all()){
+        const href=await link.evaluate(el=>el.href);
+        expect((await page.request.get(href)).ok(),href).toBe(true);
+      }
+      expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
+    }
   }finally{await context.close();}
 });
 

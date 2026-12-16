@@ -24,7 +24,7 @@ import { Kbd } from '@vyrnforge/react/kbd';
 import { ToggleGroupRoot, ToggleGroupItem } from '@vyrnforge/react/toggle-group';
 import { importLine, label, flag, attribute, content, markup, snippet, iconImports, measurementSpecimen, studioMediaProps, studioMediaAttributes, studioMediaRules } from './helpers.tsx';
 
-import type { Configuration, CollectionItem } from '../../../../../playground-config.mjs';
+import type { Configuration, CollectionItem, Field } from '../../../../../playground-config.mjs';
 import type { StudioAdapter } from '../model.ts';
 type PreviewProps = ComponentProps<StudioAdapter['Preview']>;
 type TextConfig = Configuration & { as: TextElement; variant: TextVariant; tone: TextTone | 'inherit'; label: string; abbreviationTitle: string; dateTime: string };
@@ -32,7 +32,7 @@ type CodeConfig = Configuration & { presentation: 'block' | 'inline'; label: str
 type IconConfig = Configuration & Required<Pick<IconProps, 'size' | 'variant' | 'shape' | 'tone' | 'label'>> & { icon: keyof typeof studioIcons };
 type ImageConfig = Configuration & { aspectRatio: string; objectFit: NonNullable<CSSProperties['objectFit']>; objectPosition: string; decorative: boolean; alt: string; width: number };
 type LayoutConfig = Configuration & Required<Pick<FlowProps<'div'>, 'direction' | 'wrap' | 'gap' | 'align' | 'justify'>> & { mode: 'flow' | 'grid'; minItemSize: string };
-type ToggleConfig = Configuration & { type: 'single' | 'multiple'; controlled: boolean; artwork: string; size: string; groupName: string; items: readonly CollectionItem[] };
+type ToggleConfig = Configuration & { type: 'single' | 'multiple'; controlled: boolean; requiredSelection: boolean; artwork: string; size: string; groupName: string; items: readonly CollectionItem[] };
 
 export const textPlayground = {
   recipeUnit: 'component:text',
@@ -172,7 +172,7 @@ function toggleChoices(c: ToggleConfig) {
     used.add(value);
     const iconPath = item.values.icon === 'heart' || item.values.icon === 'bookmark' || item.values.icon === 'user' ? item.values.icon : 'check';
     return { id:item.id, value, label:String(item.values.label ?? '').trim() || 'Choice ' + (index + 1),
-      disabled:item.values.disabled === true, selected:item.values.selected === true, iconPath,
+      disabled:item.values.disabled === true, ariaDisabled:item.values.ariaDisabled === true, selected:item.values.selected === true, iconPath,
       icon:studioIcons[iconPath]?.[0], symbol:studioIcons[iconPath]?.[1],
       adjusted:value !== String(item.values.value ?? '').trim() };
   });
@@ -180,11 +180,18 @@ function toggleChoices(c: ToggleConfig) {
 function reconcileToggleChoices(items: readonly CollectionItem[], c: Configuration) {
   if (c.type === 'multiple') return items;
   let selected = false;
-  return items.map(item => {
+  const reconciled=items.map(item => {
     if (!item.values.selected) return item;
     if (!selected) { selected = true; return item; }
     return { ...item, values: { ...item.values, selected:false } };
   });
+  // Required selection is consumer policy, not a component prop. Establish
+  // one initial value, preferring an enabled choice when available.
+  if (!selected && c.controlled && c.requiredSelection) {
+    const first = reconciled.find(item=>!item.values.disabled && !item.values.ariaDisabled) ?? reconciled[0];
+    return reconciled.map(item=>item.id===first?.id?{...item,values:{...item.values,selected:true}}:item);
+  }
+  return reconciled;
 }
 function groupValue(c: ToggleConfig, items: ReturnType<typeof toggleChoices>) {
   const selected = items.filter(item => item.selected).map(item => item.value);
@@ -204,6 +211,8 @@ function ToggleGroupPreview({config,update,report}:PreviewProps) {
     setSnapshot({observed:signature(value),initial:value,revision:snapshot.revision+1});
   }
   const onValueChange = (next: string | string[]) => {
+    report?.('onValueChange',{value:next});
+    if (c.controlled && c.type==='single' && c.requiredSelection && next==='') return;
     const selected = new Set(Array.isArray(next) ? next : next ? [next] : []);
     const ids = new Set(items.filter(item => selected.has(item.value)).map(item => item.id));
     const nextItems = c.items.map(item => ({...item,values:{...item.values,selected:ids.has(item.id)}}));
@@ -211,14 +220,13 @@ function ToggleGroupPreview({config,update,report}:PreviewProps) {
     const observed = c.type==='single'?ordered[0]??'':ordered;
     setSnapshot(previous=>({...previous,observed:signature(observed)}));
     update('items', nextItems);
-    report?.('onValueChange',{value:next});
   };
   const choiceProps = Array.isArray(value)
     ? {type:'multiple' as const,...(c.controlled?{value}:{defaultValue:Array.isArray(snapshot.initial)?snapshot.initial:value})}
     : {type:'single' as const,...(c.controlled?{value}:{defaultValue:typeof snapshot.initial==='string'?snapshot.initial:value})};
   return <Flow gap="sm" align="center">
     <ToggleGroupRoot key={snapshot.revision} {...choiceProps} aria-label={groupName(c)} data-vf-control-size={c.size === 'inherit' ? undefined : c.size} onValueChange={onValueChange}>
-      {items.map(item => <ToggleGroupItem key={item.id} value={item.value} disabled={item.disabled}
+      {items.map(item => <ToggleGroupItem key={item.id} value={item.value} disabled={item.disabled} aria-disabled={item.ariaDisabled || undefined}
         {...(iconOnly ? { 'data-vf-icon-only': '', 'aria-label': item.label } : {})}>
         {c.artwork !== 'none' ? <Icon icon={item.icon} /> : null}{iconOnly ? null : item.label}
       </ToggleGroupItem>)}
@@ -226,11 +234,17 @@ function ToggleGroupPreview({config,update,report}:PreviewProps) {
     {items.some(item => item.adjusted) ? <Text role="status" variant="body-sm" tone="secondary">Blank or duplicate values use a unique item ID in the preview and generated source.</Text> : null}
   </Flow>;
 }
+const toggleGroupConfiguration=resolveStudioConfiguration(toggleGroupStudio.configuration);
+const toggleGroupFields=toggleGroupConfiguration.fields.map((field:Field)=>field.kind==='collection' && field.key==='items'
+  ? {...field,itemFields:field.itemFields?.map((member:Field)=>member.key==='ariaDisabled'
+    ? {...member,available:(item:Configuration)=>item.disabled!==true,hideWhenUnavailable:true}:member)}
+  : field);
 export const toggleGroupPlayground = {
   recipeUnit: 'component:toggle-group',
   studio: true,
   reportsValueChanges: true,
-  ...bindStudioConfiguration(resolveStudioConfiguration(toggleGroupStudio.configuration), {
+  ...bindStudioConfiguration({...toggleGroupConfiguration,fields:toggleGroupFields}, {
+    requiredSelection:{available:(c:Configuration)=>c.type==='single' && c.controlled===true,hideWhenUnavailable:true},
     items: { normalizeItems: reconcileToggleChoices },
   }),
   Preview: ToggleGroupPreview,
@@ -241,8 +255,8 @@ export const toggleGroupPlayground = {
     const initial = JSON.stringify(groupValue(c,items));
     return snippet([...(c.controlled?["import { useState } from 'react';"]:[]),importLine('ToggleGroupRoot, ToggleGroupItem','toggle-group'),
       ...(c.artwork !== 'none' ? items.flatMap(item=>iconImports(item.symbol,item.iconPath)) : [])],
-      markup('ToggleGroupRoot',[attribute('type',c.type),c.controlled?'value={value}':'defaultValue={'+initial+'}',c.controlled?'onValueChange={setValue}':'',attribute('aria-label',groupName(c)),attribute('data-vf-control-size',c.size,'inherit')],
-        items.map(item=>markup('ToggleGroupItem',[attribute('value',item.value),flag('disabled',item.disabled),
+      markup('ToggleGroupRoot',[attribute('type',c.type),c.controlled?'value={value}':'defaultValue={'+initial+'}',c.controlled?(c.requiredSelection&&c.type==='single'?'onValueChange={next => { if (next) setValue(next); }}':'onValueChange={setValue}') : '',attribute('aria-label',groupName(c)),attribute('data-vf-control-size',c.size,'inherit')],
+        items.map(item=>markup('ToggleGroupItem',[attribute('value',item.value),flag('disabled',item.disabled),item.ariaDisabled?'aria-disabled={true}':'',
           iconOnly ? attribute('data-vf-icon-only','') : '',iconOnly ? attribute('aria-label',item.label) : ''],
           [c.artwork !== 'none' ? '<Icon icon={'+item.symbol+'} />' : '',iconOnly ? '' : content(item.label)].filter(Boolean).join('\n'))).join('\n')),
       c.controlled?{setup:['const [value, setValue] = useState'+(c.type==='multiple'?'<string[]>':'<string>')+'('+initial+');']}:{});
