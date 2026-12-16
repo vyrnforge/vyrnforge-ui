@@ -21,6 +21,12 @@
         "contract": "layout.modal-scroll-example"
       },
       {
+        "contract": "overlay.modal-initial-focus-example"
+      },
+      {
+        "contract": "overlay.modal-dismiss-request-example"
+      },
+      {
         "contract": "overlay.modal-backdrop-dismiss"
       },
       {
@@ -59,7 +65,7 @@
       },
       {
         "label": "Behavior",
-        "keys": ["backdropDismiss", "placement"]
+        "keys": ["backdropDismiss", "initialFocus", "preventIncidentalDismissal", "placement"]
       }
     ],
     "presets": [

@@ -33,6 +33,27 @@
         "contract": "forms.full-label-placement"
       },
       {
+        "contract": "typography.editor-alignment"
+      },
+      {
+        "contract": "forms.field-prefix"
+      },
+      {
+        "contract": "forms.field-suffix"
+      },
+      {
+        "kind": "boolean",
+        "key": "selectedArtwork",
+        "label": "Selected value artwork",
+        "default": false
+      },
+      {
+        "kind": "boolean",
+        "key": "disabledOption",
+        "label": "Disabled Singapore option",
+        "default": false
+      },
+      {
         "kind": "choice",
         "key": "valueFont",
         "label": "Value font (px)",
@@ -378,7 +399,7 @@
     "sections": [
       {
         "label": "Appearance",
-        "keys": ["fieldSize", "variant", "fullWidth", "labelPlacement", "leadingIcon"]
+        "keys": ["fieldSize", "variant", "fullWidth", "labelPlacement", "textAlign", "leadingIcon", "prefix", "suffix"]
       },
       {
         "label": "Field",
@@ -386,11 +407,11 @@
       },
       {
         "label": "Selection",
-        "keys": ["multiple", "freeSolo", "clearable", "openOnFocus", "closeOnSelect"]
+        "keys": ["multiple", "freeSolo", "clearable", "openOnFocus", "closeOnSelect", "selectedArtwork"]
       },
       {
         "label": "Options",
-        "keys": ["rich", "customRow", "grouped", "hideSelectedOptions", "optionPadding", "listGap"]
+        "keys": ["rich", "customRow", "grouped", "disabledOption", "hideSelectedOptions", "optionPadding", "listGap"]
       },
       {
         "label": "Popup",
@@ -447,6 +468,17 @@
           "popupMinWidth": "240px",
           "maxPopupWidth": "320px",
           "maxPopupHeight": "160px"
+        }
+      },
+      {
+        "label": "Affixes and option availability",
+        "values": {
+          "textAlign": "end",
+          "prefix": "Region:",
+          "suffix": "ISO",
+          "initial": "id",
+          "selectedArtwork": true,
+          "disabledOption": true
         }
       },
       {
