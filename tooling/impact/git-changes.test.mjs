@@ -4,7 +4,7 @@ import { execFileSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { changedPathsFromGit, changedPathsFromLocal, resolvePrValidationBase } from './git-changes.mjs';
+import { changedPathsFromGit, changedPathsFromLocal, modifiedPathsFromGit, resolvePrValidationBase } from './git-changes.mjs';
 import { selectMainBaseline } from './main-baseline.mjs';
 
 test('committed and staged ownership renames include both deletion and addition', () => {
@@ -28,10 +28,12 @@ test('committed and staged ownership renames include both deletion and addition'
     git('commit', '-qm', 'move');
     const head = git('rev-parse', 'HEAD');
     assert.deepEqual(changedPathsFromGit(base, head, root).sort(), [newPath, oldPath].sort());
+    assert.deepEqual(modifiedPathsFromGit(base, head, root), []);
     rmSync(path.join(root, newPath));
     git('add', '-A');
     git('commit', '-qm', 'delete');
     assert.deepEqual(changedPathsFromGit(head, git('rev-parse', 'HEAD'), root), [newPath]);
+    assert.deepEqual(modifiedPathsFromGit(head, git('rev-parse', 'HEAD'), root), []);
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
@@ -88,6 +90,7 @@ test('Git change discovery retains exact committed, staged, unstaged and untrack
     git('add', '-A');
     git('commit', '-qm', 'remaining paths');
     assert.deepEqual(changedPathsFromGit(base, git('rev-parse', 'HEAD'), root).sort(), [committed, staged, unstaged, untracked].sort());
+    assert.deepEqual(modifiedPathsFromGit(base, git('rev-parse', 'HEAD'), root), [unstaged]);
   } finally {
     rmSync(root, { recursive: true, force: true });
   }

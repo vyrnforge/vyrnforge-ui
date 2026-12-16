@@ -55,6 +55,7 @@ export function createSemanticImpact(paths, options = {}) {
     unknownPaths: new Set(),
     browserOnlySupportPaths: new Set(),
     ssrOnlyPackages: null,
+    typeOnlyProjects: null,
     repositoryWide: false,
   };
   addReason(state.reasons, 'evidence:architecture', 'repository invariants are always part of validation');
@@ -63,6 +64,23 @@ export function createSemanticImpact(paths, options = {}) {
   if (broadModes.has(mode) || options.forceBroad) {
     broaden(state, discovery, options.forceBroad ? 'No trustworthy successful main ancestor; broad recovery is required' : `${mode} is an explicit broad safety-net tier`);
     selectReferencedPatternEvidence(state, discovery, paths);
+    return finishImpact(paths, mode, discovery, state);
+  }
+
+  // Only modified, compiler-owned leaf witnesses may bypass runtime evidence.
+  // The Git comparison must prove existence on both sides; path-only/local
+  // diagnostics cannot authorize this narrow execution.
+  if (paths.some(isTypeWitnessPath)) {
+    const projects = isolatedTypeProjects(discovery, paths, options.modifiedPaths);
+    if (projects) {
+      state.typeOnlyProjects = projects;
+      if (projects.includes('@vyrnforge/react')) state.packages.add('react');
+      for (const project of projects) {
+        addReason(state.reasons, 'typecheck:' + project, 'modified independent compiler-owned type witness; runtime evidence is not applicable');
+      }
+      return finishImpact(paths, mode, discovery, state);
+    }
+    broaden(state, discovery, 'new, deleted, mixed or unproven type witness change requires broad assurance');
     return finishImpact(paths, mode, discovery, state);
   }
 
@@ -82,6 +100,29 @@ export function createSemanticImpact(paths, options = {}) {
   for (const filePath of paths) classifyPath(state, discovery, filePath, isolatedDocsToolingRetirement);
   selectReferencedPatternEvidence(state, discovery, paths);
   return finishImpact(paths, mode, discovery, state);
+}
+
+const reactTypeWitness = /^packages\/react\/test\/components\/(?:[\w-]+\/)*api\.types\.ts$/;
+const productTypeWitness = /^product\/components\/(?:[\w-]+\/)+test\/conformance\/public-api\.types\.ts$/;
+const isTypeWitnessPath = file => reactTypeWitness.test(file) || productTypeWitness.test(file);
+
+function isolatedTypeProjects(discovery, paths, modifiedPaths) {
+  if (!modifiedPaths || !paths.length) return null;
+  const modified = new Set(modifiedPaths);
+  const projects = new Set();
+  for (const file of paths) {
+    if (!modified.has(file) || !repositoryFileExists(file)) return null;
+    if (reactTypeWitness.test(file)) {
+      projects.add('@vyrnforge/react');
+    } else if (productTypeWitness.test(file)) {
+      const owned = componentForOwnedPath(discovery, file);
+      if (owned?.area !== 'product' || file !== owned.root + 'test/conformance/public-api.types.ts') return null;
+      projects.add('product-conformance');
+    } else {
+      return null;
+    }
+  }
+  return [...projects].sort();
 }
 
 function selectReferencedPatternEvidence(state, discovery, paths) {
@@ -558,6 +599,7 @@ function finishImpact(paths, mode, discovery, state) {
     browserScopes,
     browserSpecFiles,
     ssrOnlyPackages: state.ssrOnlyPackages,
+    typeOnlyProjects: state.typeOnlyProjects,
     packageTestFiles: isolatedPackageTestFiles(paths, state),
     docsBrowserFiles,
     docsSourceTestFiles,
@@ -576,7 +618,7 @@ function finishImpact(paths, mode, discovery, state) {
       // Component execution is independent of Reference page evidence. In
       // particular owner-local docs/examples may name a component without
       // changing its implementation or requiring its unit/browser suite.
-      componentsRequired: state.repositoryWide
+      componentsRequired: state.typeOnlyProjects !== null || state.repositoryWide
         || [...state.packages].some((name) => Boolean(packageDefinition(name)))
         || state.ownedUnits.size > 0
         || state.evidence.has('browser')

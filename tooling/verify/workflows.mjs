@@ -113,6 +113,10 @@ forbidText(sources.targeted, 'pnpm lint:l5', 'product lint must run through Nx, 
 requireText(sources.targeted, 'nx run-many -t lint,typecheck,test,build --exclude=docs', 'repository-wide impact must execute broad non-Pages validation');
 requireText(sources.targeted, "needs.plan.outputs.repository_wide == 'true'", 'repository-wide evidence must not degrade to Nx affected');
 requireText(sources.targeted, 'nx affected -t lint,typecheck,test,build --exclude=docs,repository-tooling', 'component affected execution must exclude independently owned Pages and tooling evidence');
+requireText(sources.targeted, "needs.plan.outputs.type_only_projects != 'null'", 'type-only evidence must execute the explicit compiler lane');
+requireText(sources.targeted, "needs.plan.outputs.type_only_projects == 'null'", 'generic affected execution must not duplicate type-only evidence');
+requireText(sources.targeted, 'VF_TYPE_PROJECTS: ${{ needs.plan.outputs.type_only_projects }}', 'type-only executor must consume the planned project scope');
+requireText(sources.targeted, 'pnpm exec nx run-many -t lint,typecheck --projects="$projects" --skip-nx-cache', 'type witnesses must execute real owning compilers and their build prerequisites');
 requireText(sources.targeted, "needs.plan.outputs.package_test_files == 'null'", 'generic affected execution must not duplicate isolated package evidence');
 requireText(sources.targeted, 'VF_PACKAGE_TEST_FILES: ${{ needs.plan.outputs.package_test_files }}', 'isolated package executor must consume the planned test scope');
 requireText(sources.targeted, 'pnpm exec nx run-many -t lint,typecheck,build --projects="$projects"', 'isolated package tests retain owning package prerequisites');

@@ -167,7 +167,10 @@ export function logicalValidationScopes(state, discovery, browserScopes, package
       choose('pure-core', `${unit.node} is renderer-neutral Core-owned evidence`, unit.node);
     }
   }
-  for (const packageName of state.packages) {
+  for (const project of state.typeOnlyProjects ?? []) {
+    choose('type-level', 'modified independent type witness requires its owning compiler', project.replace('@vyrnforge/', ''));
+  }
+  for (const packageName of state.typeOnlyProjects ? [] : state.packages) {
     const definition = packageDefinition(packageName);
     if (definition?.role === 'framework-port') {
       choose('port-integration', `${packageName} framework-port surface is affected`, packageName);
@@ -215,6 +218,7 @@ export function logicalValidationScopes(state, discovery, browserScopes, package
 
 export function executionPrerequisites(state, browserScopes, packageArtifactPackages, docsBuildRequired = state.evidence.has('docs')) {
   const prerequisites = new Set(['dependencies']);
+  for (const project of state.typeOnlyProjects ?? []) prerequisites.add('typecheck:' + project);
   for (const scope of browserScopes) {
     prerequisites.add('browser-runtime');
     prerequisites.add(`build:${scope.port}`);
