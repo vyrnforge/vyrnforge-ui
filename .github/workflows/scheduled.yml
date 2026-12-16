@@ -1,6 +1,7 @@
 name: Scheduled Assurance
 
 on:
+  pull_request:
   # Revalidate broad assurance when its own orchestration changes on main.
   push:
     branches: [main]
@@ -15,7 +16,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: scheduled-assurance
+  group: scheduled-assurance-diagnostic-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
