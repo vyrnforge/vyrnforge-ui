@@ -1223,6 +1223,7 @@ test('Modal family shares the compact workspace on every focused route', async (
         await expect(modal.getByRole('group',{name:'Task content',exact:true})).toBeFocused();
         await page.keyboard.press('Escape');
         await expect(modal).toBeVisible();
+        await modal.screenshot({path:testInfo.outputPath('dialog-content-focus-dismissal-policy.png'),animations:'disabled'});
         await modal.getByRole('button',{name:'Close',exact:true}).click();
         await expect(modal).toBeHidden();
         await expect(trigger).toBeFocused();

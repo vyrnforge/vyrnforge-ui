@@ -254,11 +254,12 @@ test('Retired Button, Text, Slider, Dialog and Button-family group learning URLs
         expect((await page.request.get(href)).ok(),href).toBe(true);
       }
       expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
+      await examples.screenshot({path:testInfo.outputPath('integrated-reference-'+route.split('/')[1]+'.png'),animations:'disabled'});
     }
   }finally{await context.close();}
 });
 
-test('AppShell integrated API preserves published examples, source and unpublished scenarios without JavaScript',async({browser})=>{
+test('AppShell integrated API preserves published examples, source and unpublished scenarios without JavaScript',async({browser},testInfo)=>{
   const context=await browser.newContext({javaScriptEnabled:false,viewport:{width:390,height:844}});
   try {
     const page=await context.newPage();
@@ -285,6 +286,9 @@ test('AppShell integrated API preserves published examples, source and unpublish
       expect((await page.request.get(href)).ok(),href).toBe(true);
     }
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
+    await adaptive.getByText('View companion CSS',{exact:true}).click();
+    await examples.screenshot({path:testInfo.outputPath('app-shell-integrated-examples.png'),animations:'disabled'});
+    await unpublished.screenshot({path:testInfo.outputPath('app-shell-unpublished-scenarios.png'),animations:'disabled'});
   } finally { await context.close(); }
 });
 
