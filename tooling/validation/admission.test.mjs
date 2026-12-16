@@ -1,7 +1,7 @@
 import { strict as assert } from 'node:assert';
 import { test } from 'vitest';
 import { verifyEvidence, verifyPolicy } from './admission.mjs';
-import { makeMergeGroupReceipt, verifyArtifactInventory } from './integration-receipt.mjs';
+import { makeMergeGroupReceipt, verifyArtifactInventory, verifyReadinessEvidence } from './integration-receipt.mjs';
 
 const context = { revision: 'a'.repeat(40), runId: '100', runAttempt: '1', targetedResult: 'success', policyResult: 'success' };
 function fixture(browser = false) {
@@ -130,4 +130,22 @@ test('queue admission accepts only exact active group and complete group-specifi
   const artifacts = ['semantic-impact-merge-group-attempt-1', 'validation-summary-merge-group-attempt-1'].map((name, index) => ({ name, id: index + 1, expired: false, size_in_bytes: 10, digest: 'sha256:' + 'a'.repeat(64) }));
   assert.equal(verifyArtifactInventory(plan, artifacts, 1).length, 2);
   assert.throws(() => verifyArtifactInventory(plan, artifacts.map(item => ({ ...item, name: item.name.replace('merge-group', 'pr') })), 1));
+});
+
+test('parallel readiness independently rejects failed, stale or divergent evidence before issuing a receipt', () => {
+  const { plan, report } = fixture();
+  assert.deepEqual(verifyReadinessEvidence(plan, report, structuredClone(plan), context), ['success', 'success', 'success']);
+  for (const mutate of [
+    (p, r, q) => { q.changedPaths = ['different.ts']; },
+    (p, r) => { r.runAttempt = '2'; },
+    (p, r) => { r.validation.evidence[0].result = 'failure'; },
+    (p, r) => { r.validation.evidence[1].result = 'cancelled'; },
+    (p, r) => { r.validation.evidence.pop(); },
+  ]) {
+    const { plan, report } = fixture();
+    const recomputed = structuredClone(plan);
+    mutate(plan, report, recomputed);
+    assert.throws(() => verifyReadinessEvidence(plan, report, recomputed, context));
+  }
+  assert.throws(() => verifyReadinessEvidence(plan, report, structuredClone(plan), { ...context, targetedResult: 'cancelled' }));
 });

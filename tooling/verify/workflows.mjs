@@ -231,6 +231,10 @@ for (const selector of ['docs_required', 'package_artifacts_required', 'release_
   forbidText(sources.targeted, "needs.plan.outputs." + selector + " == 'true' && !inputs.reuse_admitted_evidence", 'compiler evidence reuse must not suppress independent ' + selector);
 }
 requireText(sources.pr, 'needs: [policy-integrity, applicable-change-evidence, candidate-integration-readiness]', 'temporary compatibility bridge must enforce V2 admission');
+const readiness = sources.pr.slice(sources.pr.indexOf('  candidate-integration-readiness:'));
+requireText(readiness, 'needs: targeted-validation', 'readiness must run alongside independent policy/evidence checks');
+requireText(readiness, 'test-results/admission-recomputed.json', 'parallel readiness must independently recompute policy evidence');
+forbidText(readiness, 'needs.policy-integrity.result', 'readiness must not serialize on a separate policy runner');
 requireText(sources.broad, 'uses: ./.github/workflows/_browser-validation.yml', 'Broad browser evidence must reuse shared prerequisites');
 requireText(sources.broad, 'chromium firefox webkit', 'Broad assurance must retain all engines');
 requireText(sources.broad, 'scopes_json: ${{ needs.plan.outputs.browser_scopes }}', 'Broad browser execution must consume discovered scopes');
