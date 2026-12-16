@@ -725,6 +725,12 @@ async function chooseDistantStudioOption(page, option) {
       wheelX, wheelY, wheelInside: right > left && bottom > top &&
         popup.contains(document.elementFromPoint(wheelX, wheelY)),
       scrollTop: popup.scrollTop, scrollHeight: popup.scrollHeight, clientHeight: popup.clientHeight,
+      label: node.getAttribute('aria-label'),
+      area: getComputedStyle(popup).positionArea,
+      maxBlockSize: getComputedStyle(popup).maxBlockSize,
+      placementFallbacks: getComputedStyle(popup).positionTryFallbacks,
+      popupBounds: bounds.toJSON(), optionBounds: target.toJSON(),
+      activeOption: document.activeElement?.getAttribute('aria-label'),
       delta: target.top + target.height / 2 - (top + bottom) / 2,
     };
   });
@@ -737,10 +743,16 @@ async function chooseDistantStudioOption(page, option) {
     const before = state.scrollTop;
     await page.mouse.move(state.wheelX, state.wheelY);
     await page.mouse.wheel(0, delta);
-    await expect.poll(async () => {
-      const next = await geometry();
-      return next.hit || (next.scrollTop - before) * Math.sign(delta) > 0.5;
-    }, { message: 'wheel input must advance the popup toward the distant option' }).toBe(true);
+    try {
+      await expect.poll(async () => {
+        const next = await geometry();
+        return next.hit || (next.scrollTop - before) * Math.sign(delta) > 0.5;
+      }, { message: 'wheel input must advance the popup toward the distant option' }).toBe(true);
+    } catch (error) {
+      throw new Error('Distant option wheel progress failed: ' + JSON.stringify({
+        before: state, after: await geometry(), delta,
+      }), { cause: error });
+    }
     state = await geometry();
   }
   expect(state.hit, 'distant option must expose a real pointer hit target').toBe(true);
