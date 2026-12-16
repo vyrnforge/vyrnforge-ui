@@ -1,4 +1,4 @@
-name: Isolated popup wheel comparison
+name: Isolated Select placement and focus diagnosis
 on:
   push:
     branches: [quality/2074-popup-diagnosis]
@@ -11,34 +11,28 @@ concurrency:
   group: sqa-2074-popup-diagnosis
   cancel-in-progress: true
 jobs:
-  wheel-comparison:
+  placement-comparison:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
-        mode: [headless, headed]
+        engine: [chromium, webkit]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - uses: ./.github/actions/validation-dependencies
       - run: pnpm exec nx run-many -t lint,build --projects=docs
-      - run: pnpm exec playwright install --with-deps webkit
-      - name: Compare native and real Studio wheel behavior
+      - run: pnpm exec playwright install --with-deps ${{ matrix.engine }}
+      - name: Compare actual Select placement and user input
         env:
           VF_DOCS_BROWSER_FILES: '["apps/docs/test/browser/react-component-families.spec.mjs"]'
           VF_BROWSER_FRESH_SERVER: 'true'
-          MODE: ${{ matrix.mode }}
-        run: |
-          args=(--config apps/docs/playwright.config.mjs --project=webkit --workers=1 --grep 'Typography family shares the integrated workspace|Popup wheel control')
-          if [ "$MODE" = headed ]; then
-            xvfb-run --auto-servernum pnpm exec playwright test "${args[@]}" --headed
-          else
-            pnpm exec playwright test "${args[@]}"
-          fi
+          ENGINE: ${{ matrix.engine }}
+        run: pnpm exec playwright test --config apps/docs/playwright.config.mjs --project="$ENGINE" --workers=1 --grep 'Select placement isolation'
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
-          name: popup-wheel-${{ matrix.mode }}-${{ github.run_id }}-attempt-${{ github.run_attempt }}
+          name: placement-${{ matrix.engine }}-${{ github.run_id }}-attempt-${{ github.run_attempt }}
           path: |
             test-results/docs-playwright-results
             test-results/docs-playwright-report

@@ -777,6 +777,112 @@ for (const anchored of [false, true]) {
   });
 }
 
+// Isolated experiment only. None of these runtime overrides belong in the product.
+for (const variant of ['baseline', 'primary-fit', 'top-fit', 'static-control', 'no-motion']) {
+  for (const gesture of ['wheel', 'keyboard']) {
+    test('Select placement isolation: ' + variant + ' / ' + gesture, async ({ page }, testInfo) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/next/react/components/text/');
+  const studio = page.locator('[data-vf-docs-family-studio]');
+  const choices = studio.getByRole('group', { name: 'Typography capability' });
+  const properties = studio.getByRole('region', { name: 'Properties', exact: true });
+  await expect(page.locator('[data-vf-docs-workspace-shell]')).toHaveCount(1);
+  await expect(page.getByRole('navigation', { name: 'On this page' })).toHaveCount(0);
+  await expect(studio).toHaveAttribute('data-vf-docs-family-rail', '');
+  await expect(studio.locator('[data-vf-docs-preview-header]')).toHaveCount(1);
+  await expect(studio.getByRole('radiogroup', { name: 'Quick preview width' })).toHaveCount(1);
+  await expect(studio.locator('[data-vf-docs-preview-options]')).toHaveCount(0);
+  await expect(studio.getByRole('tab', { name: 'Events', exact: true })).toHaveCount(0);
+  await expect(properties.getByRole('combobox', { name: 'Scenario', exact: true })).toHaveCount(0);
+  const style = properties.getByRole('button', { name: /^Text style/ });
+  const initialText = studio.locator('[data-vf-docs-specimen-content] [data-vf-text]');
+  const normalColor = await initialText.evaluate(node=>getComputedStyle(node).color);
+  const tone=properties.getByRole('button',{name:/^Tone/});
+  await expect(tone).toContainText('Inherit');
+  await expect(initialText).not.toHaveAttribute('style',/color:/);
+  await expect.poll(async()=>Math.abs((await style.boundingBox()).height-(await properties.getByRole('textbox',{name:'Content',exact:true}).boundingBox()).height)).toBeLessThanOrEqual(2);
+  await style.click();
+  const list = page.getByRole('listbox', { name: 'Text style', exact: true });
+  await expect(list).toBeVisible();
+  await expect(list.getByRole('group', { name: 'Heading', exact: true })).toBeVisible();
+  const heading = list.getByRole('option', { name: 'Heading large', exact: true });
+  await expect(heading.locator('[data-vf-text-variant="heading-lg"]')).toBeVisible();
+  if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await page.screenshot({path:testInfo.outputPath('typography-style-picker-desktop.png'),animations:'disabled'});
+  await heading.click();
+  await expect(style).toHaveAttribute('aria-expanded', 'false');
+  const semantics = properties.getByRole('button', { name: /^Semantic element/ });
+  await semantics.click();
+  await selectVisiblePopupOption(page, page.getByRole('listbox', { name: 'Semantic element', exact: true }).getByRole('option', { name: 'Level 2 heading', exact: true }));
+  await expect(semantics).toHaveAttribute('aria-expanded','false');
+  const preview = studio.locator('[data-vf-docs-specimen-content]');
+  await expect(preview.getByRole('heading', { name: 'Readable content' })).toHaveAttribute('data-vf-text-variant','heading-lg');
+  await tone.click();
+  await page.getByRole('listbox',{name:'Tone',exact:true}).getByRole('option',{name:'Accent',exact:true}).click();
+  await expect.poll(()=>initialText.evaluate(node=>getComputedStyle(node).color)).not.toBe(normalColor);
+  await expect(studio.getByRole('region',{name:'Generated React usage'})).toContainText('tone="accent"');
+  if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await page.screenshot({path:testInfo.outputPath('typography-text-inspector-desktop.png')});
+  await page.setViewportSize({width:390,height:844});
+  await style.click();
+  await expect(list).toBeVisible();
+  await expect.poll(()=>page.locator('html').evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
+  await expect.poll(()=>list.evaluate(el=>{const r=el.getBoundingClientRect();return r.left>=-1 && r.right<=innerWidth+1 && r.top>=-1 && r.bottom<=innerHeight+1;})).toBe(true);
+  if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await page.screenshot({path:testInfo.outputPath('typography-style-picker-mobile.png'),animations:'disabled'});
+  await page.keyboard.press('Escape');
+  await expect(style).toBeFocused();
+  await page.setViewportSize({width:1440,height:900});
+  await properties.getByRole('textbox', { name: 'Content', exact: true }).fill('Typography example');
+  await expect(preview.getByRole('heading', { name: 'Typography example' })).toBeVisible();
+  const textSource=studio.getByRole('region',{name:'Generated React usage'});
+  await expect(textSource).toContainText('Typography example');
+
+      const popupId = await semantics.getAttribute('aria-controls');
+      const popup = page.locator('[id=' + JSON.stringify(popupId) + ']');
+      const css = {
+        baseline: '',
+        'primary-fit': 'position-try-fallbacks:none!important;position-area:bottom!important;max-block-size:min(100%,18rem)!important;',
+        'top-fit': 'position-try-fallbacks:none!important;position-area:top!important;max-block-size:min(100%,24rem)!important;',
+        'static-control': 'position-anchor:none!important;position-try-fallbacks:none!important;position-area:none!important;inset:575px auto auto 1158px!important;inline-size:210px!important;max-block-size:325px!important;margin:0!important;',
+        'no-motion': 'animation:none!important;'
+      }[variant];
+      if (css) await popup.evaluate((node, declaration) => node.style.cssText += ';' + declaration, css);
+      await semantics.click();
+      await expect(popup).toBeVisible();
+      const option = popup.getByRole('option', { name: 'Figure caption', exact: true });
+      const snapshot = () => option.evaluate(node => {
+        const list = node.closest('[role="listbox"]'), style = getComputedStyle(list);
+        const rect = node.getBoundingClientRect(), bounds = list.getBoundingClientRect();
+        const x = rect.left + rect.width / 2, y = rect.top + rect.height / 2;
+        return { scrollTop:list.scrollTop, scrollHeight:list.scrollHeight, clientHeight:list.clientHeight,
+          bounds:bounds.toJSON(), rect:rect.toJSON(), focus:document.activeElement?.getAttribute('aria-label'),
+          area:style.positionArea, fallback:style.positionTryFallbacks, max:style.maxBlockSize,
+          hit:node.contains(document.elementFromPoint(x,y)), pageScroll:[scrollX,scrollY] };
+      });
+      console.log('VF_PLACEMENT ' + JSON.stringify({variant,gesture,stage:'open', ...await snapshot()}));
+      try {
+        if (gesture === 'wheel') {
+          await selectVisiblePopupOption(page, option);
+        } else {
+          await page.keyboard.press('End');
+          const remaining = await option.evaluate(node => {
+            const options = Array.from(node.closest('[role="listbox"]').querySelectorAll('[role="option"]')).filter(n=>!n.matches(':disabled,[aria-disabled="true"]'));
+            return options.length-1-options.indexOf(node);
+          });
+          for(let i=0;i<remaining;i++) await page.keyboard.press('ArrowUp');
+          await expect(option).toBeFocused();
+          console.log('VF_PLACEMENT ' + JSON.stringify({variant,gesture,stage:'focused', ...await snapshot()}));
+          await expect.poll(async()=> (await snapshot()).hit).toBe(true);
+          await option.click();
+        }
+        await expect(preview.locator('figure > figcaption')).toHaveText('Typography example');
+        await expect(textSource).toContainText('<figure>');
+      } catch (error) {
+        console.log('VF_PLACEMENT ' + JSON.stringify({variant,gesture,stage:'failure', ...await snapshot()}));
+        throw error;
+      }
+    });
+  }
+}
+
 test('Typography family shares the integrated workspace without losing authored scenarios', async ({ page }, testInfo) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/next/react/components/text/');
