@@ -3,6 +3,7 @@ name: Release Readiness
 on:
   workflow_dispatch:
   push:
+    branches: [quality/2128-release-24-proof]
     tags:
       - 'v*'
 
