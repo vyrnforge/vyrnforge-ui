@@ -108,11 +108,30 @@ export function CapabilityExplorer({ members, active, currentUnit, familyLabel, 
       if (item.left < left - 1) group.scrollLeft += item.left - left;
       else if (item.right > right + 1) group.scrollLeft += item.right - right;
     };
-    reveal();
-    const observer = new ResizeObserver(reveal);
+    // Container queries can switch the rail between a column and a row.
+    // A rapid wide/narrow resize may end at the original observed size,
+    // while the intermediate layout has already reset its scroll position.
+    // Coalesce both viewport and element resize notifications, then reveal
+    // against the settled layout without scrolling an ancestor or moving focus.
+    let frame: number | undefined;
+    const scheduleReveal = () => {
+      if (frame !== undefined) cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        frame = undefined;
+        reveal();
+      });
+    };
+    const observer = new ResizeObserver(scheduleReveal);
     observer.observe(group);
     observer.observe(selected);
-    return () => observer.disconnect();
+    window.addEventListener('resize', scheduleReveal);
+    reveal();
+    scheduleReveal();
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('resize', scheduleReveal);
+      if (frame !== undefined) cancelAnimationFrame(frame);
+    };
   }, [rail, ready, active.unit, activePresentation]);
   const label = familyLabel.replace(/ family$/, '') + ' capability';
   const isActive = (member: StudioMember) => member.unit === active.unit && !presentationShortcuts.some(shortcut=>shortcut.active && member.unit === shortcut.unit);

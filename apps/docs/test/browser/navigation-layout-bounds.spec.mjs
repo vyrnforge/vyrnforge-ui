@@ -38,3 +38,31 @@ test('Carousel inspector cannot retain an index beyond the authored slides',asyn
   await expect(index).toHaveValue('1');
   await expect(source).toContainText('defaultIndex={1}');
 });
+
+test('Compact capability rail retains a visible destination after responsive RTL reflow', async ({page}) => {
+  await page.setViewportSize({width:320,height:900});
+  await page.goto('/next/react/components/toolbar/');
+  const rail=page.locator('[data-vf-docs-family-studio] .vf-docs-capability-explorer');
+  const toolbar=rail.locator('[data-vf-docs-capability="component:toolbar"]');
+  await expect(toolbar).toBeEnabled();
+  await expect(toolbar).toHaveAttribute('aria-pressed','true');
+  await page.locator('html').evaluate(element => element.setAttribute('dir','rtl'));
+  const visible=()=>rail.evaluate(node=>{
+    const item=node.querySelector('[aria-pressed="true"]');
+    if(!item)return false;
+    const r=item.getBoundingClientRect(),g=node.getBoundingClientRect();
+    const left=g.left+node.clientLeft,right=left+node.clientWidth;
+    return r.left>=left-1&&r.right<=right+1;
+  });
+  // Enter the wide layout before returning to a narrow, overflowing rail.
+  await page.setViewportSize({width:1440,height:1000});
+  await expect(rail).toHaveCSS('flex-direction','column');
+  await page.setViewportSize({width:320,height:900});
+  await expect(rail).toHaveCSS('flex-direction','row');
+  await expect.poll(visible).toBe(true);
+  await page.setViewportSize({width:1440,height:1000});
+  await page.setViewportSize({width:320,height:900});
+  await expect.poll(visible).toBe(true);
+  await expect(toolbar).toHaveAttribute('aria-pressed','true');
+  expect(await page.locator('html').evaluate(node=>node.scrollWidth-node.clientWidth)).toBeLessThanOrEqual(1);
+});
