@@ -778,7 +778,7 @@ for (const anchored of [false, true]) {
 }
 
 // Isolated experiment only. None of these runtime overrides belong in the product.
-for (const variant of ['baseline', 'primary-fit', 'top-fit', 'static-control', 'no-motion']) {
+for (const variant of ['primary-area-cap', 'primary-area-cap-inset', 'explicit-cap-fallback', 'area-cap-no-fit', 'primary-available-space']) {
   for (const gesture of ['wheel', 'keyboard']) {
     test('Select placement isolation: ' + variant + ' / ' + gesture, async ({ page }, testInfo) => {
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -838,7 +838,11 @@ for (const variant of ['baseline', 'primary-fit', 'top-fit', 'static-control', '
       const popupId = await semantics.getAttribute('aria-controls');
       const popup = page.locator('[id=' + JSON.stringify(popupId) + ']');
       const css = {
-        baseline: '',
+        'primary-area-cap': 'max-block-size:min(100%,var(--_vf-select-max-height,100dvh),calc(100dvh - 1rem))!important;',
+        'primary-area-cap-inset': 'max-block-size:min(calc(100% - 2 * var(--_vf-select-offset,var(--vf-space-xs))),var(--_vf-select-max-height,100dvh),calc(100dvh - 1rem))!important;',
+        'explicit-cap-fallback': 'max-block-size:min(100%,18rem)!important;',
+        'area-cap-no-fit': 'max-block-size:min(calc(100% - 2 * var(--_vf-select-offset,var(--vf-space-xs))),var(--_vf-select-max-height,100dvh),calc(100dvh - 1rem))!important;position-try-fallbacks:flip-block,flip-inline,flip-block flip-inline!important;',
+        'primary-available-space': 'max-block-size:min(calc(100% - 2 * var(--_vf-select-offset,var(--vf-space-xs)) - var(--vf-space-xs)),var(--_vf-select-max-height,100dvh),calc(100dvh - 1rem))!important;position-try-fallbacks:flip-block,flip-inline,flip-block flip-inline,--vf-select-fit,--vf-select-fit flip-block!important;',
         'primary-fit': 'position-try-fallbacks:none!important;position-area:bottom!important;max-block-size:min(100%,18rem)!important;',
         'top-fit': 'position-try-fallbacks:none!important;position-area:top!important;max-block-size:min(100%,24rem)!important;',
         'static-control': 'position-anchor:none!important;position-try-fallbacks:none!important;position-area:none!important;inset:575px auto auto 1158px!important;inline-size:210px!important;max-block-size:325px!important;margin:0!important;',
