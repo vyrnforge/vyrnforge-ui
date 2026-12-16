@@ -1,4 +1,4 @@
-name: Isolated popup diagnosis
+name: Isolated popup wheel comparison
 on:
   push:
     branches: [quality/2074-popup-diagnosis]
@@ -11,23 +11,34 @@ concurrency:
   group: sqa-2074-popup-diagnosis
   cancel-in-progress: true
 jobs:
-  diagnosis:
+  wheel-comparison:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [headless, headed]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - uses: ./.github/actions/validation-dependencies
       - run: pnpm exec nx run-many -t lint,build --projects=docs
-      - run: pnpm exec playwright install --with-deps chromium firefox webkit
-      - name: Focused three-engine popup diagnosis
+      - run: pnpm exec playwright install --with-deps webkit
+      - name: Compare native and real Studio wheel behavior
         env:
           VF_DOCS_BROWSER_FILES: '["apps/docs/test/browser/react-component-families.spec.mjs"]'
           VF_BROWSER_FRESH_SERVER: 'true'
-        run: pnpm exec playwright test --config apps/docs/playwright.config.mjs --project=chromium --project=firefox --project=webkit --grep 'Typography family shares the integrated workspace'
+          MODE: ${{ matrix.mode }}
+        run: |
+          args=(--config apps/docs/playwright.config.mjs --project=webkit --workers=1 --grep 'Typography family shares the integrated workspace|Popup wheel control')
+          if [ "$MODE" = headed ]; then
+            xvfb-run --auto-servernum pnpm exec playwright test "${args[@]}" --headed
+          else
+            pnpm exec playwright test "${args[@]}"
+          fi
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
-          name: popup-diagnosis-${{ github.run_id }}-attempt-${{ github.run_attempt }}
+          name: popup-wheel-${{ matrix.mode }}-${{ github.run_id }}-attempt-${{ github.run_attempt }}
           path: |
             test-results/docs-playwright-results
             test-results/docs-playwright-report

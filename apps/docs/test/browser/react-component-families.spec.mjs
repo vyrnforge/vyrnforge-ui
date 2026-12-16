@@ -753,6 +753,30 @@ async function selectVisiblePopupOption(page, option) {
   throw new Error('Pointer target never became reachable: ' + JSON.stringify(state));
 }
 
+// Temporary diagnosis only: compare identical overflow content with and without native anchoring.
+for (const anchored of [false, true]) {
+  test('Popup wheel control: ' + (anchored ? 'native anchored popover' : 'plain fixed scrollport'), async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    const options = Array.from({ length: 24 }, (_, i) =>
+      '<button role="option" aria-label="Option ' + (i + 1) + '" onclick="document.querySelector(\'#selected\').textContent=this.textContent">Option ' + (i + 1) + '</button>').join('');
+    await page.setContent(`<style>
+      #anchor {position:fixed; top:535px; left:1158px; width:210px; height:40px; anchor-name:--probe;}
+      #list {position:fixed; margin:0; padding:4px; box-sizing:border-box; width:210px; max-height:325px;
+        overflow:auto; overscroll-behavior:contain; background:white; color:black; border:1px solid;
+        gap:2px; display:grid;}
+      #list:not([popover]) {top:575px; left:1158px;}
+      #list[popover] {position-anchor:--probe; position-area:bottom; inset:auto;}
+      #list[popover]:not(:popover-open) {display:none;}
+      #list > button {min-height:38px; text-align:start; background:#eee; color:black; border:0;}
+      </style><button id="anchor" popovertarget="list">Open</button>
+      <div id="list" role="listbox" aria-label="Probe" ${anchored ? 'popover="auto"' : ''}>${options}</div><output id="selected"></output>`);
+    if (anchored) await page.getByRole('button', { name: 'Open', exact: true }).click();
+    const target = page.getByRole('listbox', { name: 'Probe' }).getByRole('option', { name: 'Option 23', exact: true });
+    await selectVisiblePopupOption(page, target);
+    await expect(page.locator('#selected')).toHaveText('Option 23');
+  });
+}
+
 test('Typography family shares the integrated workspace without losing authored scenarios', async ({ page }, testInfo) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/next/react/components/text/');
