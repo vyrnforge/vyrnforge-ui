@@ -157,3 +157,5 @@ test('radio sizes separate visual indicator from native target', async ({ page }
   await expect(small).toHaveCSS('width', '24px');
   await group.screenshot({ path: testInfo.outputPath('radio-sizes-forced-colors.png') });
 });
+
+// Diagnostic replay: retain the exact existing assertions.

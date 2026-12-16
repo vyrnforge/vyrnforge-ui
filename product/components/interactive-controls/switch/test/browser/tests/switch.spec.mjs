@@ -29,3 +29,5 @@ test('Switch press feedback keeps the target and respects reduced motion', async
   await expect(control).not.toBeChecked();
   await control.locator('..').screenshot({ path: testInfo.outputPath('switch-precision-rest.png') });
 });
+
+// Diagnostic replay: retain the exact existing assertions.

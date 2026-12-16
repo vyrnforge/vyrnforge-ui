@@ -43,3 +43,5 @@ test.describe('STD-25 platform-adaptable selection and confirmation', () => {
     await expect(status).toHaveText('Confirmed: express.');
   });
 });
+
+// Diagnostic replay: retain the exact existing assertions.

@@ -101,3 +101,5 @@ test('Web checkbox size and state matrix preserves indicator, target and focus',
   await expect(page.locator('#md-mixed')).toHaveJSProperty('indeterminate', true);
   await page.screenshot({ path: testInfo.outputPath('checkbox-sizes-forced-colors.png'), fullPage: true });
 });
+
+// Diagnostic replay: retain the exact existing assertions.
