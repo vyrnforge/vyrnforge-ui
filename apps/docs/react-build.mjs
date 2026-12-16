@@ -583,14 +583,14 @@ function linksFor(route, guideRoute = route) {
       reference = referenceFor(catalogOwner);
       reference.insights = insightsFor(catalogOwner);
       // The compact component's authored references stay discoverable without rendering a second article.
-      if (catalogOwner.kind === 'component' && (catalogOwner.gallery || genericGuideById.has(model.unit) || selection[catalogOwner.id] || ['button','toggle-button','toggle-group','split-button','chip','tag-group','image','avatar'].includes(catalogOwner.id))) {
+      if (catalogOwner.kind === 'component' && (catalogOwner.gallery || genericGuideById.has(model.unit) || selection[catalogOwner.id] || ['button','toggle-button','toggle-group','split-button','slider','chip','tag-group','image','avatar'].includes(catalogOwner.id))) {
         const sections = [catalogOwner.sharedContent, catalogOwner.frameworkContent].filter(Boolean)
           .flatMap(guide => reactConsumerSections(guide).map(section => ({ ...section, blocks: reactConsumerBlocks(section.blocks) })))
           .filter(section => section.blocks.length && !/^(Playground|Interactive studio|Framework boundary|Native Web)$/i.test(section.heading));
         // Generic guides used to render the framework introduction in Get started.
         // Retain it in the same setup reference when the article is retired.
         const frameworkIntro = catalogOwner.frameworkContent?.intro;
-        if ((['button','text','toggle-button','toggle-group','split-button'].includes(catalogOwner.id) || genericGuideById.has(model.unit) || selection[catalogOwner.id]) && frameworkIntro?.length) {
+        if ((['button','text','toggle-button','toggle-group','split-button','slider'].includes(catalogOwner.id) || genericGuideById.has(model.unit) || selection[catalogOwner.id]) && frameworkIntro?.length) {
           const blocks = reactConsumerBlocks(frameworkIntro);
           if (blocks.length) sections.unshift({ heading: 'React setup', blocks });
         }
@@ -602,7 +602,7 @@ function linksFor(route, guideRoute = route) {
         reference.guidance = [...unique.values()];
         reference.examples = catalogOwner.examples.map(example => {
           const route = exampleRouteFor(catalogOwner, example);
-          if (['button','text','toggle-button','toggle-group','split-button'].includes(catalogOwner.id) && !writtenExampleRoutes.has(route)) {
+          if (['button','text','toggle-button','toggle-group','split-button','slider'].includes(catalogOwner.id) && !writtenExampleRoutes.has(route)) {
             throw new Error(catalogOwner.id + ' Studio references an unpublished example: ' + route);
           }
           return {id:example.id,title:example.title,href:relative(dir, react + route, true)};
@@ -1246,7 +1246,7 @@ const renderedCatalog = projectRenderedDocumentationCatalog(reactModel, rendered
 
 // Temporary migration gate: retire reading routes only after their content
 // and capabilities have been projected into the integrated workspace.
-const retiredLearningUnits = new Set(['component:button','component:text','component:toggle-button','component:toggle-group','pattern:button-group','component:split-button']);
+const retiredLearningUnits = new Set(['component:button','component:text','component:toggle-button','component:toggle-group','pattern:button-group','component:split-button','component:slider']);
 for (const owner of reactModel.showcasePages.filter(owner => retiredLearningUnits.has(owner.kind + ':' + owner.id) && renderedRoutes.has(owner.route))) {
   const oldRoute = owner.route + 'learn/';
   const destination = relative(directory(oldRoute), channel + '/react/' + owner.route, true) + '#studio-api';

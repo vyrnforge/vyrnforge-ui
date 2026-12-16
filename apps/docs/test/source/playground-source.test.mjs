@@ -145,7 +145,7 @@ it('Generated playground examples typecheck and bundle against installed public 
     ...sideNavPlayground.presets.filter(preset => ['Grouped destinations', 'Expandable branch', 'Controlled branch'].includes(preset.label)).map(preset => [sideNavPlayground, preset.values]),
     [switchPlayground, {}], [switchPlayground, { size: "lg", shape: "rounded", variant: "outlined", artwork: "moon / sun", customGeometry: true, trackWidth: 60 }], [switchPlayground, { visibleLabel: false, artwork: "state labels", loading: true }],
     [ratingPlayground, {}], [ratingPlayground, { precision: '0.5', value: 3.5, artwork: 'heart', clearable: true, controlled: true }], [ratingPlayground, { readOnly: true, value: 4.5 }],
-    [tooltipPlayground, {}], [tooltipPlayground, { placement: 'bottom-start', openDelay: '0' }], [sliderPlayground, {}], [sliderPlayground, { size: 'lg', orientation: 'vertical', marks: 'labels', tooltipDisplay: 'always', tooltipArrow: true, tooltipPlacement: 'bottom', tooltipSize: 'lg', percent: true, controlled: true }],
+    [tooltipPlayground, {}], [tooltipPlayground, { placement: 'bottom-start', openDelay: '0' }], [sliderPlayground, {}], [sliderPlayground, { invalid: true }], [sliderPlayground, { invalid: true, controlled: true, label: '<Volume>{x}' }], [sliderPlayground, { size: 'lg', orientation: 'vertical', marks: 'labels', tooltipDisplay: 'always', tooltipArrow: true, tooltipPlacement: 'bottom', tooltipSize: 'lg', percent: true, controlled: true }],
     [adapters.buttonGroupPlayground, {}], ...adapters.buttonGroupPlayground.presets.map(preset => [adapters.buttonGroupPlayground, preset.values]),
     [adapters.toggleGroupPlayground, {}], [adapters.toggleGroupPlayground,{controlled:true,requiredSelection:true}], [adapters.toggleGroupPlayground,{controlled:true}], [adapters.toggleGroupPlayground,{controlled:true,type:'multiple'}], ...adapters.toggleGroupPlayground.presets.map(preset => [adapters.toggleGroupPlayground, preset.values]),
     [adapters.additionalGuidePlaygrounds['split-button'], {}], [adapters.additionalGuidePlaygrounds['split-button'],{nativeType:'reset',artwork:'icon',trailing:true}], [adapters.additionalGuidePlaygrounds['split-button'],{nativeType:'submit',artwork:'icon only'}], ...adapters.additionalGuidePlaygrounds['split-button'].presets.map(preset => [adapters.additionalGuidePlaygrounds['split-button'], preset.values]),
@@ -406,6 +406,19 @@ it('shares numeric bounds and exposes real RangeSlider bounds and endpoint names
   for(const value of ['min={-20}','max={50}','defaultValue={[-10,30]}','step={5}','startLabel="Lower temperature"','endLabel="Upper temperature"']) expect(source).toContain(value);
   const names=interval.Preview({config:{...config,startLabel:'Range',endLabel:'Range'},update(){}}).props;
   expect(names.startLabel).not.toBe(names.endLabel);
+});
+
+it('Slider generated validation includes the associated visible message only when invalid', () => {
+  const source = values => sliderPlayground.source(normalizeConfiguration(sliderPlayground.fields, {...defaultsFor(sliderPlayground.fields), ...values}));
+  for (const controlled of [false,true]) {
+    const invalid=source({invalid:true,controlled});
+    expect(invalid).toContain('aria-invalid="true"');
+    expect(invalid).toContain('aria-describedby={errorId}');
+    expect(invalid).toContain('const errorId = useId();');
+    expect(invalid).toContain('id={errorId}');
+    expect(invalid).toContain('Choose a permitted value.');
+  }
+  expect(source({invalid:false})).not.toMatch(/aria-invalid|aria-describedby|errorId|Choose a permitted value/);
 });
 
 it('hides inactive tooltip and read-only rating properties and resets them before generating usage', () => {

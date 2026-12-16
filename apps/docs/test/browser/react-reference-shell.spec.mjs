@@ -185,7 +185,7 @@ test('Button consolidates authored guidance and checked-in example links into it
   await expect(studio.getByRole('region',{name:'Generated React usage'})).toContainText('@vyrnforge/react/button');
 });
 
-test('Retired Button, Text and Button-family group learning URLs resolve to the integrated workspace without JavaScript',async({browser},testInfo)=>{
+test('Retired Button, Text, Slider and Button-family group learning URLs resolve to the integrated workspace without JavaScript',async({browser},testInfo)=>{
   const context=await browser.newContext({javaScriptEnabled:false,viewport:{width:375,height:812}});
   try{
     const page=await context.newPage();
@@ -235,6 +235,7 @@ test('Retired Button, Text and Button-family group learning URLs resolve to the 
       ['components/toggle-group/',4,'@vyrnforge/react/toggle-group'],
       ['patterns/button-group/',6,'Composition contract'],
       ['components/split-button/',1,'@vyrnforge/react/split-button'],
+      ['components/slider/',6,'@vyrnforge/react/slider'],
     ]) {
       await page.goto('/next/react/'+route+'learn/');
       await expect(page).toHaveURL(url=>url.pathname.endsWith('/next/react/'+route) && url.hash==='#studio-api');

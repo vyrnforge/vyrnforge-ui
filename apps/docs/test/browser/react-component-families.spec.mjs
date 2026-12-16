@@ -1539,6 +1539,17 @@ for (const [id, viewport] of [
       await expect(preview.getByRole('img',{name:/Product quality/})).toBeVisible();
       await expect(preview.getByRole('radio')).toHaveCount(0);
     }
+    if(id==='slider'){
+      const invalid=studio.getByRole('region',{name:'Properties',exact:true}).getByRole('checkbox',{name:'Invalid',exact:true});
+      await invalid.check();
+      const control=preview.getByRole('slider',{name:'Volume',exact:true});
+      await expect(control).toHaveAttribute('aria-invalid','true');
+      await expect(control).toHaveAccessibleDescription('Choose a permitted value.');
+      await expect(studio.getByRole('region',{name:'Generated React usage'})).toContainText('aria-describedby={errorId}');
+      await invalid.uncheck();
+      await expect(control).not.toHaveAttribute('aria-invalid','true');
+      await expect(control).not.toHaveAttribute('aria-describedby');
+    }
     if(id==='range-slider'){
       await scenario.selectOption('Disabled');
       await expect(preview.getByRole('slider',{name:'Minimum price',exact:true})).toBeDisabled();
