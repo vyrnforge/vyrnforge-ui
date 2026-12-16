@@ -1,0 +1,35 @@
+name: Precision rendered catalog evidence (diagnostic only)
+on:
+  push:
+    branches: [quality/2069-rendered-catalog-audit]
+    paths:
+      - '.github/workflows/precision-catalog-review.yml'
+      - 'apps/docs/test/browser/precision-catalog-review.spec.mjs'
+permissions:
+  contents: read
+concurrency:
+  group: quality-2069-rendered-catalog-audit
+  cancel-in-progress: true
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: ./.github/actions/validation-dependencies
+      - run: pnpm exec nx run-many -t lint,build --projects=docs
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Capture actual component guides and preview scopes
+        env:
+          VF_DOCS_BROWSER_FILES: '["apps/docs/test/browser/precision-catalog-review.spec.mjs"]'
+          VF_BROWSER_FRESH_SERVER: 'true'
+        run: pnpm exec playwright test --config apps/docs/playwright.config.mjs --project=chromium --workers=3
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: precision-catalog-${{ github.run_id }}-attempt-${{ github.run_attempt }}
+          path: |
+            test-results/docs-playwright-results
+            test-results/docs-playwright-report
+          if-no-files-found: warn
+          retention-days: 14
