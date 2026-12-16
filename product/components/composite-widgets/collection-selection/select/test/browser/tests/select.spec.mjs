@@ -618,3 +618,143 @@ test('Select bare trigger and authored popup resolve scoped size while explicit 
   });
   await expect(option).toHaveCSS('min-height', '40px');
 });
+
+// The real React convenience Select supplies a long, anchored list with its canonical
+// CSS. This is a distinct public integration witness, not an injected Web markup matrix.
+async function openLongSelect(page) {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/components/select/react.html');
+  await page.waitForFunction(() => document.body.dataset.selectReady === 'true');
+  await page.locator('#long-select-fixture').evaluate((node) => {
+    node.hidden = false;
+  });
+  const trigger = page.locator('#long-select-trigger');
+  const list = page.getByRole('listbox', { name: 'Long selection', exact: true });
+  await trigger.click();
+  await expect(list).toBeVisible();
+  await expect(list.getByRole('option', { name: 'Option 5', exact: true })).toHaveAttribute('aria-selected', 'true');
+  const option = list.getByRole('option', { name: 'Option 23', exact: true });
+  const geometry = () =>
+    option.evaluate((node) => {
+      const popup = node.closest('[role="listbox"]');
+      const bounds = popup.getBoundingClientRect();
+      const box = node.getBoundingClientRect();
+      const x = box.left + box.width / 2;
+      const y = box.top + box.height / 2;
+      const wheelX = bounds.left + bounds.width / 2;
+      const wheelY = bounds.top + bounds.height / 2;
+      const fitsBlock = bounds.top >= -1 && bounds.bottom <= innerHeight + 1;
+      const fitsInline = bounds.left >= -1 && bounds.right <= innerWidth + 1;
+      return {
+        scrollTop: popup.scrollTop,
+        scrollHeight: popup.scrollHeight,
+        clientHeight: popup.clientHeight,
+        fits: fitsBlock && fitsInline,
+        hit: node.contains(document.elementFromPoint(x, y)),
+        wheelX,
+        wheelY,
+        wheelInside: popup.contains(document.elementFromPoint(wheelX, wheelY)),
+      };
+    });
+  const initial = await geometry();
+  expect(initial.fits).toBe(true);
+  expect(initial.scrollHeight).toBeGreaterThan(initial.clientHeight);
+  expect(initial.hit).toBe(false);
+  return { trigger, list, option, geometry };
+}
+
+test('React long anchored Select reveals distant options with wheel and pointer', async ({ page }) => {
+  test.skip(port !== 'react', 'React convenience Select owns this real public integration fixture.');
+  const { trigger, list, option, geometry } = await openLongSelect(page);
+  let state = await geometry();
+  const limit = Math.ceil(state.scrollHeight / (state.clientHeight / 2)) + 1;
+  for (let step = 0; step < limit && !state.hit; step++) {
+    expect(state.wheelInside).toBe(true);
+    const before = state.scrollTop;
+    await page.mouse.move(state.wheelX, state.wheelY);
+    await page.mouse.wheel(0, state.clientHeight / 2);
+    await expect
+      .poll(
+        async () => {
+          const next = await geometry();
+          return next.hit || next.scrollTop > before + 0.5;
+        },
+        { message: 'downward wheel must reveal or advance toward the distant option' },
+      )
+      .toBe(true);
+    state = await geometry();
+  }
+  expect(state.hit, 'distant option is a genuine pointer hit target').toBe(true);
+  await expect(option).toHaveAttribute('aria-selected', 'false');
+  await option.click();
+  await expect(list).toBeHidden();
+  await expect(trigger).toContainText('Option 23');
+  await expect(page.locator('body')).toHaveAttribute('data-value', 'option-23');
+});
+
+test('React long anchored Select visibly reveals keyboard focus before commitment', async ({ page }) => {
+  test.skip(port !== 'react', 'React convenience Select owns this real public integration fixture.');
+  const { trigger, list, option, geometry } = await openLongSelect(page);
+  await page.keyboard.press('End');
+  await expect(list.getByRole('option', { name: 'Option 24', exact: true })).toBeFocused();
+  await page.keyboard.press('ArrowUp');
+  await expect(option).toBeFocused();
+  await expect(option).toHaveAttribute('aria-selected', 'false');
+  await expect(list.getByRole('option', { name: 'Option 5', exact: true })).toHaveAttribute('aria-selected', 'true');
+  await expect
+    .poll(async () => (await geometry()).hit, {
+      message: 'keyboard focus must be visibly reachable inside the anchored scrollport',
+    })
+    .toBe(true);
+  await page.keyboard.press('Enter');
+  await expect(list).toBeHidden();
+  await expect(trigger).toBeFocused();
+  await expect(trigger).toContainText('Option 23');
+  await expect(page.locator('body')).toHaveAttribute('data-value', 'option-23');
+});
+
+test('React long Select keeps a usable scrollport near the viewport edge in RTL', async ({ page }) => {
+  test.skip(port !== 'react', 'React convenience Select owns this real public integration fixture.');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/components/select/react.html');
+  await page.waitForFunction(() => document.body.dataset.selectReady === 'true');
+  await page.locator('#long-select-fixture').evaluate((node) => {
+    document.documentElement.dir = 'rtl';
+    node.hidden = false;
+    node.style.top = 'auto';
+    node.style.bottom = '8px';
+  });
+  const trigger = page.locator('#long-select-trigger');
+  const list = page.getByRole('listbox', { name: 'Long selection', exact: true });
+  await trigger.click();
+  await expect(list).toBeVisible();
+  await expect
+    .poll(() =>
+      list.evaluate((node) => {
+        const bounds = node.getBoundingClientRect();
+        const option = node.querySelector('[role="option"]');
+        return (
+          bounds.top >= -1 &&
+          bounds.bottom <= innerHeight + 1 &&
+          bounds.left >= -1 &&
+          bounds.right <= innerWidth + 1 &&
+          node.clientHeight >= option.getBoundingClientRect().height
+        );
+      }),
+    )
+    .toBe(true);
+  await page.keyboard.press('End');
+  const last = list.getByRole('option', { name: 'Option 24', exact: true });
+  await expect(last).toBeFocused();
+  await expect
+    .poll(() =>
+      last.evaluate((node) => {
+        const box = node.getBoundingClientRect();
+        return node.contains(document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2));
+      }),
+    )
+    .toBe(true);
+  await page.keyboard.press('Escape');
+  await expect(trigger).toBeFocused();
+  await expect(trigger).toContainText('Option 5');
+});
