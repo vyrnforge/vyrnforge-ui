@@ -122,55 +122,23 @@
     "sections": [
       {
         "label": "Appearance",
-        "keys": [
-          "fieldSize",
-          "variant",
-          "fullWidth",
-          "labelPlacement",
-          "leadingIcon"
-        ]
+        "keys": ["fieldSize", "variant", "fullWidth", "labelPlacement", "leadingIcon"]
       },
       {
         "label": "Content",
-        "keys": [
-          "label",
-          "placeholder",
-          "initial",
-          "description",
-          "error"
-        ]
+        "keys": ["label", "placeholder", "initial", "description", "error"]
       },
       {
         "label": "Options",
-        "keys": [
-          "rich",
-          "grouped",
-          "clearable",
-          "controlled",
-          "customRow",
-          "selectedArtwork",
-          "disabledOption"
-        ]
+        "keys": ["rich", "grouped", "clearable", "controlled", "customRow", "selectedArtwork", "disabledOption"]
       },
       {
         "label": "Popup",
-        "keys": [
-          "popupWidth",
-          "placement",
-          "popupMinWidth",
-          "maxPopupWidth",
-          "maxPopupHeight",
-          "offset"
-        ]
+        "keys": ["popupWidth", "placement", "popupMinWidth", "maxPopupWidth", "maxPopupHeight", "offset"]
       },
       {
         "label": "State",
-        "keys": [
-          "required",
-          "disabled",
-          "invalid",
-          "readOnly"
-        ]
+        "keys": ["required", "disabled", "invalid", "readOnly"]
       }
     ],
     "presets": [

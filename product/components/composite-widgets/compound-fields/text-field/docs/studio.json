@@ -143,48 +143,19 @@
     "sections": [
       {
         "label": "Appearance",
-        "keys": [
-          "variant",
-          "labelPlacement",
-          "fieldSize",
-          "textAlign",
-          "fullWidth"
-        ]
+        "keys": ["variant", "labelPlacement", "fieldSize", "textAlign", "fullWidth"]
       },
       {
         "label": "Content",
-        "keys": [
-          "label",
-          "placeholder",
-          "description",
-          "prefix",
-          "suffix",
-          "leadingIcon",
-          "initial",
-          "clearAction"
-        ]
+        "keys": ["label", "placeholder", "description", "prefix", "suffix", "leadingIcon", "initial", "clearAction"]
       },
       {
         "label": "Editing",
-        "keys": [
-          "editingMode",
-          "type",
-          "rows",
-          "minRows",
-          "maxRows",
-          "resize",
-          "controlled"
-        ]
+        "keys": ["editingMode", "type", "rows", "minRows", "maxRows", "resize", "controlled"]
       },
       {
         "label": "State",
-        "keys": [
-          "status",
-          "error",
-          "required",
-          "disabled",
-          "readOnly"
-        ]
+        "keys": ["status", "error", "required", "disabled", "readOnly"]
       }
     ],
     "presets": [
