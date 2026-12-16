@@ -38,20 +38,26 @@ if (mismatchedMetrics.length) {
 }
 const evidence = [
   { id: 'repository-contracts', label: 'Repository invariants / workflow contracts', required: true, result: process.env.VF_RESULT_REPOSITORY ?? 'unknown' },
-  { id: 'components', label: plan.ssrOnlyPackages ? 'Explicit SSR consumer projects and product conformance (Nx)' : plan.selectors.componentLintOnly ? 'Affected product lint (browser-spec-only)' : 'Affected library components (Nx)', required: plan.selectors.componentsRequired, result: process.env.VF_RESULT_COMPONENTS ?? 'skipped' },
+  { id: 'components', label: plan.typeOnlyProjects ? 'Explicit owning compiler and lint evidence (Nx)' : plan.ssrOnlyPackages ? 'Explicit SSR consumer projects and product conformance (Nx)' : plan.selectors.componentLintOnly ? 'Affected product lint (browser-spec-only)' : 'Affected library components (Nx)', required: plan.selectors.componentsRequired, result: process.env.VF_RESULT_COMPONENTS ?? 'skipped' },
   { id: 'package-artifacts', label: 'Packed packages / public consumers', required: plan.selectors.packageArtifactsRequired, result: process.env.VF_RESULT_PACKAGES ?? 'skipped' },
   { id: 'release-intent', label: 'Release intent', required: plan.selectors.releaseRequired, result: process.env.VF_RESULT_RELEASE ?? 'skipped' },
   { id: 'documentation', label: 'Documentation build', required: plan.selectors.docsRequired, result: process.env.VF_RESULT_DOCS ?? 'skipped' },
   { id: 'browser', label: 'Real-browser evidence', required: plan.selectors.browserRequired, result: process.env.VF_RESULT_BROWSER ?? 'skipped' },
 ];
 
+const reuse = process.env.VF_REUSE_ADMITTED_EVIDENCE === 'true';
+const receiptRun = process.env.VF_RECEIPT_RUN ?? '';
+if (reuse && (plan.mode !== 'main' || plan.repositoryWide || !/^[1-9][0-9]*$/.test(receiptRun))) {
+  throw new Error('invalid Main admission reuse context');
+}
+const canReuse = (entry) => reuse && entry.id === 'components' && Array.isArray(plan.typeOnlyProjects) && plan.typeOnlyProjects.length > 0 && entry.required && entry.result === 'skipped';
 const normalized = evidence.map((entry) => ({
   ...entry,
-  disposition: entry.required
+  disposition: canReuse(entry) ? 'reused' : entry.required
     ? entry.result === 'success' ? 'pass' : 'fail'
     : entry.result === 'skipped' ? 'not-selected' : entry.result === 'success' ? 'extra-pass' : 'extra-result',
 }));
-const failures = normalized.filter((entry) => entry.required && entry.result !== 'success');
+const failures = normalized.filter((entry) => entry.required && entry.result !== 'success' && entry.disposition !== 'reused');
 const selectedScopes = plan.validationScopes.filter((scope) => scope.selected);
 const skippedScopes = plan.validationScopes.filter((scope) => !scope.selected);
 
@@ -59,6 +65,8 @@ const report = {
   schemaVersion: 2,
   mode: plan.mode,
   revision,
+  runId: process.env.GITHUB_RUN_ID ?? null,
+  reusedAdmissionRun: reuse ? receiptRun : null,
   runAttempt: process.env.GITHUB_RUN_ATTEMPT ?? null,
   baseRevision: plan.baseRevision ?? null,
   changedPaths: plan.changedPaths,
@@ -67,10 +75,12 @@ const report = {
     packages: plan.packages,
     ownedUnits: plan.ownedUnits,
     browserScopes: plan.browserScopes,
+    browserExecution: plan.browserExecution ?? 'matrix',
     browserSpecFiles: plan.browserSpecFiles ?? null,
     toolingTestFiles: plan.toolingTestFiles ?? null,
     componentLintOnly: plan.selectors.componentLintOnly ?? false,
     ssrOnlyPackages: plan.ssrOnlyPackages ?? null,
+    typeOnlyProjects: plan.typeOnlyProjects ?? null,
     packageTestFiles: plan.packageTestFiles ?? null,
     docsBrowserFiles: plan.docsBrowserFiles ?? null,
     docsSourceTestFiles: plan.docsSourceTestFiles ?? null,
@@ -86,6 +96,7 @@ const report = {
     unknownPaths: plan.unknownPaths,
   },
   validation: {
+    compilerEnvironment: process.env.VF_COMPILER_ENVIRONMENT ? JSON.parse(process.env.VF_COMPILER_ENVIRONMENT) : null,
     selectedScopes,
     skippedScopes,
     executionPrerequisites: plan.executionPrerequisites,
@@ -104,7 +115,7 @@ const timingRows = executionMetrics.flatMap((record) => record.metrics.map((metr
 }));
 const cacheRows = executionMetrics
   .filter((record) => record.cache)
-  .map((record) => `- \`${record.port ?? record.scope}\`: browser runtime ${record.cache.browserRuntimeHit ? 'hit' : 'miss'}, exact-revision build artifact ${record.cache.buildArtifactRestored ? 'restored' : 'missing'}`);
+  .map((record) => `- \`${record.port ?? record.scope}\`: browser runtime ${record.cache.browserRuntimeHit ? 'hit' : 'miss'}, exact-revision build ${record.cache.sameRunnerBuild ? 'co-located' : record.cache.buildArtifactRestored ? 'artifact restored' : 'missing'}`);
 
 const markdown = [
   '# VyrnForge validation summary',
@@ -113,6 +124,8 @@ const markdown = [
   `- Revision: \`${report.revision ?? 'unknown'}\``,
   `- Baseline: \`${report.baseRevision ?? 'none / broad recovery'}\``,
   `- Result: **${report.result.toUpperCase()}**`,
+  `- Reused admitted PR run: ${report.reusedAdmissionRun ?? 'none'}`,
+  `- Browser execution topology: ${report.productImpact.browserExecution}`,
   `- Repository-wide: ${report.productImpact.repositoryWide ? 'yes' : 'no'}`,
   '',
   '## Change and product impact',
@@ -124,6 +137,7 @@ const markdown = [
   `- Unknown paths: ${line(report.productImpact.unknownPaths.map((value) => `\`${value}\``))}`,
   '',
   `- Repository tooling test scope: ${report.productImpact.toolingTestFiles ? line(report.productImpact.toolingTestFiles) : 'full tooling project'}`,
+  `- Explicit type witness projects: ${report.productImpact.typeOnlyProjects ? line(report.productImpact.typeOnlyProjects) : 'not selected'}`,
   `- Explicit SSR consumer projects: ${report.productImpact.ssrOnlyPackages ? line(report.productImpact.ssrOnlyPackages) : 'not selected'}`,
   `- Isolated package unit evidence: ${report.productImpact.packageTestFiles ? Object.entries(report.productImpact.packageTestFiles).map(([owner, files]) => `${owner}: ${line(files)}`).join('; ') : 'not selected'}`,
   `- Product browser file scope: ${report.productImpact.browserSpecFiles ? Object.entries(report.productImpact.browserSpecFiles).map(([port, files]) => `${port}: ${line(files)}`).join('; ') : 'full selected component suites'}`,

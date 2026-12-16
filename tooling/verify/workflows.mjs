@@ -66,7 +66,14 @@ requireText(sources.pr, 'uses: ./.github/workflows/_targeted-validation.yml', 'P
 requireText(sources.pr, 'mode: pr', 'PR validation must request impact-scoped PR mode');
 requireText(sources.pr, 'github.event.pull_request.base.sha', 'PR validation must provide a base SHA');
 requireText(sources.pr, 'github.sha', 'PR validation must provide a head SHA');
-requireText(sources.pr, 'ci-gate:', 'PR validation must preserve the protected ci-gate identity');
+// ci-gate is temporary migration compatibility, not a V2 architectural requirement.
+requireText(sources.pr, 'candidate-integration-readiness:', 'candidate integration readiness must be a distinct named context');
+requireText(sources.pr, 'tooling/validation/integration-receipt.mjs', 'readiness must issue an exact candidate receipt');
+requireText(sources.pr, 'policy-integrity:', 'shadow policy context must be observable');
+requireText(sources.pr, 'applicable-change-evidence:', 'shadow selected evidence context must be observable');
+requireText(sources.pr, 'tooling/validation/admission.mjs policy', 'policy shadow must validate exact plan and repository evidence');
+requireText(sources.pr, 'tooling/validation/admission.mjs evidence', 'evidence shadow must validate selected execution provenance');
+requireText(sources.targeted, 'summary_artifact_id: ${{ steps.upload-summary.outputs.artifact-id }}', 'admission must consume the immutable summary artifact');
 
 requireText(sources.main, 'push:', 'Main validation must run on push');
 requireText(sources.main, 'branches: [main]', 'Main validation must target the main branch');
@@ -77,10 +84,12 @@ requireText(sources.main, 'needs.baseline.outputs.base_sha', 'Main must use the 
 requireText(sources.main, 'force_broad:', 'Missing main evidence must recover through broad validation');
 forbidText(sources.main, 'base_sha: ${{ github.event.before }}', 'A canceled or failed push must not become the validation baseline');
 requireText(sources.main, 'github.sha', 'Main validation must tie evidence to the validated commit');
-requireText(sources.main, 'main-gate:', 'Main validation must preserve the main-gate identity');
+requireText(sources.main, 'name: main-integration', 'Main must have independent integration admission');
+requireText(sources.main, 'tooling/validation/main-reuse.mjs', 'Main must resolve exact reusable admission evidence');
+requireText(sources.main, 'reuse_admitted_evidence:', 'Main must pass verified reuse decision to its executor');
 requireText(sources.main, 'workflow_dispatch:', 'Main must support explicit broad recovery');
 requireText(sources.main, "if: github.ref == 'refs/heads/main'", 'manual recovery is restricted to main');
-requireText(sources.main, "VF_MAIN_BASELINE_EPOCH: '2'", 'cumulative main assurance must not inherit pre-epoch success');
+requireText(sources.main, "VF_MAIN_BASELINE_EPOCH: '3'", 'cumulative main assurance must not inherit pre-epoch success');
 
 requireText(sources.targeted, 'workflow_call:', 'shared targeted validation must be reusable from PR/Main wrappers');
 requireText(sources.targeted, "needs.plan.outputs.config_formatting_required == 'true'", 'format checks must follow config ownership');
@@ -171,7 +180,7 @@ forbidText(browserConsumer, 'lookup-only: true', 'browser consumers must restore
 for (const [label, profile, engines] of [['targeted', 'chromium', 'chromium'], ['broad', 'cross', 'chromium firefox webkit']]) {
   const source = sources[label];
   requireText(source, 'id: docs-browser-cache', label + ' documentation must reuse the locked browser runtime');
-  requireText(source, "key: vyrnforge-playwright-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-" + profile, label + ' documentation must share the matching browser cache identity');
+  requireText(source, "key: vyrnforge-playwright-ubuntu24-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-" + profile, label + ' documentation must share the matching browser cache identity');
   requireText(source, "steps.docs-browser-cache.outputs.cache-hit != 'true'", label + ' documentation must provision binaries on cache miss');
   requireText(source, 'pnpm exec playwright install ' + engines, label + ' documentation must provision the complete selected browser set');
   requireText(source, 'pnpm exec playwright install-deps ' + engines, label + ' documentation must provision OS dependencies even on a warm cache');
@@ -189,7 +198,9 @@ requireText(sources.browser, 'node tooling/testing/browser-build-projects.mjs', 
 requireText(sources.browser, 'pnpm exec nx run-many -t build --projects=', 'browser prerequisites must use the scoped Nx build graph');
 forbidText(sources.browser, 'pnpm build\n', 'browser prerequisite preparation must not build the full workspace');
 requireText(sources.targeted, 'needs.plan.outputs.tooling_test_files', 'retention and promotion regressions must share the tooling selection');
-requireText(sources.browser, 'package-build-outputs.tgz', 'browser lanes must restore immutable package build outputs instead of sharing Nx local cache state');
+requireText(sources.browser, 'package-build-outputs.tgz', 'parallel browser lanes must restore immutable package build outputs instead of sharing Nx local cache state');
+requireText(sources.browser, 'tooling/testing/grouped-browser.mjs', 'small browser scopes must use one co-located build and runtime');
+requireText(sources.targeted, "grouped: ${{ needs.plan.outputs.browser_grouped == 'true' }}", 'grouping must consume the semantic execution policy');
 forbidText(sources.browser, '.nx/cache', 'browser execution must not copy Nx local caches between machines');
 requireText(sources.browser, 'validation-metrics-browser-prerequisites-', 'browser prerequisite timing must be retained');
 requireText(sources.browser, 'validation-metrics-browser-${{ matrix.scope.port }}-', 'per-port browser timing must be retained');
@@ -209,6 +220,14 @@ requireText(sources.broad, 'workflow_call:', 'Broad assurance must be reusable')
 requireText(sources.broad, 'scheduled|release)', 'Broad executor must reject non-broad modes');
 requireText(sources.broad, '--mode "$VF_BROAD_MODE" --files "" --head "$GITHUB_SHA"', 'Broad plan must record exact head and use exhaustive selection');
 requireText(sources.broad, 'pnpm verify:packages --all-public', 'Broad assurance must retain exhaustive packed-package/API/consumer evidence');
+requireText(sources.broad, "VF_RELEASE_CLEAN_BUILD: ${{ inputs.mode == 'release' }}", 'release must independently rebuild and freeze the packed consumer');
+// Main reuse is intentionally limited to independent type witnesses. The
+// documentation lane always executes its own applicable build and browser evidence.
+requireText(sources.targeted, "if: needs.plan.outputs.docs_required == 'true'", 'exact Main documentation evidence must execute independently');
+for (const selector of ['docs_required', 'package_artifacts_required', 'release_required', 'browser_required']) {
+  forbidText(sources.targeted, "needs.plan.outputs." + selector + " == 'true' && !inputs.reuse_admitted_evidence", 'compiler evidence reuse must not suppress independent ' + selector);
+}
+requireText(sources.pr, 'needs: [policy-integrity, applicable-change-evidence, candidate-integration-readiness]', 'temporary compatibility bridge must enforce V2 admission');
 requireText(sources.broad, 'uses: ./.github/workflows/_browser-validation.yml', 'Broad browser evidence must reuse shared prerequisites');
 requireText(sources.broad, 'chromium firefox webkit', 'Broad assurance must retain all engines');
 requireText(sources.broad, 'scopes_json: ${{ needs.plan.outputs.browser_scopes }}', 'Broad browser execution must consume discovered scopes');

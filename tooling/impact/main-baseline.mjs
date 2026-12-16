@@ -33,7 +33,7 @@ if (fileURLToPath(import.meta.url) === process.argv[1]) {
         // Older success runs used the previous-push model. Start a new
         // assurance epoch with broad validation instead of inheriting gaps.
         const workflow = execFileSync('git', ['show', sha + ':.github/workflows/main.yml'], { encoding: 'utf8' });
-        return workflow.includes("VF_MAIN_BASELINE_EPOCH: '2'");
+        return workflow.includes("VF_MAIN_BASELINE_EPOCH: '3'");
       } catch {
         return false;
       }

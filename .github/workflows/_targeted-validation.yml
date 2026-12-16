@@ -2,6 +2,13 @@ name: Targeted Validation
 
 on:
   workflow_call:
+    outputs:
+      plan_artifact_id:
+        description: Immutable semantic impact plan artifact
+        value: ${{ jobs.plan.outputs.plan_artifact_id }}
+      summary_artifact_id:
+        description: Immutable selected evidence summary artifact
+        value: ${{ jobs.selected-evidence.outputs.summary_artifact_id }}
     inputs:
       mode:
         description: Semantic impact mode (pr or main)
@@ -28,6 +35,16 @@ on:
         description: Evidence artifact retention
         required: true
         type: number
+      reuse_admitted_evidence:
+        description: Exact Main-only admission receipt verified against current integrated tree and plan
+        required: false
+        default: false
+        type: boolean
+      receipt_run:
+        description: Validated producer PR run ID for reused evidence
+        required: false
+        default: ''
+        type: string
       upload_docs_artifact:
         description: Upload deployable docs for exact-main promotion
         required: false
@@ -40,7 +57,7 @@ permissions:
 jobs:
   plan:
     name: semantic-impact
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     outputs:
       plan_artifact_id: ${{ steps.upload-plan.outputs.artifact-id }}
@@ -60,6 +77,7 @@ jobs:
       browser_required: ${{ steps.plan.outputs.browser_required }}
       browser_ports: ${{ steps.plan.outputs.browser_ports }}
       browser_scopes: ${{ steps.plan.outputs.browser_scopes }}
+      browser_grouped: ${{ steps.plan.outputs.browser_grouped }}
       docs_required: ${{ steps.plan.outputs.docs_required }}
       docs_build_required: ${{ steps.plan.outputs.docs_build_required }}
       docs_browser_required: ${{ steps.plan.outputs.docs_browser_required }}
@@ -85,7 +103,12 @@ jobs:
           PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
           MODE: ${{ inputs.mode }}
           FORCE_BROAD: ${{ inputs.force_broad }}
+          REUSE_EVIDENCE: ${{ inputs.reuse_admitted_evidence }}
+          RECEIPT_RUN: ${{ inputs.receipt_run }}
         run: |
+          if [ "$REUSE_EVIDENCE" = true ]; then
+            [[ "$MODE" = main && "$FORCE_BROAD" = false && "$RECEIPT_RUN" =~ ^[1-9][0-9]*$ ]] || exit 1
+          fi
           mkdir -p test-results
           args=()
           if [ "$FORCE_BROAD" = true ]; then args+=(--force-broad); fi
@@ -104,7 +127,7 @@ jobs:
   repository-contracts:
     name: repository-contracts
     needs: plan
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -143,9 +166,11 @@ jobs:
 
   components:
     name: components
+    outputs:
+      compiler_environment: ${{ steps.compiler-environment.outputs.identity }}
     needs: [plan, repository-contracts]
-    if: needs.plan.outputs.components_required == 'true'
-    runs-on: ubuntu-latest
+    if: needs.plan.outputs.components_required == 'true' && !inputs.reuse_admitted_evidence
+    runs-on: ubuntu-24.04
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -188,6 +213,12 @@ jobs:
         run: |
           projects=$(jq -er 'if type == "array" and length > 0 and all(.[]; . == "@vyrnforge/react" or . == "product-conformance") then join(",") else error("invalid type witness scope") end' <<< "$VF_TYPE_PROJECTS")
           pnpm exec nx run-many -t lint,typecheck --projects="$projects" --skip-nx-cache
+      - name: Record actual independent compiler environment
+        id: compiler-environment
+        if: needs.plan.outputs.type_only_projects != 'null'
+        run: |
+          identity=$(node tooling/validation/compiler-environment.mjs --actual)
+          echo "identity=$identity" >> "$GITHUB_OUTPUT"
       - name: Run Nx affected component and library validation, excluding Pages
         if: needs.plan.outputs.repository_wide != 'true' && needs.plan.outputs.component_lint_only != 'true' && needs.plan.outputs.ssr_only_packages == 'null' && needs.plan.outputs.package_test_files == 'null' && needs.plan.outputs.type_only_projects == 'null'
         env:
@@ -199,7 +230,7 @@ jobs:
     name: package-artifacts
     needs: [plan, repository-contracts]
     if: needs.plan.outputs.package_artifacts_required == 'true'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 40
     env:
       VF_PACKAGE_SCOPE: ${{ needs.plan.outputs.package_artifact_packages }}
@@ -223,7 +254,7 @@ jobs:
     name: release-intent
     needs: [plan, repository-contracts]
     if: needs.plan.outputs.release_required == 'true'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -239,7 +270,7 @@ jobs:
     name: pages
     needs: [plan, repository-contracts]
     if: needs.plan.outputs.docs_required == 'true'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -267,7 +298,7 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
           path: .cache/ms-playwright
-          key: vyrnforge-playwright-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-chromium
+          key: vyrnforge-playwright-ubuntu24-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-chromium
       - name: Provision documentation browser binaries on cache miss
         if: needs.plan.outputs.docs_browser_required == 'true' && steps.docs-browser-cache.outputs.cache-hit != 'true'
         env:
@@ -307,6 +338,7 @@ jobs:
     uses: ./.github/workflows/_browser-validation.yml
     with:
       scopes_json: ${{ needs.plan.outputs.browser_scopes }}
+      grouped: ${{ needs.plan.outputs.browser_grouped == 'true' }}
       revision: ${{ inputs.head_sha }}
       browser_profile: chromium
       browsers: chromium
@@ -316,9 +348,11 @@ jobs:
 
   selected-evidence:
     name: selected-evidence
+    outputs:
+      summary_artifact_id: ${{ steps.upload-summary.outputs.artifact-id }}
     if: always()
     needs: [plan, repository-contracts, components, package-artifacts, release-intent, pages, browser-chromium]
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -345,14 +379,18 @@ jobs:
       - name: Summarize and require selected evidence
         env:
           VF_HEAD_SHA: ${{ inputs.head_sha }}
+          VF_REUSE_ADMITTED_EVIDENCE: ${{ inputs.reuse_admitted_evidence }}
+          VF_RECEIPT_RUN: ${{ inputs.receipt_run }}
           VF_RESULT_REPOSITORY: ${{ needs.repository-contracts.result }}
           VF_RESULT_COMPONENTS: ${{ needs.components.result }}
+          VF_COMPILER_ENVIRONMENT: ${{ needs.components.outputs.compiler_environment }}
           VF_RESULT_PACKAGES: ${{ needs.package-artifacts.result }}
           VF_RESULT_RELEASE: ${{ needs.release-intent.result }}
           VF_RESULT_DOCS: ${{ needs.pages.result }}
           VF_RESULT_BROWSER: ${{ needs.browser-chromium.result }}
         run: node tooling/validation/summarize.mjs --plan test-results/semantic-impact.json --metrics-dir test-results/validation-metrics --output-dir test-results/validation-summary
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        id: upload-summary
         if: always()
         with:
           name: validation-summary-${{ inputs.artifact_suffix }}-attempt-${{ github.run_attempt }}
