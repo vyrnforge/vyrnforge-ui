@@ -325,6 +325,7 @@ jobs:
           PLAYWRIGHT_BROWSERS_PATH: .cache/ms-playwright
           VF_PLAYWRIGHT_READY: '1'
           VF_DOCS_BROWSER_FILES: ${{ needs.plan.outputs.docs_browser_files }}
+          VF_DOCS_CI_WORKERS: ${{ needs.plan.outputs.docs_browser_files == 'null' && '4' || '' }}
         run: node apps/docs/run-browser.mjs chromium
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: always() && needs.plan.outputs.docs_browser_required == 'true'
