@@ -237,6 +237,7 @@ test('Retired Button, Text, Slider, Dialog and Button-family group learning URLs
       ['components/split-button/',1,'@vyrnforge/react/split-button'],
       ['components/slider/',6,'@vyrnforge/react/slider'],
       ['components/dialog/',1,'@vyrnforge/react/dialog'],
+      ['components/combobox/',2,'@vyrnforge/react/combobox'],
     ]) {
       await page.goto('/next/react/'+route+'learn/');
       await expect(page).toHaveURL(url=>url.pathname.endsWith('/next/react/'+route) && url.hash==='#studio-api');

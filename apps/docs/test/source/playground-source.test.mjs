@@ -146,6 +146,8 @@ it('Generated playground examples typecheck and bundle against installed public 
     [switchPlayground, {}], [switchPlayground, { size: "lg", shape: "rounded", variant: "outlined", artwork: "moon / sun", customGeometry: true, trackWidth: 60 }], [switchPlayground, { visibleLabel: false, artwork: "state labels", loading: true }],
     [ratingPlayground, {}], [ratingPlayground, { precision: '0.5', value: 3.5, artwork: 'heart', clearable: true, controlled: true }], [ratingPlayground, { readOnly: true, value: 4.5 }],
     [tooltipPlayground, {}], [tooltipPlayground, { placement: 'bottom-start', openDelay: '0' }], [sliderPlayground, {}], [sliderPlayground, { invalid: true }], [sliderPlayground, { invalid: true, controlled: true, label: '<Volume>{x}' }], [sliderPlayground, { size: 'lg', orientation: 'vertical', marks: 'labels', tooltipDisplay: 'always', tooltipArrow: true, tooltipPlacement: 'bottom', tooltipSize: 'lg', percent: true, controlled: true }],
+    [adapters.autocompletePlayground, {}], [adapters.autocompletePlayground, { textAlign:'end', prefix:'Region:', suffix:'ISO', initial:'id', selectedArtwork:true, disabledOption:true }],
+    [adapters.autocompletePlayground, { multiple:true, selectedArtwork:true, initial:'id' }],
     [adapters.dialogPlayground, {}], [adapters.dialogPlayground, { initialFocus:'content', preventIncidentalDismissal:true, longContent:true, backdropDismiss:true }],
     [adapters.drawerPlayground, { initialFocus:'content', preventIncidentalDismissal:true, header:false, footer:false }],
     [adapters.buttonGroupPlayground, {}], ...adapters.buttonGroupPlayground.presets.map(preset => [adapters.buttonGroupPlayground, preset.values]),

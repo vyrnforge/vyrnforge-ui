@@ -35,5 +35,15 @@ test('Collection popup bounds bind to real Select and Autocomplete source and be
   for(const binding of ['openOnFocus={false}','closeOnSelect={false}','minPopupWidth="240px"','maxPopupWidth="320px"','maxPopupHeight="160px"']) await expect(source).toContainText(binding);
   await page.keyboard.press('Escape');
   await expect(input).toHaveAttribute('aria-expanded','false');
+  await scenario.selectOption('Affixes and option availability');
+  await expect(input).toHaveValue('Indonesia');
+  await expect(preview.locator('[data-vf-text-field-align]')).toHaveAttribute('data-vf-text-field-align','end');
+  await expect(preview.locator('[data-vf-text-field-prefix]')).toHaveText('Region:');
+  await expect(preview.locator('[data-vf-text-field-suffix]')).toHaveText('ISO');
+  await expect(preview.locator('[data-vf-avatar]')).toBeVisible();
+  for(const binding of ['textAlign="end"','prefix="Region:"','suffix="ISO"','renderValue=','"disabled": true']) await expect(source).toContainText(binding);
+  await input.press('ArrowDown');
+  await expect(options.getByRole('option',{name:/Singapore/})).toHaveAttribute('aria-disabled','true');
+  await page.keyboard.press('Escape');
   await studio.screenshot({path:testInfo.outputPath('collection-popup-applicability.png'),animations:'disabled'});
 });
