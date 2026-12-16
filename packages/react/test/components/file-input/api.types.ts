@@ -15,3 +15,7 @@ const wrongMultiple: FileInputProps = { multiple: 'yes' };
 void createElement(FileInput, { ...props, ref: createRef<HTMLSelectElement>() });
 
 void [props, wrongType, wrongAccept, wrongMultiple];
+
+// Negative diagnostic only; never merge.
+type V2CoLocatedRequireTrue<T extends true> = T;
+export type V2CoLocatedInvalidWitness = V2CoLocatedRequireTrue<false>;
