@@ -149,3 +149,36 @@ test('parallel readiness independently rejects failed, stale or divergent eviden
   }
   assert.throws(() => verifyReadinessEvidence(plan, report, structuredClone(plan), { ...context, targetedResult: 'cancelled' }));
 });
+
+test('admission rejects a missing or divergent concrete execution scope before receipt issuance', () => {
+  for (const [key, value] of Object.entries({
+    packageTestFiles: { react: ['packages/react/test/button.test.mjs'] },
+    ssrOnlyPackages: ['react'],
+    toolingTestFiles: ['tooling/impact/'],
+    browserSpecFiles: { react: ['button.spec.ts'] },
+    docsBrowserFiles: ['button.spec.ts'],
+    docsSourceTestFiles: ['button.test.ts'],
+  })) {
+    const { plan, report } = fixture();
+    plan[key] = value;
+    report.productImpact[key] = structuredClone(value);
+    verifyReadinessEvidence(plan, report, structuredClone(plan), context);
+    delete report.productImpact[key];
+    assert.throws(() => verifyReadinessEvidence(plan, report, structuredClone(plan), context), /execution scope mismatch/);
+    report.productImpact[key] = [];
+    assert.throws(() => verifyReadinessEvidence(plan, report, structuredClone(plan), context), /execution scope mismatch/);
+  }
+  const { plan, report } = fixture();
+  plan.selectors.componentLintOnly = true;
+  assert.throws(() => verifyReadinessEvidence(plan, report, structuredClone(plan), context), /lint-only scope mismatch/);
+});
+
+test('receipt inventory rejects two required names sharing one artifact ID', () => {
+  const { plan } = fixture();
+  const artifacts = ['semantic-impact-pr-attempt-1', 'validation-summary-pr-attempt-1'].map(name => ({
+    name, id: 42, expired: false, size_in_bytes: 10, digest: 'sha256:' + 'a'.repeat(64),
+  }));
+  assert.throws(() => verifyArtifactInventory(plan, artifacts, 1), /aliased evidence artifact identity/);
+  artifacts[1].id = 43;
+  assert.equal(verifyArtifactInventory(plan, artifacts, 1).length, 2);
+});

@@ -42,11 +42,14 @@ export function verifyArtifactInventory(plan, artifacts, attempt) {
       }
     }
   }
+  const admittedIds = new Set();
   for (const name of required) {
     const matches = artifacts.filter(item => item.name === name);
     assert.equal(matches.length, 1, 'missing or ambiguous evidence artifact: ' + name);
     const artifact = matches[0];
     assert.ok(validId(artifact.id) && artifact.expired === false && artifact.size_in_bytes > 0 && /^sha256:[a-f0-9]{64}$/.test(artifact.digest ?? ''), 'invalid evidence artifact: ' + name);
+    assert.ok(!admittedIds.has(String(artifact.id)), 'aliased evidence artifact identity: ' + name);
+    admittedIds.add(String(artifact.id));
   }
   return required.map(name => {
     const artifact = artifacts.find(item => item.name === name);
