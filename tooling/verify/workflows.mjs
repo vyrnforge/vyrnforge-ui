@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { verifyWorkflowActionRefs } from './workflow-action-refs.mjs';
+import { verifyPrAdmissionWorkflow } from './pr-admission-workflow.mjs';
 
 const files = {
   pr: '.github/workflows/ci.yml',
@@ -69,13 +70,9 @@ requireText(sources.pr, "format('pr-validation-{0}', github.event.pull_request.n
 requireText(sources.pr, "mode: ${{ github.event_name == 'merge_group' && 'merge-group' || 'pr' }}", 'PR and queue validation must use distinct impact modes');
 requireText(sources.pr, 'github.event.pull_request.base.sha', 'PR validation must provide a base SHA');
 requireText(sources.pr, 'github.sha', 'PR validation must provide a head SHA');
-// The three V2 checks are the protected admission contract; no legacy serial gate.
-requireText(sources.pr, 'candidate-integration-readiness:', 'candidate integration readiness must be a distinct named context');
-requireText(sources.pr, 'tooling/validation/integration-receipt.mjs', 'readiness must issue an exact candidate receipt');
-requireText(sources.pr, 'policy-integrity:', 'policy context must be observable');
-requireText(sources.pr, 'applicable-change-evidence:', 'selected evidence context must be observable');
-requireText(sources.pr, 'tooling/validation/admission.mjs policy', 'policy check must validate exact plan and repository evidence');
-requireText(sources.pr, 'tooling/validation/admission.mjs evidence', 'evidence check must validate selected execution provenance');
+// Single admission verifies policy, selected evidence and candidate identity.
+// Existing protected names are fail-closed status bridges until cutover.
+verifyPrAdmissionWorkflow(sources.pr);
 requireText(sources.targeted, 'summary_artifact_id: ${{ steps.upload-summary.outputs.artifact-id }}', 'admission must consume the immutable summary artifact');
 
 requireText(sources.main, 'push:', 'Main validation must run on push');
@@ -242,10 +239,6 @@ for (const selector of ['docs_required', 'package_artifacts_required', 'release_
   forbidText(sources.targeted, "needs.plan.outputs." + selector + " == 'true' && !inputs.reuse_admitted_evidence", 'compiler evidence reuse must not suppress independent ' + selector);
 }
 forbidText(sources.pr, '\n  ci-gate:', 'Retired compatibility gate must not return to PR admission');
-const readiness = sources.pr.slice(sources.pr.indexOf('  candidate-integration-readiness:'));
-requireText(readiness, 'needs: targeted-validation', 'readiness must run alongside independent policy/evidence checks');
-requireText(readiness, 'test-results/admission-recomputed.json', 'parallel readiness must independently recompute policy evidence');
-forbidText(readiness, 'needs.policy-integrity.result', 'readiness must not serialize on a separate policy runner');
 requireText(sources.broad, 'uses: ./.github/workflows/_browser-validation.yml', 'Broad browser evidence must reuse shared prerequisites');
 requireText(sources.broad, 'chromium firefox webkit', 'Broad assurance must retain all engines');
 requireText(sources.broad, 'scopes_json: ${{ needs.plan.outputs.browser_scopes }}', 'Broad browser execution must consume discovered scopes');

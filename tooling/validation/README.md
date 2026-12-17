@@ -1,13 +1,13 @@
-# CI/CD V2 implementation and operational runbook
+# CI/CD implementation and operational runbook
 
-Normative authority: VyrnForge Testing & Conformance Architecture / Quality & Verification Standard; initiative #2128. This file explains execution, not a separate product/test registry. V2 is a migration candidate until live protections and actual run evidence are accepted.
+Normative authority: VyrnForge Testing & Conformance Architecture / Quality & Verification Standard; initiative #2128. This file explains execution, not a separate product/test registry. The revised 17 December target is one stable `pr-admission` required status; implementation and migration are tracked in #2128. The initial consolidation retains temporary fail-closed status bridges until the administrator confirms live protection, and does not yet deliver the 30–60 second routine SLO.
 
 ## Lifecycle and mandatory evidence
 
 | Stage | Responsibility | Admission |
 | --- | --- | --- |
 | Development push | Optional local `pnpm impact:plan` and `pnpm check:changed`; no duplicate branch-push CI | Not merge evidence |
-| PR synthetic merge | Repository contracts; change-aware lint, compile, unit, browser, documentation, API/packed and release-intent evidence as applicable | policy-integrity + applicable-change-evidence + candidate-integration-readiness |
+| PR synthetic merge | Repository contracts; change-aware lint, compile, unit, browser, documentation, API/packed and release-intent evidence as applicable | `pr-admission`; existing three required contexts are temporary fail-closed bridges |
 | Main push | Independent policy/contracts and cumulative baseline; exact same-repository admitted PR receipt may satisfy unchanged applicable evidence; missing/stale/mismatched receipt executes independently | main-integration |
 | Delivery | Build and verify actual Main revision-specific docs; immutable Main artifact promoted once without rebuilding | successful Main and protected Pages environment |
 | Scheduled | Full discovered product/port × Chromium/Firefox/WebKit, full docs, broad Nx and packed consumers; no publishing | independent broad assurance |
@@ -26,7 +26,7 @@ Risk-to-evidence policy uses discovered Product Graph ownership, not a hand-main
 
 ## Execution inventory and deliberate boundaries
 
-- `.github/workflows/ci.yml`: PR admission. The three V2 contexts are the only admission checks; the legacy serial compatibility job is retired by this change. No push duplicate.
+- `.github/workflows/ci.yml`: PR admission. The single `pr-admission` job recomputes policy, verifies selected evidence, checks the exact current candidate, and issues the receipt. Existing V2 required contexts depend solely on successful admission and execute no separate checkout/setup/artifact processing. They are temporary until authorized branch-protection cutover. No push duplicate.
 - `_targeted-validation.yml`: executes semantic selections and writes immutable plan and summary; Main-only reuse mode runs independent repository contracts; delivery and all evidence outside the eligible compiler/isolated package test lane execute independently. Nx owns affected tasks and dependency closure.
 - `_browser-validation.yml`: OS-specific locked browser cache; grouped small Chromium scopes build/provision once and run separate fresh-server per-port suites; broad/large scopes parallelize from one immutable build archive. JSON/HTML reports and per-port metrics are retained. Browser binary cache is lockfile keyed; misses provision the exact engines; OS dependencies remain mandatory.
 - `main.yml`, `tooling/impact/main-baseline.mjs`, `main-reuse.mjs`: validated first-parent baseline, exact-tree receipt verification and independent recovery. New epoch requires fresh broad evidence. Reuse only with immediate validated parent, same-repository PR, exact synthetic merge tree, full semantic plan fingerprint, successful current-attempt admission, digest-verified receipt and complete retained artifact identities. Reuse independent compiler witnesses and exact isolated package test leaves only with identical actual Node/pnpm and hosted runner image identity. Package test reuse requires the exact selected test inventory and successful owning-project prerequisites. Other runtime, browser, packed consumer, release-intent and documentation evidence executes independently until its material input equivalence is proven. Real merged package-test replay and throughput acceptance remain outstanding. No PR artifacts are executed or deployed. CI runners use Ubuntu 24.04 rather than a moving latest image.
@@ -38,22 +38,38 @@ Risk-to-evidence policy uses discovered Product Graph ownership, not a hand-main
 
 ## Required-check migration (administrator only)
 
-1. Verify current live main rulesets/branch protection and any organization rules with an authorized administrator; export the current configuration for rollback. Verify protections for policy/workflow changes, required review and code-owner review where appropriate. No bypass, force push or weakened protection.
-2. After the V2 PR merges under existing protection, observe all three exact new check contexts on representative main-targeted PRs, including negative evidence. Configure main required checks from GitHub Actions: `policy-integrity`, `applicable-change-evidence`, `candidate-integration-readiness`. Require branch up to date with main before merging (strict checks); preserve review, signed-commit and other unrelated requirements. Merge queue activation requires real native merge_group evidence; do not enable on main before a protected pilot.
-3. Initially keep ci-gate required alongside the three new contexts. Verify missing/failing/cancelled/stale new evidence blocks merge in live settings. Then remove only ci-gate from required contexts, keeping all three new checks and other protections. Verify a fresh PR and administrator readback.
-4. Remove legacy ci-gate job and obsolete gate-specific guards in a normal protected PR after migration readback. Rollback: restore exported protection and ci-gate workflow via reviewed change before removing the new requirements; never create an unprotected interval.
+1. Verify live Main rulesets/branch protection and organization rules with an authorized administrator; export configuration for rollback. Preserve strict current-base integration, policy/workflow review and unrelated protections.
+2. Prove the replacement `pr-admission` context against exact candidate evidence (positive, negative, cancellation, stale/missing cases). Existing required contexts remain active as fail-closed bridges until cutover; no protection bypass. The first migration candidate intentionally retains the targeted executor and receipt schema so it cannot claim the latency objective yet.
+3. With authorized administrator, add and verify the new required context while the old ones remain. After demonstrating live blocking behavior, replace the three old required contexts with `pr-admission` and verify protected settings. The detailed branch-protection endpoint was inaccessible to the integration (403); do not claim migration from repository code alone.
+4. In a protected follow-up, remove the status bridges and revise Main receipt provenance to require `pr-admission` for new runs, with explicitly versioned handling of older receipts or safe independent recovery. Rollback must restore a proven gate before removing protection. No merge queue activation without an actual merge-group pilot.
 
-Migration checkpoint (17 December 2026): live Main branch summary lists only the three V2 required GitHub Actions contexts; #2123 passed all three and merged at 9a5263ea, with successful Main run 49929095813. The detailed administrator-only endpoint returns 403, so strict-base and other protection settings still require administrator confirmation. The earlier deliberate failure #2144 was rejected during coexistence; fresh protected validation of this retirement is required. Do not report #2128 complete before actual administrator readback, protected integration, representative benchmarks, exact Main reuse/recovery, scheduled/release assurance and deployment verification. Partial reruns with absent current-attempt evidence do not qualify for V2 PR admission; use a full rerun. Unknown or expired Main receipt falls back to independent execution.
+### Reconstruction inventory — baseline 17 December 2026
+
+Source: main `7886d9a91a1ea47c46a90a8b414e2fff4656973d` recursive Git tree (4,934 entries, not truncated). Counts are files, not executed test cases, and do not establish that each assertion is unique or sufficiently covered.
+
+| Owner | Vitest .test.mjs files | Playwright .spec.mjs files |
+| --- | ---: | ---: |
+| Framework/public package shells | 89 | 0 |
+| Product units and shared test support | 10 | 113 |
+| Documentation application | 22 | 26 |
+| Repository tooling | 74 | 0 |
+| Total | 195 | 139 |
+
+There are also 251 `.types.ts` / `.types.tsx` witnesses beneath test paths, 63 component manifests, nine pattern manifests, seven package directories, and nine Actions workflow files. This inventory is a baseline, not authorization to delete tests. Audit each evidence owner for overlap, prerequisites, and cheapest reliable layer; retain real browser/platform, SSR, API and packed consumer proof when required.
+
+The measured baseline is [ColorPicker RTL PR (415s)](https://github.com/vyrnforge/vyrnforge-ui/actions/runs/49949816819), [isolated Kbd package-test PR (94s)](https://github.com/vyrnforge/vyrnforge-ui/actions/runs/49946516943), and [CI provenance PR (400s)](https://github.com/vyrnforge/vyrnforge-ui/actions/runs/49947165052). The main critical-path targets are Pages build/full docs suite, repeated browser provisioning, package-granularity tasks, and redundant admission jobs.
+
+Approved direction: one shared executor, owner/path-derived profiles composed by Product Graph impact, no branch-name authority over evidence, one required admission result; trunk-based PRs, independent Main integration, conditional deployment, full scheduled/release assurance and separate maintenance. The next execution refactor must preserve exact selected scopes while co-locating ordinary validation, remove routine full Pages checks where owner-local proof is sufficient, and benchmark actual end-to-end 30–60s latency before #2128 acceptance. Shared or uncertain changes may legitimately broaden.
 
 ## Parallel PRs and merge-queue pilot
 
-Independent PRs already have per-PR concurrency keys; new pushes cancel only the previous run of that PR. Queue candidates use exact SHA-scoped keys and the same three admission contexts. Queue admission plans the complete combined group from its exact event base, checks actual Git ancestry, active GitHub queue ref, current-attempt evidence and artifact identities; GitHub invalidates superseded groups. No ordinary PR two-parent assumption applies to a speculative group. Queue receipts are retained separately and do not yet authorize Main reuse; Main independently validates until queue-to-Main material input equivalence is proved.
+Independent PRs already have per-PR concurrency keys; new pushes cancel only the previous run of that PR. Queue candidates use exact SHA-scoped keys and the same consolidated admission with temporary status bridges. Queue admission plans the complete combined group from its exact event base, checks actual Git ancestry, active GitHub queue ref, current-attempt evidence and artifact identities; GitHub invalidates superseded groups. No ordinary PR two-parent assumption applies to a speculative group. Queue receipts are retained separately and do not yet authorize Main reuse; Main independently validates until queue-to-Main material input equivalence is proved.
 
 Pilot on a dedicated protected branch derived from the merged implementation before enabling on main. Use squash, all-green grouping (only merge non-failing PRs), initial build concurrency 3, minimum merge size 1 (no batching delay), maximum 3, status timeout 30 minutes subject to observed broad-run duration. Require all active contexts. Test two concurrent independent PRs, then a conflicting/failing group and automatic recreation; check real queue event/ref/receipt, no cross-cancellation, no unprotected interval, and exact combined tree. Do not reorder/jump the queue routinely. Main queue cutover requires administrator confirmation and revised canonical policy; until then strict PR readiness remains unchanged. GitHub queue builds are additional candidate proof, not permission to skip applicable tests.
 
 ### Admission critical path
 
-After targeted execution all three required checks run concurrently against immutable producer IDs. Candidate readiness independently recomputes the exact plan and verifies policy and selected evidence before issuing its receipt; it does not assume other jobs passed or depend on their scheduling. GitHub requires all three actual results, and Main reuse verifies all three successful current-attempt jobs before accepting the receipt. No serial compatibility gate follows these three checks. No proof is replaced by a synthetic check status.
+After targeted execution, a single pr-admission job checks distinct immutable producer IDs, independently recomputes the exact plan, verifies policy/selected evidence, checks current candidate identity and issues the same receipt. During migration only, the old three protected names are status bridges that can succeed only when pr-admission succeeds. Main reuse retains its existing three-current-attempt-bridge verification until protection cutover and a deliberate provenance migration. This transition is not the final single-runner fast path; remove bridge jobs only after the replacement required check is live and verified.
 
 ### Small-scope runner co-location
 
