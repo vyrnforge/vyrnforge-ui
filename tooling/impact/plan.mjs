@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url';
 import { createSemanticImpact } from './classify.mjs';
 import { changedPathsFromGit, changedPathsFromLocal, modifiedPathsFromGit, resolvePrValidationBase, resolveMergeGroupValidationBase } from './git-changes.mjs';
 import { broadModes, modes } from './policy.mjs';
-import { coLocateDocsEvidence } from './execution-policy.mjs';
+import { coLocateDocsEvidence, coLocatePrSummary } from './execution-policy.mjs';
 
 export { createSemanticImpact } from './classify.mjs';
 export { changedPathsFromGit, changedPathsFromLocal } from './git-changes.mjs';
@@ -43,6 +43,7 @@ function emitGithubOutputs(plan, outputPath) {
     `browser_grouped=${plan.browserExecution === 'grouped'}`,
     `docs_required=${plan.selectors.docsRequired}`,
     `docs_colocated=${coLocateDocsEvidence(plan)}`,
+    `summary_colocated=${coLocatePrSummary(plan)}`,
     `docs_build_required=${plan.selectors.docsBuildRequired}`,
     `docs_browser_required=${plan.selectors.docsBrowserRequired}`,
     `docs_browser_files=${JSON.stringify(plan.docsBrowserFiles)}`,

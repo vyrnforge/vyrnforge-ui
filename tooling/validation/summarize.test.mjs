@@ -241,3 +241,25 @@ test('Main reports admitted evidence reuse separately, never reusing a failed la
   writeFileSync(planPath, JSON.stringify(mainPlan));
   assert.notEqual(spawnSync(process.execPath, [script, '--plan', planPath, '--output-dir', outputDir], { env, encoding: 'utf8' }).status, 0);
 }));
+
+test('runner-local summary uses the same report and fails closed on missing required markers', () => withTemp(directory => {
+  const planPath = path.join(directory, 'plan.json');
+  const local = path.join(directory, 'local');
+  const separate = path.join(directory, 'separate');
+  const localPlan = plan({ browserScopes: [], typeOnlyProjects: ['@vyrnforge/react'], selectors: {
+    componentsRequired: true, packageArtifactsRequired: false, browserRequired: false, docsRequired: false, releaseRequired: false,
+  } });
+  writeFileSync(planPath, JSON.stringify(localPlan));
+  const env = { PATH: process.env.PATH, GITHUB_RUN_ID: '12', GITHUB_RUN_ATTEMPT: '1', VF_HEAD_SHA: 'abc123',
+    VF_RESULT_REPOSITORY: 'success', VF_RESULT_COMPONENTS: 'success', VF_COMPILER_ENVIRONMENT: JSON.stringify({ node: 'v26.1.0' }) };
+  execFileSync(process.execPath, [script, '--plan', planPath, '--output-dir', local], { env, stdio: 'pipe' });
+  execFileSync(process.execPath, [script, '--plan', planPath, '--output-dir', separate], { env: {
+    ...env, VF_RESULT_PACKAGES: 'skipped', VF_RESULT_RELEASE: 'skipped', VF_RESULT_DOCS: 'skipped', VF_RESULT_BROWSER: 'skipped',
+  }, stdio: 'pipe' });
+  assert.deepEqual(JSON.parse(readFileSync(path.join(local, 'validation-summary.json'))),
+    JSON.parse(readFileSync(path.join(separate, 'validation-summary.json'))));
+  for (const marker of ['VF_RESULT_REPOSITORY', 'VF_RESULT_COMPONENTS']) {
+    const incomplete = { ...env }; delete incomplete[marker];
+    assert.notEqual(spawnSync(process.execPath, [script, '--plan', planPath, '--output-dir', local], { env: incomplete }).status, 0);
+  }
+}));
