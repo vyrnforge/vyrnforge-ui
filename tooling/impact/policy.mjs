@@ -23,16 +23,18 @@ export const broadWorkflowPaths = new Set([
   '.github/workflows/_targeted-validation.yml',
   '.github/workflows/_browser-validation.yml',
   '.github/workflows/_broad-validation.yml',
-  '.github/workflows/ci.yml',
   '.github/workflows/main.yml',
   '.github/workflows/scheduled.yml',
   '.github/workflows/release.yml',
-  'tooling/validation/admission.mjs',
-  'tooling/validation/integration-receipt.mjs',
   'tooling/validation/main-reuse.mjs',
-  'tooling/validation/summarize.mjs',
 ]);
+// Admission/reporting changes do not modify product runtime inputs. Their
+// executable contract suite is mandatory; execution producers remain broad.
 export const narrowWorkflowEvidence = new Map([
+  ['.github/workflows/ci.yml', []],
+  ['tooling/validation/admission.mjs', []],
+  ['tooling/validation/integration-receipt.mjs', []],
+  ['tooling/validation/summarize.mjs', []],
   ['.github/workflows/docs-pages.yml', ['docs']],
   ['.github/workflows/actions-retention.yml', []],
 ]);

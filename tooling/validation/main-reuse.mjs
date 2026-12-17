@@ -14,6 +14,7 @@ import { changedPathsFromGit, modifiedPathsFromGit } from '../impact/git-changes
 // repository-wide inputs, or the cumulative recovery interval. Product
 // and docs code may be reused only through exact full tree equivalence.
 export function isolatedPackageEvidence(plan) {
+  if (plan.componentLintOnly || plan.ssrOnlyPackages || plan.typeOnlyProjects) return false;
   const scope = plan.packageTestFiles;
   if (!scope || typeof scope !== 'object' || Array.isArray(scope)) return false;
   const entries = Object.entries(scope);
@@ -21,7 +22,10 @@ export function isolatedPackageEvidence(plan) {
     /^[a-z][a-z-]*$/.test(owner) && Array.isArray(files) && files.length > 0 &&
     files.every(file => typeof file === 'string' && file.startsWith('packages/' + owner + '/test/') && file.endsWith('.test.mjs')))) return false;
   const files = entries.flatMap(([, files]) => files);
-  return plan.changedPaths.length === files.length && plan.changedPaths.every(file => files.includes(file));
+  const selected = new Set(files);
+  const changed = new Set(plan.changedPaths);
+  return selected.size === files.length && changed.size === plan.changedPaths.length &&
+    selected.size === changed.size && [...changed].every(file => selected.has(file));
 }
 export function reuseEligible(plan, parent, validatedBase) {
   return validSha(parent) && parent === validatedBase && plan.baseRevision === parent &&

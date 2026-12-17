@@ -235,7 +235,7 @@ jobs:
           done <<< "$owners"
       - name: Record actual isolated package test environment
         id: package-environment
-        if: needs.plan.outputs.repository_wide != 'true' && needs.plan.outputs.package_test_files != 'null'
+        if: needs.plan.outputs.repository_wide != 'true' && needs.plan.outputs.component_lint_only != 'true' && needs.plan.outputs.ssr_only_packages == 'null' && needs.plan.outputs.package_test_files != 'null'
         run: |
           identity=$(node tooling/validation/compiler-environment.mjs --actual)
           echo "identity=$identity" >> "$GITHUB_OUTPUT"
