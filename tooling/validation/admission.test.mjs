@@ -1,7 +1,7 @@
 import { strict as assert } from 'node:assert';
 import { test } from 'vitest';
 import { verifyEvidence, verifyPolicy } from './admission.mjs';
-import { makeMergeGroupReceipt, verifyArtifactInventory, verifyReadinessEvidence } from './integration-receipt.mjs';
+import { makeMergeGroupReceipt, verifyArtifactInventory, verifyProducerIds, verifyReadinessEvidence } from './integration-receipt.mjs';
 
 const context = { revision: 'a'.repeat(40), runId: '100', runAttempt: '1', targetedResult: 'success', policyResult: 'success' };
 function fixture(browser = false) {
@@ -181,4 +181,22 @@ test('receipt inventory rejects two required names sharing one artifact ID', () 
   assert.throws(() => verifyArtifactInventory(plan, artifacts, 1), /aliased evidence artifact identity/);
   artifacts[1].id = 43;
   assert.equal(verifyArtifactInventory(plan, artifacts, 1).length, 2);
+});
+
+test('receipt inventory binds exact distinct producer IDs for local and parallel execution', () => {
+  const artifacts = [{ id: 42 }, { id: 43 }];
+  assert.doesNotThrow(() => verifyProducerIds(artifacts, '42', '43'));
+  for (const [plan, summary] of [['43', '42'], ['42', '42'], ['', '43'], ['42', '44']]) {
+    assert.throws(() => verifyProducerIds(artifacts, plan, summary));
+  }
+});
+
+test('admission rejects missing or changed independent leaf build-root proof', () => {
+  const { plan, report } = fixture();
+  plan.independentLeafProfile = { kind: 'package-js', buildProjects: ['@vyrnforge/icons', '@vyrnforge/react'] };
+  assert.throws(() => verifyPolicy(plan, report, structuredClone(plan), context), /independentLeafProfile/);
+  report.productImpact.independentLeafProfile = structuredClone(plan.independentLeafProfile);
+  verifyPolicy(plan, report, structuredClone(plan), context);
+  report.productImpact.independentLeafProfile.buildProjects.pop();
+  assert.throws(() => verifyPolicy(plan, report, structuredClone(plan), context), /independentLeafProfile/);
 });

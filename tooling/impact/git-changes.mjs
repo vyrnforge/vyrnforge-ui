@@ -51,6 +51,20 @@ export function resolvePrValidationBase(eventBase, mergeHead, prHead, cwd = proc
   return actualBase;
 }
 
+// Depth-two checkout is sufficient only for the exact ordinary PR pair.
+// Stale event bases must recover full history before planning. The normal
+// resolver still runs independently after this optimization probe.
+export function hasExactPrHistory(eventBase, mergeHead, prHead, cwd = process.cwd()) {
+  try {
+    return resolvePrValidationBase(eventBase, mergeHead, prHead, cwd) === eventBase &&
+      git(['merge-base', eventBase, mergeHead], cwd) === eventBase &&
+      git(['cat-file', '-t', eventBase + '^{tree}'], cwd) === 'tree' &&
+      git(['cat-file', '-t', prHead + '^{tree}'], cwd) === 'tree';
+  } catch {
+    return false;
+  }
+}
+
 // Merge queues validate the complete combined candidate relative to its event
 // base. Do not assume the head is an ordinary two-parent PR merge.
 export function resolveMergeGroupValidationBase(base, head, cwd = process.cwd()) {

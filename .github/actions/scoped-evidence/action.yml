@@ -1,0 +1,316 @@
+name: Scoped validation evidence
+description: Execute one semantic plan and its co-located evidence for PR or Main
+inputs:
+  mode:
+    description: mode
+    required: true
+  base_sha:
+    description: base sha
+    required: true
+  head_sha:
+    description: head sha
+    required: true
+  force_broad:
+    description: force broad
+    required: true
+  artifact_suffix:
+    description: artifact suffix
+    required: true
+  retention_days:
+    description: retention days
+    required: true
+  reuse_admitted_evidence:
+    description: reuse admitted evidence
+    required: true
+  receipt_run:
+    description: receipt run
+    required: true
+  require_local:
+    description: require local
+    required: true
+outputs:
+  plan_artifact_id:
+    description: plan artifact id
+    value: ${{ steps.upload-plan.outputs.artifact-id }}
+  summary_artifact_id:
+    description: summary artifact id
+    value: ${{ steps.upload-colocated-summary.outputs.artifact-id }}
+  summary_colocated:
+    description: summary colocated
+    value: ${{ steps.plan.outputs.summary_colocated }}
+  repository_result:
+    description: repository result
+    value: ${{ steps.repository-result.outputs.result }}
+  package_result:
+    description: package result
+    value: ${{ steps.package-result.outputs.result }}
+  package_environment:
+    description: package environment
+    value: ${{ steps.package-environment.outputs.identity }}
+  compiler_result:
+    description: compiler result
+    value: ${{ steps.compiler-result.outputs.result }}
+  compiler_environment:
+    description: compiler environment
+    value: ${{ steps.compiler-environment.outputs.identity }}
+  docs_result:
+    description: docs result
+    value: ${{ steps.docs-result.outputs.result }}
+  docs_colocated:
+    description: docs colocated
+    value: ${{ steps.plan.outputs.docs_colocated }}
+  base_revision:
+    description: base revision
+    value: ${{ steps.plan.outputs.base_revision }}
+  tooling_test_files:
+    description: tooling test files
+    value: ${{ steps.plan.outputs.tooling_test_files }}
+  tooling_lint_required:
+    description: tooling lint required
+    value: ${{ steps.plan.outputs.tooling_lint_required }}
+  standalone_docs_tooling_lint_required:
+    description: standalone docs tooling lint required
+    value: ${{ steps.plan.outputs.standalone_docs_tooling_lint_required }}
+  config_formatting_required:
+    description: config formatting required
+    value: ${{ steps.plan.outputs.config_formatting_required }}
+  compatibility_required:
+    description: compatibility required
+    value: ${{ steps.plan.outputs.compatibility_required }}
+  components_required:
+    description: components required
+    value: ${{ steps.plan.outputs.components_required }}
+  component_lint_only:
+    description: component lint only
+    value: ${{ steps.plan.outputs.component_lint_only }}
+  ssr_only_packages:
+    description: ssr only packages
+    value: ${{ steps.plan.outputs.ssr_only_packages }}
+  type_only_projects:
+    description: type only projects
+    value: ${{ steps.plan.outputs.type_only_projects }}
+  package_test_files:
+    description: package test files
+    value: ${{ steps.plan.outputs.package_test_files }}
+  package_artifacts_required:
+    description: package artifacts required
+    value: ${{ steps.plan.outputs.package_artifacts_required }}
+  package_artifact_packages:
+    description: package artifact packages
+    value: ${{ steps.plan.outputs.package_artifact_packages }}
+  browser_required:
+    description: browser required
+    value: ${{ steps.plan.outputs.browser_required }}
+  browser_ports:
+    description: browser ports
+    value: ${{ steps.plan.outputs.browser_ports }}
+  browser_scopes:
+    description: browser scopes
+    value: ${{ steps.plan.outputs.browser_scopes }}
+  browser_grouped:
+    description: browser grouped
+    value: ${{ steps.plan.outputs.browser_grouped }}
+  docs_required:
+    description: docs required
+    value: ${{ steps.plan.outputs.docs_required }}
+  docs_build_required:
+    description: docs build required
+    value: ${{ steps.plan.outputs.docs_build_required }}
+  docs_browser_required:
+    description: docs browser required
+    value: ${{ steps.plan.outputs.docs_browser_required }}
+  docs_browser_files:
+    description: docs browser files
+    value: ${{ steps.plan.outputs.docs_browser_files }}
+  docs_source_test_files:
+    description: docs source test files
+    value: ${{ steps.plan.outputs.docs_source_test_files }}
+  docs_deploy_required:
+    description: docs deploy required
+    value: ${{ steps.plan.outputs.docs_deploy_required }}
+  release_required:
+    description: release required
+    value: ${{ steps.plan.outputs.release_required }}
+  repository_wide:
+    description: repository wide
+    value: ${{ steps.plan.outputs.repository_wide }}
+  composite_formatting_required:
+    description: composite formatting required
+    value: ${{ steps.plan.outputs.composite_formatting_required }}
+runs:
+  using: composite
+  steps:
+    - uses: ./.github/actions/validation-dependencies
+    - name: Record semantic impact
+      id: plan
+      env:
+        BASE_SHA: ${{ inputs.base_sha }}
+        HEAD_SHA: ${{ inputs.head_sha }}
+        PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        MODE: ${{ inputs.mode }}
+        FORCE_BROAD: ${{ inputs.force_broad }}
+        REUSE_EVIDENCE: ${{ inputs.reuse_admitted_evidence }}
+        RECEIPT_RUN: ${{ inputs.receipt_run }}
+      shell: bash
+      run: |
+        if [ "$REUSE_EVIDENCE" = true ]; then
+          [[ "$MODE" = main && "$FORCE_BROAD" = false && "$RECEIPT_RUN" =~ ^[1-9][0-9]*$ ]] || exit 1
+        fi
+        mkdir -p test-results
+        args=()
+        if [ "$FORCE_BROAD" = true ]; then args+=(--force-broad); fi
+        if [ "$MODE" = pr ]; then args+=(--pr-head "$PR_HEAD_SHA"); fi
+        node tooling/impact/plan.mjs --mode "$MODE" --base "$BASE_SHA" --head "$HEAD_SHA" "${args[@]}" --output test-results/semantic-impact.json --github-output "$GITHUB_OUTPUT"
+    - name: Require runner-local scope when selected by router
+      if: inputs.require_local == 'true'
+      shell: bash
+      env:
+        LOCAL_SCOPE: ${{ steps.plan.outputs.summary_colocated }}
+      run: test "$LOCAL_SCOPE" = true
+    - name: Upload the semantic impact plan
+      id: upload-plan
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+      if: always()
+      with:
+        name: semantic-impact-${{ inputs.artifact_suffix }}-attempt-${{ github.run_attempt }}
+        path: test-results/semantic-impact.json
+        if-no-files-found: error
+        retention-days: ${{ inputs.retention_days }}
+
+    - name: Verify configuration formatting
+      if: steps.plan.outputs.config_formatting_required == 'true'
+      shell: bash
+      run: pnpm format:configs:check
+    - name: Verify affected composite-widget formatting
+      if: steps.plan.outputs.composite_formatting_required == 'true'
+      shell: bash
+      run: pnpm format:l5:check
+    - name: Verify repository contracts without component behavior suites
+      shell: bash
+      run: pnpm verify:contracts
+    - name: Verify environment compatibility metadata
+      if: steps.plan.outputs.compatibility_required == 'true'
+      shell: bash
+      run: pnpm verify:compatibility
+    - name: Lint changed repository tooling
+      if: steps.plan.outputs.repository_wide != 'true' && steps.plan.outputs.tooling_lint_required == 'true'
+      shell: bash
+      run: pnpm exec nx run repository-tooling:lint
+    - name: Lint documentation tooling when no Pages lane is selected
+      if: steps.plan.outputs.repository_wide != 'true' && steps.plan.outputs.standalone_docs_tooling_lint_required == 'true'
+      shell: bash
+      run: pnpm exec eslint tooling/docs --max-warnings=0
+    - name: Run selected repository tooling evidence once
+      if: steps.plan.outputs.repository_wide != 'true'
+      env:
+        VF_TOOLING_TEST_FILES: ${{ steps.plan.outputs.tooling_test_files }}
+        VF_INDEPENDENT_LEAF_PROFILE: ${{ steps.plan.outputs.independent_leaf_profile }}
+      shell: bash
+      run: |
+        if [ "$VF_TOOLING_TEST_FILES" = '[]' ]; then
+          jq -e 'type == "object" and (.kind == "repository-markdown" or .kind == "package-js")' <<< "$VF_INDEPENDENT_LEAF_PROFILE" >/dev/null
+          echo "No tooling regression selected; repository contracts passed."
+        elif [ "$VF_TOOLING_TEST_FILES" = null ]; then
+          pnpm exec nx run repository-tooling:test
+        else
+          filters=$(jq -er 'if type == "array" and length > 0 then .[] | strings else error("invalid tooling test scope") end' <<< "$VF_TOOLING_TEST_FILES")
+          mapfile -t files <<< "$filters"
+          pnpm exec vitest run --project repository-tooling "${files[@]}"
+        fi
+    - name: Record successful repository contracts
+      id: repository-result
+      shell: bash
+      run: echo "result=success" >> "$GITHUB_OUTPUT"
+    - name: Compile independent type witnesses with their owning prerequisites
+      if: steps.plan.outputs.repository_wide != 'true' && steps.plan.outputs.type_only_projects != 'null' && inputs.reuse_admitted_evidence != 'true'
+      env:
+        VF_TYPE_PROJECTS: ${{ steps.plan.outputs.type_only_projects }}
+      shell: bash
+      run: |
+        projects=$(jq -er 'if type == "array" and length > 0 and all(.[]; . == "@vyrnforge/react" or . == "product-conformance") then join(",") else error("invalid type witness scope") end' <<< "$VF_TYPE_PROJECTS")
+        pnpm exec nx run-many -t lint,typecheck --projects="$projects" --skip-nx-cache
+    - name: Record actual independent compiler environment
+      id: compiler-environment
+      if: steps.plan.outputs.type_only_projects != 'null' && inputs.reuse_admitted_evidence != 'true'
+      shell: bash
+      run: |
+        identity=$(node tooling/validation/compiler-environment.mjs --actual)
+        echo "identity=$identity" >> "$GITHUB_OUTPUT"
+    - name: Record completed compiler evidence
+      id: compiler-result
+      if: steps.plan.outputs.type_only_projects != 'null' && inputs.reuse_admitted_evidence != 'true'
+      shell: bash
+      run: echo "result=success" >> "$GITHUB_OUTPUT"
+    - name: Run isolated package test evidence and its owning projects
+      if: steps.plan.outputs.repository_wide != 'true' && steps.plan.outputs.component_lint_only != 'true' && steps.plan.outputs.ssr_only_packages == 'null' && steps.plan.outputs.package_test_files != 'null' && inputs.reuse_admitted_evidence != 'true'
+      env:
+        VF_PACKAGE_TEST_FILES: ${{ steps.plan.outputs.package_test_files }}
+        VF_INDEPENDENT_LEAF_PROFILE: ${{ steps.plan.outputs.independent_leaf_profile }}
+      shell: bash
+      run: |
+        projects=$(jq -er 'if type == "object" and length > 0 and all(to_entries[]; .key as $owner | ($owner | test("^[a-z][a-z-]*$")) and (.value | type == "array" and length > 0 and all(.[]; type == "string" and startswith("packages/" + $owner + "/test/") and endswith(".test.mjs"))) ) then keys | map("@vyrnforge/" + .) | join(",") else error("invalid package unit test scope") end' <<< "$VF_PACKAGE_TEST_FILES")
+        if [ "$VF_INDEPENDENT_LEAF_PROFILE" = null ]; then
+          pnpm exec nx run-many -t lint,typecheck,build --projects="$projects"
+        else
+          builds=$(jq -er 'if .kind == "package-js" and (.buildProjects | type == "array" and length > 0 and all(.[]; type == "string" and test("^@vyrnforge/[a-z-]+$"))) then .buildProjects | join(",") else error("invalid independent leaf profile") end' <<< "$VF_INDEPENDENT_LEAF_PROFILE")
+          selected=$(jq -er 'to_entries | map(.value[]) | .[]' <<< "$VF_PACKAGE_TEST_FILES")
+          mapfile -t changed_tests <<< "$selected"
+          pnpm exec eslint "${changed_tests[@]}" --max-warnings=0
+          pnpm exec nx run-many -t build --projects="$builds"
+        fi
+        owners=$(jq -er 'keys[]' <<< "$VF_PACKAGE_TEST_FILES")
+        while IFS= read -r owner; do
+          filters=$(jq -er --arg owner "$owner" '.[$owner][]' <<< "$VF_PACKAGE_TEST_FILES")
+          mapfile -t files <<< "$filters"
+          pnpm exec vitest run --project "$owner" "${files[@]}"
+        done <<< "$owners"
+    - name: Record actual isolated package test environment
+      id: package-environment
+      if: steps.plan.outputs.repository_wide != 'true' && steps.plan.outputs.component_lint_only != 'true' && steps.plan.outputs.ssr_only_packages == 'null' && steps.plan.outputs.package_test_files != 'null' && inputs.reuse_admitted_evidence != 'true'
+      shell: bash
+      run: |
+        identity=$(node tooling/validation/compiler-environment.mjs --actual)
+        echo "identity=$identity" >> "$GITHUB_OUTPUT"
+    - name: Record completed isolated package evidence
+      id: package-result
+      if: steps.plan.outputs.repository_wide != 'true' && steps.plan.outputs.component_lint_only != 'true' && steps.plan.outputs.ssr_only_packages == 'null' && steps.plan.outputs.package_test_files != 'null' && inputs.reuse_admitted_evidence != 'true'
+      shell: bash
+      run: echo "result=success" >> "$GITHUB_OUTPUT"
+    - name: Lint build-independent documentation evidence
+      if: steps.plan.outputs.docs_colocated == 'true'
+      shell: bash
+      run: pnpm exec nx run docs:lint
+    - name: Run selected documentation unit tests
+      if: steps.plan.outputs.docs_colocated == 'true' && steps.plan.outputs.docs_source_test_files != '[]'
+      env:
+        VF_DOCS_SOURCE_TEST_FILES: ${{ steps.plan.outputs.docs_source_test_files }}
+      shell: bash
+      run: |
+        filters=$(jq -er 'if type == "array" and length > 0 and all(.[]; type == "string" and startswith("apps/docs/") and endswith(".test.mjs")) then .[] else error("invalid documentation unit test scope") end' <<< "$VF_DOCS_SOURCE_TEST_FILES")
+        mapfile -t files <<< "$filters"
+        pnpm exec vitest run --project docs "${files[@]}"
+    - name: Record completed isolated documentation evidence
+      id: docs-result
+      if: steps.plan.outputs.docs_colocated == 'true'
+      shell: bash
+      run: echo "result=success" >> "$GITHUB_OUTPUT"
+
+    - name: Summarize runner-local PR evidence
+      if: steps.plan.outputs.summary_colocated == 'true'
+      env:
+        VF_HEAD_SHA: ${{ inputs.head_sha }}
+        VF_RESULT_REPOSITORY: ${{ steps.repository-result.outputs.result || 'failure' }}
+        VF_RESULT_COMPONENTS: ${{ steps.plan.outputs.type_only_projects != 'null' && (steps.compiler-result.outputs.result || 'failure') || (steps.plan.outputs.package_test_files != 'null' && (steps.package-result.outputs.result || 'failure') || 'skipped') }}
+        VF_COMPILER_ENVIRONMENT: ${{ steps.compiler-environment.outputs.identity || steps.package-environment.outputs.identity }}
+        VF_RESULT_DOCS: ${{ steps.plan.outputs.docs_colocated == 'true' && (steps.docs-result.outputs.result || 'failure') || 'skipped' }}
+      shell: bash
+      run: node tooling/validation/summarize.mjs --plan test-results/semantic-impact.json --metrics-dir test-results/validation-metrics --output-dir test-results/validation-summary
+    - name: Upload runner-local PR summary
+      id: upload-colocated-summary
+      if: steps.plan.outputs.summary_colocated == 'true'
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+      with:
+        name: validation-summary-${{ inputs.artifact_suffix }}-attempt-${{ github.run_attempt }}
+        path: test-results/validation-summary
+        if-no-files-found: error
+        retention-days: ${{ inputs.retention_days }}

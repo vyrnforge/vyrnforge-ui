@@ -6,6 +6,7 @@ const files = {
   pr: '.github/workflows/ci.yml',
   main: '.github/workflows/main.yml',
   targeted: '.github/workflows/_targeted-validation.yml',
+  scoped: '.github/actions/scoped-evidence/action.yml',
   browser: '.github/workflows/_browser-validation.yml',
   broad: '.github/workflows/_broad-validation.yml',
   scheduled: '.github/workflows/scheduled.yml',
@@ -23,6 +24,8 @@ const files = {
 const sources = Object.fromEntries(await Promise.all(
   Object.entries(files).map(async ([key, file]) => [key, await readFile(file, 'utf8')]),
 ));
+
+const targetedEvidence = sources.targeted + '\n' + sources.scoped;
 
 function requireText(source, text, message) {
   if (!source.includes(text)) throw new Error(`workflow contract: ${message}`);
@@ -51,14 +54,14 @@ for (const label of ['pr', 'main', 'targeted', 'browser', 'broad', 'scheduled', 
 }
 
 for (const label of ['targeted', 'browser', 'broad']) {
-  requireText(sources[label], 'uses: ./.github/actions/validation-dependencies', `${label} must use the shared locked dependency setup`);
+  requireText(label === 'targeted' ? targetedEvidence : sources[label], 'uses: ./.github/actions/validation-dependencies', `${label} must use the shared locked dependency setup`);
   forbidText(sources[label], 'pnpm install --frozen-lockfile', `${label} must not duplicate dependency installation policy`);
 }
 requireText(sources.dependencies, 'pnpm install --frozen-lockfile --ignore-scripts', 'shared setup must retain isolated frozen installs');
 requireText(sources.dependencies, 'pnpm store path', 'cache the actual pnpm store, not node_modules');
 requireText(sources.dependencies, "hashFiles('.node-version', 'package.json', 'pnpm-lock.yaml')", 'dependency cache must be tied to exact locked toolchain');
 for (const label of ['targeted', 'broad']) {
-  requireText(sources[label], 'tooling/impact/plan.mjs', `${label} must use the shared semantic-impact model`);
+  requireText(label === 'targeted' ? targetedEvidence : sources[label], 'tooling/impact/plan.mjs', `${label} must use the shared semantic-impact model`);
 }
 
 requireText(sources.pr, 'pull_request:', 'PR validation must run for pull requests');
@@ -73,14 +76,18 @@ requireText(sources.pr, 'github.sha', 'PR validation must provide a head SHA');
 // Single admission verifies policy, selected evidence and candidate identity.
 // Only pr-admission remains required; legacy status jobs are forbidden.
 verifyPrAdmissionWorkflow(sources.pr);
-requireText(sources.targeted, 'summary_artifact_id: ${{ steps.upload-summary.outputs.artifact-id }}', 'parallel admission must consume the immutable summary artifact');
-requireText(sources.targeted, 'summary_artifact_id: ${{ steps.upload-colocated-summary.outputs.artifact-id }}', 'runner-local admission must consume the immutable summary artifact');
-requireText(sources.targeted, 'value: ${{ jobs.plan.outputs.summary_artifact_id || jobs.selected-evidence.outputs.summary_artifact_id }}', 'admission must consume the producing summary ID');
-requireText(sources.targeted, "if: always() && !(needs.plan.result == 'success' && needs.plan.outputs.summary_colocated == 'true' && needs.plan.outputs.summary_artifact_id != '')", 'parallel summary can be skipped only after successful runner-local summary upload');
-requireText(sources.targeted, "VF_RESULT_REPOSITORY: ${{ steps.repository-result.outputs.result || 'failure' }}", 'runner-local repository proof must fail closed');
-requireText(sources.targeted, "steps.compiler-result.outputs.result || 'failure'", 'runner-local compiler proof must fail closed');
-requireText(sources.targeted, "steps.package-result.outputs.result || 'failure'", 'runner-local package proof must fail closed');
-requireText(sources.targeted, "steps.docs-result.outputs.result || 'failure'", 'runner-local documentation proof must fail closed');
+requireText(sources.targeted, 'uses: ./.github/actions/scoped-evidence', 'parallel plan must share local evidence action');
+requireText(sources.scoped, "if: inputs.require_local == 'true'", 'local action must enforce routing eligibility');
+requireText(sources.scoped, 'run: test "$LOCAL_SCOPE" = true', 'local action must reject independent broad plan');
+requireText(sources.scoped, "inputs.reuse_admitted_evidence != 'true'", 'composite string boolean must not suppress independent evidence');
+requireText(targetedEvidence, 'summary_artifact_id: ${{ steps.upload-summary.outputs.artifact-id }}', 'parallel admission must consume the immutable summary artifact');
+requireText(targetedEvidence, 'value: ${{ steps.upload-colocated-summary.outputs.artifact-id }}', 'runner-local admission must consume the immutable summary artifact');
+requireText(targetedEvidence, 'value: ${{ jobs.plan.outputs.summary_artifact_id || jobs.selected-evidence.outputs.summary_artifact_id }}', 'admission must consume the producing summary ID');
+requireText(targetedEvidence, "if: always() && !(needs.plan.result == 'success' && needs.plan.outputs.summary_colocated == 'true' && needs.plan.outputs.summary_artifact_id != '')", 'parallel summary can be skipped only after successful runner-local summary upload');
+requireText(targetedEvidence, "VF_RESULT_REPOSITORY: ${{ steps.repository-result.outputs.result || 'failure' }}", 'runner-local repository proof must fail closed');
+requireText(targetedEvidence, "steps.compiler-result.outputs.result || 'failure'", 'runner-local compiler proof must fail closed');
+requireText(targetedEvidence, "steps.package-result.outputs.result || 'failure'", 'runner-local package proof must fail closed');
+requireText(targetedEvidence, "steps.docs-result.outputs.result || 'failure'", 'runner-local documentation proof must fail closed');
 
 requireText(sources.main, 'push:', 'Main validation must run on push');
 requireText(sources.main, 'branches: [main]', 'Main validation must target the main branch');
@@ -98,81 +105,85 @@ requireText(sources.main, 'workflow_dispatch:', 'Main must support explicit broa
 requireText(sources.main, "if: github.ref == 'refs/heads/main'", 'manual recovery is restricted to main');
 requireText(sources.main, "VF_MAIN_BASELINE_EPOCH: '3'", 'cumulative main assurance must not inherit pre-epoch success');
 
-requireText(sources.targeted, 'workflow_call:', 'shared targeted validation must be reusable from PR/Main wrappers');
-requireText(sources.targeted, "steps.plan.outputs.config_formatting_required == 'true'", 'format checks must follow config ownership');
-requireText(sources.targeted, "steps.plan.outputs.compatibility_required == 'true'", 'compatibility check follows environment metadata inputs');
-requireText(sources.targeted, 'pnpm format:configs:check', 'targeted PR/Main validation must reject configuration-format drift before merge');
-requireText(sources.targeted, 'run: pnpm verify:contracts', 'targeted validation must retain shared repository invariants');
-requireText(sources.targeted, "VF_RESULT_REPOSITORY: ${{ needs.plan.outputs.repository_result || 'failure' }}", 'co-located repository result must fail closed');
-requireText(sources.targeted, "needs.plan.outputs.compiler_result || 'failure'", 'co-located compiler result must fail closed');
-requireText(sources.targeted, "needs.plan.outputs.docs_result || 'failure'", 'co-located docs result must fail closed');
-requireText(sources.targeted, 'components:', 'targeted validation must isolate component validation');
-requireText(sources.targeted, "needs.plan.outputs.components_required == 'true'", 'component execution must require a semantic impact selector');
-requireText(sources.targeted, 'pages:', 'targeted validation must have a distinct Reference Pages lane');
-requireText(sources.targeted, 'docs-shards:', 'full documentation browser coverage must execute against a shared immutable build');
-requireText(sources.targeted, 'artifact-ids: ${{ needs.pages.outputs.fixture_id }}', 'documentation shards must consume the exact fixture artifact');
-requireText(sources.targeted, 'artifact-ids: ${{ needs.pages.outputs.package_fixture_id }}', 'source-level documentation fixtures must consume exact built package prerequisites');
-requireText(sources.targeted, 'artifact-ids: ${{ needs.pages.outputs.inventory_id }}', 'documentation evidence must retain exact collection inventory');
-requireText(sources.targeted, 'VF_RESULT_DOCS_SHARDS: ${{ needs.docs-shards.result }}', 'documentation admission must require all selected shards');
-requireText(sources.targeted, "needs.plan.outputs.docs_required == 'true'", 'Pages execution must require a docs impact selector');
-requireText(sources.targeted, "needs.plan.outputs.docs_browser_required == 'true'", 'Documentation browser execution must follow selected evidence');
-requireText(sources.targeted, 'VF_DOCS_BROWSER_FILES: ${{ needs.plan.outputs.docs_browser_files }}', 'Documentation runner must consume the planned test-file scope');
-requireText(sources.targeted, "needs.plan.outputs.docs_deploy_required == 'true'", 'Test-only docs changes must not produce a deployment artifact');
-requireText(sources.targeted, 'pnpm exec nx run-many -t lint,test,build --projects=docs', 'Full Pages evidence must run lint/unit/build in one Nx graph');
-requireText(sources.targeted, "needs.plan.outputs.docs_source_test_files == 'null'", 'Full documentation unit evidence must follow the broad scope sentinel');
-requireText(sources.targeted, 'pnpm exec nx run-many -t lint,build --projects=docs', 'Focused documentation evidence retains lint and build when required');
-requireText(sources.targeted, "needs.plan.outputs.docs_build_required != 'false'", 'Missing or non-false build selector retains the build');
-requireText(sources.targeted, "needs.plan.outputs.docs_build_required == 'false'", 'Only explicit build-independent evidence may skip the build');
-requireText(sources.targeted, 'pnpm exec nx run docs:lint', 'Build-independent evidence retains docs lint');
-requireText(sources.targeted, 'VF_DOCS_SOURCE_TEST_FILES: ${{ needs.plan.outputs.docs_source_test_files }}', 'Focused documentation unit evidence must consume the planned scope');
-requireText(sources.targeted, 'pnpm exec vitest run --project docs "${files[@]}"', 'Focused documentation unit evidence must run the selected Vitest files');
-forbidText(sources.targeted, 'run: pnpm build:docs', 'Pages lane must not repeat its documentation build');
-requireText(sources.targeted, "needs.plan.outputs.ssr_only_packages != 'null'", 'isolated SSR evidence must select its explicit executor');
-requireText(sources.targeted, "needs.plan.outputs.ssr_only_packages == 'null'", 'generic affected execution must not duplicate isolated SSR evidence');
-requireText(sources.targeted, 'VF_SSR_PACKAGES: ${{ needs.plan.outputs.ssr_only_packages }}', 'SSR executor must consume the planned package scope');
-requireText(sources.targeted, 'nx run-many -t lint,typecheck,test,build --projects="product-conformance,$projects" --skip-nx-cache', 'SSR helper evidence must execute consumer projects and conformance without stale cache reuse');
-requireText(sources.targeted, "steps.plan.outputs.composite_formatting_required == 'true'", 'composite formatting must follow its semantic owner');
-requireText(sources.targeted, 'pnpm format:l5:check', 'selected composite-widget formatting must be checked');
-forbidText(sources.targeted, 'pnpm lint:l5', 'product lint must run through Nx, not a second L5 lint pass');
-requireText(sources.targeted, 'nx run-many -t lint,typecheck,test,build --exclude=docs', 'repository-wide impact must execute broad non-Pages validation');
-requireText(sources.targeted, "needs.plan.outputs.repository_wide == 'true'", 'repository-wide evidence must not degrade to Nx affected');
-requireText(sources.targeted, 'nx affected -t lint,typecheck,test,build --exclude=docs,repository-tooling', 'component affected execution must exclude independently owned Pages and tooling evidence');
-requireText(sources.targeted, "steps.plan.outputs.type_only_projects != 'null'", 'type-only evidence must execute the explicit compiler lane');
-requireText(sources.targeted, "needs.plan.outputs.type_only_projects == 'null'", 'generic affected execution must not duplicate type-only evidence');
-requireText(sources.targeted, 'VF_TYPE_PROJECTS: ${{ steps.plan.outputs.type_only_projects }}', 'type-only executor must consume the planned project scope');
-requireText(sources.targeted, 'pnpm exec nx run-many -t lint,typecheck --projects="$projects" --skip-nx-cache', 'type witnesses must execute real owning compilers and their build prerequisites');
-requireText(sources.targeted, "needs.plan.outputs.package_test_files == 'null'", 'generic affected execution must not duplicate isolated package evidence');
-requireText(sources.targeted, 'VF_PACKAGE_TEST_FILES: ${{ steps.plan.outputs.package_test_files }}', 'isolated package executor must consume the planned test scope');
-requireText(sources.targeted, 'package_result: ${{ steps.package-result.outputs.result }}', 'colocated package evidence must expose explicit completion');
-requireText(sources.targeted, "needs.plan.outputs.package_result || 'failure'", 'missing colocated package evidence must fail closed');
-requireText(sources.targeted, 'package_environment: ${{ steps.package-environment.outputs.identity }}', 'colocated package evidence must retain actual producer environment');
-requireText(sources.targeted, 'pnpm exec nx run-many -t lint,typecheck,build --projects="$projects"', 'isolated package tests retain owning package prerequisites');
-requireText(sources.targeted, 'pnpm exec vitest run --project "$owner" "${files[@]}"', 'isolated package tests must execute selected files');
-requireText(sources.targeted, "needs.plan.outputs.component_lint_only == 'true'", 'browser-spec-only lint must follow its explicit impact selector');
-requireText(sources.targeted, "needs.plan.outputs.component_lint_only != 'true'", 'generic component tasks must not duplicate browser-spec-only execution');
-requireText(sources.targeted, 'nx affected -t lint --exclude=docs,repository-tooling', 'browser-spec-only changes retain product lint without duplicate tooling lint');
-requireText(sources.targeted, 'VF_RESULT_REPOSITORY:', 'shared repository evidence must have an independent status');
-requireText(sources.targeted, 'VF_RESULT_COMPONENTS:', 'component evidence must have an independent status');
-requireText(sources.targeted, 'run: pnpm verify:contracts', 'targeted validation must consume the shared repository contract command');
-requireText(sources.targeted, 'run: pnpm changeset:status', 'release intent must retain current Changesets validation');
-forbidText(sources.targeted, 'run: pnpm verify:release', 'release intent must not duplicate tooling-owned regression tests');
-requireText(sources.targeted, 'pnpm verify:compatibility', 'repository contracts must enforce compatibility metadata alignment');
-requireText(sources.targeted, 'VF_TOOLING_TEST_FILES:', 'targeted tooling execution must consume selected evidence');
-requireText(sources.targeted, 'pnpm exec nx run repository-tooling:test', 'tooling source changes must retain complete tooling evidence');
-requireText(sources.targeted, 'pnpm exec vitest run --project repository-tooling', 'isolated test changes must run selected Vitest evidence');
-forbidText(sources.targeted, 'run: pnpm verify:impact', 'impact sentinel must not duplicate selected tooling evidence');
-forbidText(sources.targeted, 'run: pnpm verify:validation', 'reporting tests must not duplicate selected tooling evidence');
-requireText(sources.targeted, 'package_artifact_packages', 'packed package selection must come from the semantic plan');
-requireText(sources.targeted, 'VF_PACKAGE_SCOPE', 'targeted packed-package verification must consume the planned package roots');
-requireText(sources.targeted, 'browser_scopes', 'targeted browser selection must include component-aware scopes');
-requireText(sources.targeted, 'uses: ./.github/workflows/_browser-validation.yml', 'targeted browser evidence must use shared prerequisite-aware execution');
-requireText(sources.targeted, 'scopes_json: ${{ needs.plan.outputs.browser_scopes }}', 'targeted browser execution must consume component-aware semantic scopes');
-requireText(sources.targeted, 'playwright_project: chromium', 'PR/Main browser evidence must remain Chromium-targeted');
-requireText(sources.targeted, 'validation-metrics-', 'targeted validation must collect executor timing metrics where available');
-requireText(sources.targeted, '--metrics-dir test-results/validation-metrics', 'targeted summaries must retain prerequisite/browser timing data');
-requireText(sources.targeted, 'tooling/validation/summarize.mjs', 'targeted validation must emit an execution/evidence summary');
-requireText(sources.targeted, 'validation-summary-', 'targeted validation must retain the evidence summary as an artifact');
-requireText(sources.targeted, 'vyrnforge-docs-next-${{ inputs.head_sha }}-attempt-${{ github.run_attempt }}', 'Main-targeted docs must retain exact-head and producer-attempt artifact lineage');
+requireText(targetedEvidence, 'workflow_call:', 'shared targeted validation must be reusable from PR/Main wrappers');
+requireText(targetedEvidence, "steps.plan.outputs.config_formatting_required == 'true'", 'format checks must follow config ownership');
+requireText(targetedEvidence, "steps.plan.outputs.compatibility_required == 'true'", 'compatibility check follows environment metadata inputs');
+requireText(targetedEvidence, 'pnpm format:configs:check', 'targeted PR/Main validation must reject configuration-format drift before merge');
+requireText(targetedEvidence, 'run: pnpm verify:contracts', 'targeted validation must retain shared repository invariants');
+requireText(targetedEvidence, "VF_RESULT_REPOSITORY: ${{ needs.plan.outputs.repository_result || 'failure' }}", 'co-located repository result must fail closed');
+requireText(targetedEvidence, "needs.plan.outputs.compiler_result || 'failure'", 'co-located compiler result must fail closed');
+requireText(targetedEvidence, "needs.plan.outputs.docs_result || 'failure'", 'co-located docs result must fail closed');
+requireText(targetedEvidence, 'components:', 'targeted validation must isolate component validation');
+requireText(targetedEvidence, "needs.plan.outputs.components_required == 'true'", 'component execution must require a semantic impact selector');
+requireText(targetedEvidence, 'pages:', 'targeted validation must have a distinct Reference Pages lane');
+requireText(targetedEvidence, 'docs-shards:', 'full documentation browser coverage must execute against a shared immutable build');
+requireText(targetedEvidence, 'artifact-ids: ${{ needs.pages.outputs.fixture_id }}', 'documentation shards must consume the exact fixture artifact');
+requireText(targetedEvidence, 'artifact-ids: ${{ needs.pages.outputs.package_fixture_id }}', 'source-level documentation fixtures must consume exact built package prerequisites');
+requireText(targetedEvidence, 'artifact-ids: ${{ needs.pages.outputs.inventory_id }}', 'documentation evidence must retain exact collection inventory');
+requireText(targetedEvidence, 'VF_RESULT_DOCS_SHARDS: ${{ needs.docs-shards.result }}', 'documentation admission must require all selected shards');
+requireText(targetedEvidence, "needs.plan.outputs.docs_required == 'true'", 'Pages execution must require a docs impact selector');
+requireText(targetedEvidence, "needs.plan.outputs.docs_browser_required == 'true'", 'Documentation browser execution must follow selected evidence');
+requireText(targetedEvidence, 'VF_DOCS_BROWSER_FILES: ${{ needs.plan.outputs.docs_browser_files }}', 'Documentation runner must consume the planned test-file scope');
+requireText(targetedEvidence, "needs.plan.outputs.docs_deploy_required == 'true'", 'Test-only docs changes must not produce a deployment artifact');
+requireText(targetedEvidence, 'pnpm exec nx run-many -t lint,test,build --projects=docs', 'Full Pages evidence must run lint/unit/build in one Nx graph');
+requireText(targetedEvidence, "needs.plan.outputs.docs_source_test_files == 'null'", 'Full documentation unit evidence must follow the broad scope sentinel');
+requireText(targetedEvidence, 'pnpm exec nx run-many -t lint,build --projects=docs', 'Focused documentation evidence retains lint and build when required');
+requireText(targetedEvidence, "needs.plan.outputs.docs_build_required != 'false'", 'Missing or non-false build selector retains the build');
+requireText(targetedEvidence, "needs.plan.outputs.docs_build_required == 'false'", 'Only explicit build-independent evidence may skip the build');
+requireText(targetedEvidence, 'pnpm exec nx run docs:lint', 'Build-independent evidence retains docs lint');
+requireText(targetedEvidence, 'VF_DOCS_SOURCE_TEST_FILES: ${{ needs.plan.outputs.docs_source_test_files }}', 'Focused documentation unit evidence must consume the planned scope');
+requireText(targetedEvidence, 'pnpm exec vitest run --project docs "${files[@]}"', 'Focused documentation unit evidence must run the selected Vitest files');
+forbidText(targetedEvidence, 'run: pnpm build:docs', 'Pages lane must not repeat its documentation build');
+requireText(targetedEvidence, "needs.plan.outputs.ssr_only_packages != 'null'", 'isolated SSR evidence must select its explicit executor');
+requireText(targetedEvidence, "needs.plan.outputs.ssr_only_packages == 'null'", 'generic affected execution must not duplicate isolated SSR evidence');
+requireText(targetedEvidence, 'VF_SSR_PACKAGES: ${{ needs.plan.outputs.ssr_only_packages }}', 'SSR executor must consume the planned package scope');
+requireText(targetedEvidence, 'nx run-many -t lint,typecheck,test,build --projects="product-conformance,$projects" --skip-nx-cache', 'SSR helper evidence must execute consumer projects and conformance without stale cache reuse');
+requireText(targetedEvidence, "steps.plan.outputs.composite_formatting_required == 'true'", 'composite formatting must follow its semantic owner');
+requireText(targetedEvidence, 'pnpm format:l5:check', 'selected composite-widget formatting must be checked');
+forbidText(targetedEvidence, 'pnpm lint:l5', 'product lint must run through Nx, not a second L5 lint pass');
+requireText(targetedEvidence, 'nx run-many -t lint,typecheck,test,build --exclude=docs', 'repository-wide impact must execute broad non-Pages validation');
+requireText(targetedEvidence, "needs.plan.outputs.repository_wide == 'true'", 'repository-wide evidence must not degrade to Nx affected');
+requireText(targetedEvidence, 'nx affected -t lint,typecheck,test,build --exclude=docs,repository-tooling', 'component affected execution must exclude independently owned Pages and tooling evidence');
+requireText(targetedEvidence, "steps.plan.outputs.type_only_projects != 'null'", 'type-only evidence must execute the explicit compiler lane');
+requireText(targetedEvidence, "needs.plan.outputs.type_only_projects == 'null'", 'generic affected execution must not duplicate type-only evidence');
+requireText(targetedEvidence, 'VF_TYPE_PROJECTS: ${{ steps.plan.outputs.type_only_projects }}', 'type-only executor must consume the planned project scope');
+requireText(targetedEvidence, 'pnpm exec nx run-many -t lint,typecheck --projects="$projects" --skip-nx-cache', 'type witnesses must execute real owning compilers and their build prerequisites');
+requireText(targetedEvidence, "needs.plan.outputs.package_test_files == 'null'", 'generic affected execution must not duplicate isolated package evidence');
+requireText(targetedEvidence, 'VF_PACKAGE_TEST_FILES: ${{ steps.plan.outputs.package_test_files }}', 'isolated package executor must consume the planned test scope');
+requireText(targetedEvidence, 'value: ${{ steps.package-result.outputs.result }}', 'colocated package evidence must expose explicit completion');
+requireText(targetedEvidence, "needs.plan.outputs.package_result || 'failure'", 'missing colocated package evidence must fail closed');
+requireText(targetedEvidence, 'value: ${{ steps.package-environment.outputs.identity }}', 'colocated package evidence must retain actual producer environment');
+requireText(targetedEvidence, 'pnpm exec nx run-many -t lint,typecheck,build --projects="$projects"', 'unproven package test leaves retain owning package prerequisites');
+requireText(targetedEvidence, 'VF_INDEPENDENT_LEAF_PROFILE: ${{ steps.plan.outputs.independent_leaf_profile }}', 'independent evidence must use the exact planned profile');
+requireText(targetedEvidence, 'pnpm exec eslint "${changed_tests[@]}" --max-warnings=0', 'independent JavaScript leaves must lint selected tests');
+requireText(targetedEvidence, 'pnpm exec nx run-many -t build --projects="$builds"', 'independent tests must build declared prerequisites');
+requireText(targetedEvidence, 'No tooling regression selected; repository contracts passed.', 'empty tooling evidence must be deliberate and reported');
+requireText(targetedEvidence, 'pnpm exec vitest run --project "$owner" "${files[@]}"', 'isolated package tests must execute selected files');
+requireText(targetedEvidence, "needs.plan.outputs.component_lint_only == 'true'", 'browser-spec-only lint must follow its explicit impact selector');
+requireText(targetedEvidence, "needs.plan.outputs.component_lint_only != 'true'", 'generic component tasks must not duplicate browser-spec-only execution');
+requireText(targetedEvidence, 'nx affected -t lint --exclude=docs,repository-tooling', 'browser-spec-only changes retain product lint without duplicate tooling lint');
+requireText(targetedEvidence, 'VF_RESULT_REPOSITORY:', 'shared repository evidence must have an independent status');
+requireText(targetedEvidence, 'VF_RESULT_COMPONENTS:', 'component evidence must have an independent status');
+requireText(targetedEvidence, 'run: pnpm verify:contracts', 'targeted validation must consume the shared repository contract command');
+requireText(targetedEvidence, 'run: pnpm changeset:status', 'release intent must retain current Changesets validation');
+forbidText(targetedEvidence, 'run: pnpm verify:release', 'release intent must not duplicate tooling-owned regression tests');
+requireText(targetedEvidence, 'pnpm verify:compatibility', 'repository contracts must enforce compatibility metadata alignment');
+requireText(targetedEvidence, 'VF_TOOLING_TEST_FILES:', 'targeted tooling execution must consume selected evidence');
+requireText(targetedEvidence, 'pnpm exec nx run repository-tooling:test', 'tooling source changes must retain complete tooling evidence');
+requireText(targetedEvidence, 'pnpm exec vitest run --project repository-tooling', 'isolated test changes must run selected Vitest evidence');
+forbidText(targetedEvidence, 'run: pnpm verify:impact', 'impact sentinel must not duplicate selected tooling evidence');
+forbidText(targetedEvidence, 'run: pnpm verify:validation', 'reporting tests must not duplicate selected tooling evidence');
+requireText(targetedEvidence, 'package_artifact_packages', 'packed package selection must come from the semantic plan');
+requireText(targetedEvidence, 'VF_PACKAGE_SCOPE', 'targeted packed-package verification must consume the planned package roots');
+requireText(targetedEvidence, 'browser_scopes', 'targeted browser selection must include component-aware scopes');
+requireText(targetedEvidence, 'uses: ./.github/workflows/_browser-validation.yml', 'targeted browser evidence must use shared prerequisite-aware execution');
+requireText(targetedEvidence, 'scopes_json: ${{ needs.plan.outputs.browser_scopes }}', 'targeted browser execution must consume component-aware semantic scopes');
+requireText(targetedEvidence, 'playwright_project: chromium', 'PR/Main browser evidence must remain Chromium-targeted');
+requireText(targetedEvidence, 'validation-metrics-', 'targeted validation must collect executor timing metrics where available');
+requireText(targetedEvidence, '--metrics-dir test-results/validation-metrics', 'targeted summaries must retain prerequisite/browser timing data');
+requireText(targetedEvidence, 'tooling/validation/summarize.mjs', 'targeted validation must emit an execution/evidence summary');
+requireText(targetedEvidence, 'validation-summary-', 'targeted validation must retain the evidence summary as an artifact');
+requireText(targetedEvidence, 'vyrnforge-docs-next-${{ inputs.head_sha }}-attempt-${{ github.run_attempt }}', 'Main-targeted docs must retain exact-head and producer-attempt artifact lineage');
 
 requireText(sources.browser, 'workflow_call:', 'browser execution must be a reusable evidence executor');
 requireText(sources.browser, 'fromJSON(inputs.scopes_json)', 'browser executor must consume planned component × port scopes');
@@ -184,9 +195,9 @@ requireText(sources.browser, '.cache/ms-playwright', 'browser binaries must use 
 requireText(sources.browser, 'browser-build-${{ inputs.revision }}-', 'shared browser build artifacts must be tied to the exact validated revision');
 requireText(sources.browser, 'build_artifact_id: ${{ steps.upload-build.outputs.artifact-id }}', 'browser build producer must expose the immutable artifact ID');
 requireText(sources.browser, 'artifact-ids: ${{ needs.prepare.outputs.build_artifact_id }}', 'browser lanes must download the exact producer artifact');
-requireText(sources.targeted, 'plan_artifact_id: ${{ steps.upload-plan.outputs.artifact-id }}', 'semantic plan producer must expose the immutable artifact ID');
-requireText(sources.targeted, 'artifact-ids: ${{ needs.plan.outputs.plan_artifact_id }}', 'selected evidence must consume the exact producer plan');
-requireText(sources.targeted, 'pattern: validation-metrics-*-${{ inputs.artifact_suffix }}-attempt-${{ github.run_attempt }}', 'timing metrics must not merge different attempts');
+requireText(targetedEvidence, 'value: ${{ steps.upload-plan.outputs.artifact-id }}', 'semantic plan producer must expose the immutable artifact ID');
+requireText(targetedEvidence, 'artifact-ids: ${{ needs.plan.outputs.plan_artifact_id }}', 'selected evidence must consume the exact producer plan');
+requireText(targetedEvidence, 'pattern: validation-metrics-*-${{ inputs.artifact_suffix }}-attempt-${{ github.run_attempt }}', 'timing metrics must not merge different attempts');
 requireText(sources.browser, 'pnpm exec playwright install ${{ inputs.browsers }}', 'widest selected browser binaries must be prepared once');
 requireText(sources.browser, 'pnpm exec playwright install-deps ${{ inputs.browsers }}', 'isolated runners must still provision required OS browser dependencies');
 // The cache is an optimization; the exact build artifact and locked browser execution remain mandatory.
@@ -215,10 +226,10 @@ forbidText(browserConsumer, 'continue-on-error:', 'browser provisioning and evid
 requireText(sources.browser, 'node tooling/testing/browser-build-projects.mjs', 'browser build roots must derive from selected ports');
 requireText(sources.browser, 'pnpm exec nx run-many -t build --projects=', 'browser prerequisites must use the scoped Nx build graph');
 forbidText(sources.browser, 'pnpm build\n', 'browser prerequisite preparation must not build the full workspace');
-requireText(sources.targeted, 'steps.plan.outputs.tooling_test_files', 'retention and promotion regressions must share the tooling selection');
+requireText(targetedEvidence, 'steps.plan.outputs.tooling_test_files', 'retention and promotion regressions must share the tooling selection');
 requireText(sources.browser, 'package-build-outputs.tgz', 'parallel browser lanes must restore immutable package build outputs instead of sharing Nx local cache state');
 requireText(sources.browser, 'tooling/testing/grouped-browser.mjs', 'small browser scopes must use one co-located build and runtime');
-requireText(sources.targeted, "grouped: ${{ needs.plan.outputs.browser_grouped == 'true' }}", 'grouping must consume the semantic execution policy');
+requireText(targetedEvidence, "grouped: ${{ needs.plan.outputs.browser_grouped == 'true' }}", 'grouping must consume the semantic execution policy');
 forbidText(sources.browser, '.nx/cache', 'browser execution must not copy Nx local caches between machines');
 requireText(sources.browser, 'validation-metrics-browser-prerequisites-', 'browser prerequisite timing must be retained');
 requireText(sources.browser, 'validation-metrics-browser-${{ matrix.scope.port }}-', 'per-port browser timing must be retained');
@@ -241,9 +252,9 @@ requireText(sources.broad, 'pnpm verify:packages --all-public', 'Broad assurance
 requireText(sources.broad, "VF_RELEASE_CLEAN_BUILD: ${{ inputs.mode == 'release' }}", 'release must independently rebuild and freeze the packed consumer');
 // Main reuse is limited to independent type witnesses and isolated package tests. The
 // documentation lane always executes its own applicable build and browser evidence.
-requireText(sources.targeted, "if: needs.plan.outputs.docs_required == 'true' && needs.plan.outputs.docs_colocated != 'true'", 'build/browser/deploy documentation evidence must execute independently');
+requireText(targetedEvidence, "if: needs.plan.outputs.docs_required == 'true' && needs.plan.outputs.docs_colocated != 'true'", 'build/browser/deploy documentation evidence must execute independently');
 for (const selector of ['docs_required', 'package_artifacts_required', 'release_required', 'browser_required']) {
-  forbidText(sources.targeted, "needs.plan.outputs." + selector + " == 'true' && !inputs.reuse_admitted_evidence", 'compiler evidence reuse must not suppress independent ' + selector);
+  forbidText(targetedEvidence, "needs.plan.outputs." + selector + " == 'true' && !inputs.reuse_admitted_evidence", 'compiler evidence reuse must not suppress independent ' + selector);
 }
 forbidText(sources.pr, '\n  ci-gate:', 'Retired compatibility gate must not return to PR admission');
 requireText(sources.broad, 'uses: ./.github/workflows/_browser-validation.yml', 'Broad browser evidence must reuse shared prerequisites');
@@ -321,7 +332,7 @@ requireText(sources.docs, 'cancel-in-progress: false', 'Pages must not interrupt
 requireText(sources.docs, 'node tooling/ci/pages-promotion.mjs promote', 'Pages must re-resolve freshness after deployment admission');
 requireText(sources.pagesPromotion, 'comparison.merge_base_commit?.sha === sha', 'Pages must verify revision ancestry');
 requireText(sources.pagesPromotion, 'const attempt = page.run_attempt', 'Pages must resolve the actual latest producer attempt, not the overall rerun attempt');
-requireText(sources.targeted, 'Upload validated documentation for promotion (attempt-scoped)', 'Main docs must declare attempt-aware producer identity');
+requireText(targetedEvidence, 'Upload validated documentation for promotion (attempt-scoped)', 'Main docs must declare attempt-aware producer identity');
 requireText(sources.pagesPromotion, 'Missing expected validated docs artifact or unproven skip', 'missing artifacts must not silently fall back to older deployments');
 forbidText(sources.docs, 'pnpm install', 'Documentation Pages promotion must not reinstall the toolchain');
 forbidText(sources.docs, 'pnpm build:docs', 'Documentation Pages promotion must not rebuild validated docs');

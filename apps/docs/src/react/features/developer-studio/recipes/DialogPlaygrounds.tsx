@@ -55,7 +55,7 @@ function modalAdapter(id: keyof typeof modalParts, definition: Parameters<typeof
     const description = <Description id={descriptionId}>{config.message || 'Review this information.'}</Description>;
     const close = <Close autoFocus={required || undefined} data-vf-button="" data-vf-variant="secondary">{required ? 'Cancel' : 'Close'}</Close>;
     const action = required && Action ? <Action data-vf-button="">Confirm example</Action> : null;
-    const bodyContent = config.longContent ? Array.from({ length: 24 }, (_, index) => <Text as="p" key={index}>{'Additional details ' + (index + 1)}</Text>) : 'Task content';
+    const bodyContent = config.longContent ? <Flow gap="sm">{Array.from({ length: 3 }, (_, index) => <Flow key={index} gap="sm"><Text as="strong">Section {index + 1}</Text><Flow gap="sm">{[["Overview","Review the workspace configuration before continuing."],["Access","Members retain their existing roles and permissions."],["Notifications","Updates follow the workspace notification preferences."],["Retention","Existing records remain subject to the retention policy."]].map(([heading, detail]) => <Flow key={heading} gap="xs"><Text as="strong">{heading}</Text><Text as="p">{detail}</Text></Flow>)}</Flow></Flow>)}</Flow> : <Flow gap="xs"><Text as="strong">Workspace details</Text><Text as="p">Review the current settings before continuing.</Text></Flow>;
     const children = <>
       {config.header ? <Header divider={config.dividers}>{title}{description}</Header> : title}
       {config.header ? null : description}
@@ -83,7 +83,7 @@ function modalAdapter(id: keyof typeof modalParts, definition: Parameters<typeof
       const config = configuration as ModalConfig;
       const focusContent = !required && config.initialFocus === 'content';
       return [focusContent ? "import { useId, useRef, useState } from 'react';" : "import { useId, useState } from 'react';", importLine(modalNames[id].filter(name => (config.header || name !== headerName) && (config.footer || name !== footerName)).join(', '), id),
-        importLine('Button', 'button'), importLine('Flow', 'layout'), ...(config.longContent ? [importLine('Text', 'text')] : []), '',
+        importLine('Button', 'button'), importLine('Flow', 'layout'), importLine('Text', 'text'), '',
         'export default function Example() {', '  const [open, setOpen] = useState(false);', '  const descriptionId = useId();',
         ...(focusContent ? ['  const contentRef = useRef<HTMLDivElement>(null);'] : []),
         '  return (', '    <Flow gap="sm">', '      <Button type="button" onClick={() => setOpen(true)}>Open ' + id.replace('-', ' ') + '</Button>',
@@ -97,7 +97,7 @@ function modalAdapter(id: keyof typeof modalParts, definition: Parameters<typeof
         ...(config.header ? ['        </' + headerName + '>'] : []),
         '        <' + bodyName + (config.longContent ? ' tabIndex={0} role="region" aria-label="Details"' : '') + '>',
         ...(focusContent ? ['          <Flow ref={contentRef} tabIndex={-1} role="group" aria-label="Task content">'] : []),
-        (focusContent ? '            ' : '          ') + (config.longContent ? '{Array.from({ length: 24 }, (_, index) => <Text as="p" key={index}>Additional details {index + 1}</Text>)}' : 'Task content'),
+        (focusContent ? '            ' : '          ') + (config.longContent ? "<Flow gap=\"sm\">{Array.from({ length: 3 }, (_, index) => <Flow key={index} gap=\"sm\"><Text as=\"strong\">Section {index + 1}</Text><Flow gap=\"sm\">{[[\"Overview\",\"Review the workspace configuration before continuing.\"],[\"Access\",\"Members retain their existing roles and permissions.\"],[\"Notifications\",\"Updates follow the workspace notification preferences.\"],[\"Retention\",\"Existing records remain subject to the retention policy.\"]].map(([heading, detail]) => <Flow key={heading} gap=\"xs\"><Text as=\"strong\">{heading}</Text><Text as=\"p\">{detail}</Text></Flow>)}</Flow></Flow>)}</Flow>" : "<Flow gap=\"xs\"><Text as=\"strong\">Workspace details</Text><Text as=\"p\">Review the current settings before continuing.</Text></Flow>"),
         ...(focusContent ? ['          </Flow>'] : []),
         '        </' + bodyName + '>',
         ...(config.footer ? ['        <' + footerName + (config.dividers ? ' divider' : '') + '>'] : []),

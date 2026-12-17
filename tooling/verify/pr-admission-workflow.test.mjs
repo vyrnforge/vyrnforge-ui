@@ -13,7 +13,11 @@ test('missing candidate evidence, stale-plan protection or receipt fails the pol
   for (const text of [
     'node tooling/validation/integration-receipt.mjs',
     'test-results/admission-recomputed.json',
-    'TARGETED_RESULT: ${{ needs.targeted-validation.result }}',
+    "TARGETED_RESULT: ${{ needs.route.outputs.local == 'true' && steps.local-evidence.outcome || needs.targeted-validation.result }}",
+    'true:skipped|false:success',
+    'test "$ROUTE_RESULT" = success',
+    "require_local: 'true'",
+    "if: needs.route.outputs.local == 'false'",
     '"$PLAN_ID" != "$SUMMARY_ID"',
     'path: test-results/integration-receipt.json',
   ]) {
@@ -30,9 +34,9 @@ test('legacy or extra gate jobs cannot be reintroduced', () => {
 
 test('admission cannot suppress failures or rely on bridge outcomes', () => {
   assert.throws(() => verifyPrAdmissionWorkflow(workflow.replace(
-    '    needs: targeted-validation', '    needs: targeted-validation\n    continue-on-error: true',
+    '    needs: [route, targeted-validation]', '    needs: [route, targeted-validation]\n    continue-on-error: true',
   )));
   assert.throws(() => verifyPrAdmissionWorkflow(workflow.replace(
-    '    needs: targeted-validation', '    needs: targeted-validation\n    env:\n      OLD_RESULT: ${{ needs.policy-integrity.result }}',
+    '    needs: [route, targeted-validation]', '    needs: [route, targeted-validation]\n    env:\n      OLD_RESULT: ${{ needs.policy-integrity.result }}',
   )));
 });
