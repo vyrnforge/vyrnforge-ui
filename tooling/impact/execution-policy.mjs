@@ -34,5 +34,6 @@ export function coLocatePrSummary(plan) {
   const tests = plan.typeOnlyProjects === null && plan.packageTestFiles !== null &&
     typeof plan.packageTestFiles === 'object' && !Array.isArray(plan.packageTestFiles) &&
     Object.keys(plan.packageTestFiles).length > 0;
-  return compiler || tests;
+  const productUnit = plan.typeOnlyProjects === null && plan.packageTestFiles === null && plan.independentLeafProfile?.kind === 'product-unit' && Array.isArray(plan.independentLeafProfile.testFiles) && plan.independentLeafProfile.testFiles.length > 0;
+  return compiler || tests || productUnit;
 }

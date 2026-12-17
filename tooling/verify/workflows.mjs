@@ -150,6 +150,11 @@ requireText(targetedEvidence, 'VF_TYPE_PROJECTS: ${{ steps.plan.outputs.type_onl
 requireText(targetedEvidence, 'pnpm exec nx run-many -t lint,typecheck --projects="$projects" --skip-nx-cache', 'type witnesses must execute real owning compilers and their build prerequisites');
 requireText(targetedEvidence, "needs.plan.outputs.package_test_files == 'null'", 'generic affected execution must not duplicate isolated package evidence');
 requireText(targetedEvidence, 'VF_PACKAGE_TEST_FILES: ${{ steps.plan.outputs.package_test_files }}', 'isolated package executor must consume the planned test scope');
+requireText(sources.scoped, 'VF_PRODUCT_UNIT_TEST_FILES: ${{ steps.plan.outputs.product_unit_test_files }}', 'product unit executor must consume its selected source leaves');
+requireText(sources.scoped, 'pnpm exec vitest run --project product "${files[@]}"', 'source-only product unit selection must execute real Vitest');
+requireText(sources.scoped, 'pnpm exec prettier --check "${files[@]}"', 'source-only product unit selection must retain changed-file formatting');
+requireText(sources.targeted, "needs.plan.outputs.product_unit_test_files == 'null'", 'generic affected execution must not duplicate source-only unit evidence');
+requireText(sources.targeted, 'needs.plan.outputs.product_unit_result', 'Main summary must consume actual source-only unit evidence');
 requireText(targetedEvidence, 'value: ${{ steps.package-result.outputs.result }}', 'colocated package evidence must expose explicit completion');
 requireText(targetedEvidence, "needs.plan.outputs.package_result || 'failure'", 'missing colocated package evidence must fail closed');
 requireText(targetedEvidence, 'value: ${{ steps.package-environment.outputs.identity }}', 'colocated package evidence must retain actual producer environment');

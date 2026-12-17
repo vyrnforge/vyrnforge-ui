@@ -1164,3 +1164,28 @@ test('independent existing leaves omit unrelated planner regression only with Gi
   }
   assert.equal(planFor([react], { mode: 'main', modifiedPaths: [react], forceBroad: true }).independentLeafProfile, null);
 });
+
+test('real product unit leaves use owner-local source evidence; runtime and unproven changes retain browser/affected evidence', () => {
+  const files = [
+    'product/components/composite-widgets/choice-value/range-slider/test/unit/interval.test.mjs',
+    'product/components/composite-widgets/content-navigation/carousel/test/unit/bounded-index.test.mjs',
+    'product/components/composite-widgets/interactive-layout/split-panel/test/unit/size-request.test.mjs',
+  ];
+  const impact = planFor(files, { modifiedPaths: files });
+  assert.deepEqual(impact.independentLeafProfile, { kind: 'product-unit', buildProjects: [], testFiles: [...files].sort() });
+  assert.deepEqual(impact.components, ['carousel', 'range-slider', 'split-panel']);
+  assert.equal(impact.selectors.componentsRequired, true);
+  assert.equal(impact.selectors.browserRequired, false);
+  assert.equal(impact.selectors.docsRequired, false);
+  assert.equal(impact.selectors.packageArtifactsRequired, false);
+  assert.deepEqual(impact.toolingTestFiles, []);
+  for (const [paths, modifiedPaths] of [
+    [files, []],
+    [[files[0], 'product/components/composite-widgets/choice-value/range-slider/shared/interval.ts'], [files[0], 'product/components/composite-widgets/choice-value/range-slider/shared/interval.ts']],
+    [[files[0], 'README.md'], [files[0], 'README.md']],
+  ]) {
+    const fallback = planFor(paths, { modifiedPaths });
+    assert.equal(fallback.independentLeafProfile, null);
+    assert.equal(fallback.selectors.browserRequired, true);
+  }
+});

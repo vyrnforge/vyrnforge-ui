@@ -36,6 +36,10 @@ test('PR summary co-location is limited to already executed runner-local lanes',
   assert.equal(coLocatePrSummary(compiler), true);
   const pkg = { ...compiler, typeOnlyProjects: null, packageTestFiles: { react: ['packages/react/test/button.test.mjs'] } };
   assert.equal(coLocatePrSummary(pkg), true);
+  const sourceUnit = { ...plan, independentLeafProfile: { kind: 'product-unit', buildProjects: [], testFiles: ['product/components/composite-widgets/choice-value/range-slider/test/unit/interval.test.mjs'] }, selectors: { ...plan.selectors, componentsRequired: true } };
+  assert.equal(coLocatePrSummary(sourceUnit), true);
+  assert.equal(coLocatePrSummary({ ...sourceUnit, selectors: { ...sourceUnit.selectors, browserRequired: true } }), false);
+  assert.equal(coLocatePrSummary({ ...sourceUnit, independentLeafProfile: { kind: 'product-unit', testFiles: [] } }), false);
   assert.equal(coLocatePrSummary({ ...plan, mode: 'merge-group' }), true);
   assert.equal(coLocatePrSummary({ ...plan, mode: 'main' }), false);
   assert.equal(coLocatePrSummary({ ...plan, repositoryWide: true }), false);

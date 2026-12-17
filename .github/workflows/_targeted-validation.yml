@@ -81,6 +81,8 @@ jobs:
       ssr_only_packages: ${{ steps.evidence.outputs.ssr_only_packages }}
       type_only_projects: ${{ steps.evidence.outputs.type_only_projects }}
       package_test_files: ${{ steps.evidence.outputs.package_test_files }}
+      product_unit_test_files: ${{ steps.evidence.outputs.product_unit_test_files }}
+      product_unit_result: ${{ steps.evidence.outputs.product_unit_result }}
       package_artifacts_required: ${{ steps.evidence.outputs.package_artifacts_required }}
       package_artifact_packages: ${{ steps.evidence.outputs.package_artifact_packages }}
       browser_required: ${{ steps.evidence.outputs.browser_required }}
@@ -117,7 +119,7 @@ jobs:
   components:
     name: components
     needs: plan
-    if: needs.plan.outputs.components_required == 'true' && needs.plan.outputs.type_only_projects == 'null' && needs.plan.outputs.package_test_files == 'null' && !inputs.reuse_admitted_evidence
+    if: needs.plan.outputs.components_required == 'true' && needs.plan.outputs.type_only_projects == 'null' && needs.plan.outputs.package_test_files == 'null' && needs.plan.outputs.product_unit_test_files == 'null' && !inputs.reuse_admitted_evidence
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     steps:
@@ -440,7 +442,7 @@ jobs:
           VF_REUSE_ADMITTED_EVIDENCE: ${{ inputs.reuse_admitted_evidence }}
           VF_RECEIPT_RUN: ${{ inputs.receipt_run }}
           VF_RESULT_REPOSITORY: ${{ needs.plan.outputs.repository_result || 'failure' }}
-          VF_RESULT_COMPONENTS: ${{ (needs.plan.outputs.type_only_projects != '' && needs.plan.outputs.type_only_projects != 'null' && !inputs.reuse_admitted_evidence) && (needs.plan.outputs.compiler_result || 'failure') || ((needs.plan.outputs.package_test_files != '' && needs.plan.outputs.package_test_files != 'null' && !inputs.reuse_admitted_evidence) && (needs.plan.outputs.package_result || 'failure') || needs.components.result) }}
+          VF_RESULT_COMPONENTS: ${{ (needs.plan.outputs.type_only_projects != '' && needs.plan.outputs.type_only_projects != 'null' && !inputs.reuse_admitted_evidence) && (needs.plan.outputs.compiler_result || 'failure') || ((needs.plan.outputs.package_test_files != '' && needs.plan.outputs.package_test_files != 'null' && !inputs.reuse_admitted_evidence) && (needs.plan.outputs.package_result || 'failure') || ((needs.plan.outputs.product_unit_test_files != '' && needs.plan.outputs.product_unit_test_files != 'null') && (needs.plan.outputs.product_unit_result || 'failure') || needs.components.result)) }}
           VF_COMPILER_ENVIRONMENT: ${{ needs.plan.outputs.compiler_environment || needs.plan.outputs.package_environment }}
           VF_RESULT_PACKAGES: ${{ needs.package-artifacts.result }}
           VF_RESULT_RELEASE: ${{ needs.release-intent.result }}
