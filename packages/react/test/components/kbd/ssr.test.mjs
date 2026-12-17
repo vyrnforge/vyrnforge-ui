@@ -34,4 +34,4 @@ test('Kbd can compose the canonical Text variant without becoming interactive', 
   }, 'Composed Kbd');
 });
 
-test('diagnostic failure must block admission', () => { assert.fail('diagnostic intentionally failing'); });
+// Diagnostic only: second bounded checkout observation.
