@@ -62,6 +62,8 @@ jobs:
     outputs:
       plan_artifact_id: ${{ steps.upload-plan.outputs.artifact-id }}
       repository_result: ${{ steps.repository-result.outputs.result }}
+      package_result: ${{ steps.package-result.outputs.result }}
+      package_environment: ${{ steps.package-environment.outputs.identity }}
       compiler_result: ${{ steps.compiler-result.outputs.result }}
       compiler_environment: ${{ steps.compiler-environment.outputs.identity }}
       docs_result: ${{ steps.docs-result.outputs.result }}
@@ -175,6 +177,29 @@ jobs:
         id: compiler-result
         if: steps.plan.outputs.type_only_projects != 'null' && !inputs.reuse_admitted_evidence
         run: echo "result=success" >> "$GITHUB_OUTPUT"
+      - name: Run isolated package test evidence and its owning projects
+        if: steps.plan.outputs.repository_wide != 'true' && steps.plan.outputs.component_lint_only != 'true' && steps.plan.outputs.ssr_only_packages == 'null' && steps.plan.outputs.package_test_files != 'null' && !inputs.reuse_admitted_evidence
+        env:
+          VF_PACKAGE_TEST_FILES: ${{ steps.plan.outputs.package_test_files }}
+        run: |
+          projects=$(jq -er 'if type == "object" and length > 0 and all(to_entries[]; .key as $owner | ($owner | test("^[a-z][a-z-]*$")) and (.value | type == "array" and length > 0 and all(.[]; type == "string" and startswith("packages/" + $owner + "/test/") and endswith(".test.mjs"))) ) then keys | map("@vyrnforge/" + .) | join(",") else error("invalid package unit test scope") end' <<< "$VF_PACKAGE_TEST_FILES")
+          pnpm exec nx run-many -t lint,typecheck,build --projects="$projects"
+          owners=$(jq -er 'keys[]' <<< "$VF_PACKAGE_TEST_FILES")
+          while IFS= read -r owner; do
+            filters=$(jq -er --arg owner "$owner" '.[$owner][]' <<< "$VF_PACKAGE_TEST_FILES")
+            mapfile -t files <<< "$filters"
+            pnpm exec vitest run --project "$owner" "${files[@]}"
+          done <<< "$owners"
+      - name: Record actual isolated package test environment
+        id: package-environment
+        if: steps.plan.outputs.repository_wide != 'true' && steps.plan.outputs.component_lint_only != 'true' && steps.plan.outputs.ssr_only_packages == 'null' && steps.plan.outputs.package_test_files != 'null' && !inputs.reuse_admitted_evidence
+        run: |
+          identity=$(node tooling/validation/compiler-environment.mjs --actual)
+          echo "identity=$identity" >> "$GITHUB_OUTPUT"
+      - name: Record completed isolated package evidence
+        id: package-result
+        if: steps.plan.outputs.repository_wide != 'true' && steps.plan.outputs.component_lint_only != 'true' && steps.plan.outputs.ssr_only_packages == 'null' && steps.plan.outputs.package_test_files != 'null' && !inputs.reuse_admitted_evidence
+        run: echo "result=success" >> "$GITHUB_OUTPUT"
       - name: Lint build-independent documentation evidence
         if: steps.plan.outputs.docs_colocated == 'true'
         run: pnpm exec nx run docs:lint
@@ -194,11 +219,9 @@ jobs:
   components:
     name: components
     needs: plan
-    if: needs.plan.outputs.components_required == 'true' && needs.plan.outputs.type_only_projects == 'null' && !inputs.reuse_admitted_evidence
+    if: needs.plan.outputs.components_required == 'true' && needs.plan.outputs.type_only_projects == 'null' && needs.plan.outputs.package_test_files == 'null' && !inputs.reuse_admitted_evidence
     runs-on: ubuntu-24.04
     timeout-minutes: 40
-    outputs:
-      compiler_environment: ${{ steps.package-environment.outputs.identity }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -220,25 +243,6 @@ jobs:
         run: |
           projects=$(jq -er 'if type == "array" and length > 0 and all(.[]; . == "react" or . == "angular" or . == "vue") then map("@vyrnforge/" + .) | join(",") else error("invalid SSR consumer scope") end' <<< "$VF_SSR_PACKAGES")
           pnpm exec nx run-many -t lint,typecheck,test,build --projects="product-conformance,$projects" --skip-nx-cache
-      - name: Run isolated package test evidence and its owning projects
-        if: needs.plan.outputs.repository_wide != 'true' && needs.plan.outputs.component_lint_only != 'true' && needs.plan.outputs.ssr_only_packages == 'null' && needs.plan.outputs.package_test_files != 'null'
-        env:
-          VF_PACKAGE_TEST_FILES: ${{ needs.plan.outputs.package_test_files }}
-        run: |
-          projects=$(jq -er 'if type == "object" and length > 0 and all(to_entries[]; .key as $owner | ($owner | test("^[a-z][a-z-]*$")) and (.value | type == "array" and length > 0 and all(.[]; type == "string" and startswith("packages/" + $owner + "/test/") and endswith(".test.mjs"))) ) then keys | map("@vyrnforge/" + .) | join(",") else error("invalid package unit test scope") end' <<< "$VF_PACKAGE_TEST_FILES")
-          pnpm exec nx run-many -t lint,typecheck,build --projects="$projects"
-          owners=$(jq -er 'keys[]' <<< "$VF_PACKAGE_TEST_FILES")
-          while IFS= read -r owner; do
-            filters=$(jq -er --arg owner "$owner" '.[$owner][]' <<< "$VF_PACKAGE_TEST_FILES")
-            mapfile -t files <<< "$filters"
-            pnpm exec vitest run --project "$owner" "${files[@]}"
-          done <<< "$owners"
-      - name: Record actual isolated package test environment
-        id: package-environment
-        if: needs.plan.outputs.repository_wide != 'true' && needs.plan.outputs.component_lint_only != 'true' && needs.plan.outputs.ssr_only_packages == 'null' && needs.plan.outputs.package_test_files != 'null'
-        run: |
-          identity=$(node tooling/validation/compiler-environment.mjs --actual)
-          echo "identity=$identity" >> "$GITHUB_OUTPUT"
       - name: Run Nx affected component and library validation, excluding Pages
         if: needs.plan.outputs.repository_wide != 'true' && needs.plan.outputs.component_lint_only != 'true' && needs.plan.outputs.ssr_only_packages == 'null' && needs.plan.outputs.package_test_files == 'null' && needs.plan.outputs.type_only_projects == 'null'
         env:
@@ -538,8 +542,8 @@ jobs:
           VF_REUSE_ADMITTED_EVIDENCE: ${{ inputs.reuse_admitted_evidence }}
           VF_RECEIPT_RUN: ${{ inputs.receipt_run }}
           VF_RESULT_REPOSITORY: ${{ needs.plan.outputs.repository_result || 'failure' }}
-          VF_RESULT_COMPONENTS: ${{ (needs.plan.outputs.type_only_projects != '' && needs.plan.outputs.type_only_projects != 'null' && !inputs.reuse_admitted_evidence) && (needs.plan.outputs.compiler_result || 'failure') || needs.components.result }}
-          VF_COMPILER_ENVIRONMENT: ${{ needs.plan.outputs.compiler_environment || needs.components.outputs.compiler_environment }}
+          VF_RESULT_COMPONENTS: ${{ (needs.plan.outputs.type_only_projects != '' && needs.plan.outputs.type_only_projects != 'null' && !inputs.reuse_admitted_evidence) && (needs.plan.outputs.compiler_result || 'failure') || ((needs.plan.outputs.package_test_files != '' && needs.plan.outputs.package_test_files != 'null' && !inputs.reuse_admitted_evidence) && (needs.plan.outputs.package_result || 'failure') || needs.components.result) }}
+          VF_COMPILER_ENVIRONMENT: ${{ needs.plan.outputs.compiler_environment || needs.plan.outputs.package_environment }}
           VF_RESULT_PACKAGES: ${{ needs.package-artifacts.result }}
           VF_RESULT_RELEASE: ${{ needs.release-intent.result }}
           VF_RESULT_DOCS: ${{ needs.plan.outputs.docs_colocated == 'true' && (needs.plan.outputs.docs_result || 'failure') || needs.pages.result }}
