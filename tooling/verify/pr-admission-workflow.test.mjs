@@ -20,6 +20,12 @@ test('missing candidate evidence, stale-plan protection or receipt fails the pol
     "if: needs.route.outputs.local == 'false'",
     '"$PLAN_ID" != "$SUMMARY_ID"',
     'path: test-results/integration-receipt.json',
+    'artifact-ids: ${{ needs.route.outputs.receipt_id }}',
+    '.runId == $run and .attempt == ($attempt | tonumber)',
+    '.candidate == $candidate and .prHead == $head',
+    '.state == "open" and .head.sha == $head and .base.ref == $ref',
+    'test "$current" = "$(jq -er \'.base\' "$receipt")"',
+    "if: needs.route.outputs.fast == 'true'",
   ]) {
     assert.ok(workflow.includes(text));
     assert.throws(() => verifyPrAdmissionWorkflow(workflow.replace(text, 'removed')));
@@ -39,4 +45,16 @@ test('admission cannot suppress failures or rely on bridge outcomes', () => {
   assert.throws(() => verifyPrAdmissionWorkflow(workflow.replace(
     '    needs: [route, targeted-validation]', '    needs: [route, targeted-validation]\n    env:\n      OLD_RESULT: ${{ needs.policy-integrity.result }}',
   )));
+});
+
+test('fast path cannot bypass the actual producer, exact receipt, or conservative fallback', () => {
+  const edits = [
+    ["        if: github.event_name == 'pull_request' && steps.route.outputs.summary_colocated == 'true' && steps.route.outputs.independent_leaf_profile != 'null' && steps.route.outputs.independent_leaf_profile != ''", "        if: true"],
+    ["        if: needs.route.outputs.fast != 'true'\n        with:\n          ref: ${{ github.sha }}", "        if: false\n        with:\n          ref: ${{ github.sha }}"],
+    ['true:true:pull_request|false:*', 'true:*:*|false:*'],
+  ];
+  for (const [before, after] of edits) {
+    assert.ok(workflow.includes(before), before);
+    assert.throws(() => verifyPrAdmissionWorkflow(workflow.replace(before, after)));
+  }
 });
