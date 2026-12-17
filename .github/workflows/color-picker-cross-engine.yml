@@ -1,0 +1,21 @@
+name: ColorPicker cross-engine evidence (diagnostic only)
+on:
+  push:
+    branches: [quality/2069-color-picker-cross-engine]
+    paths:
+      - '.github/workflows/color-picker-cross-engine.yml'
+permissions:
+  contents: read
+concurrency:
+  group: quality-2069-color-picker-cross-engine
+  cancel-in-progress: true
+jobs:
+  color-picker:
+    uses: ./.github/workflows/_browser-validation.yml
+    with:
+      scopes_json: '[{"port":"web","components":["color-picker"]},{"port":"react","components":["color-picker"]},{"port":"angular","components":["color-picker"]},{"port":"vue","components":["color-picker"]},{"port":"elements","components":["color-picker"]}]'
+      revision: ${{ github.sha }}
+      browser_profile: cross
+      browsers: chromium firefox webkit
+      artifact_suffix: color-picker-cross-engine
+      retention_days: 5
