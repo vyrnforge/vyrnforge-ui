@@ -69,6 +69,7 @@ test('React root auto-loads canonical aggregate styles, preserving existing root
 });
 
 test('Node direct ESM resolves React public components to the CSS-free SSR export', () => {
+  assert.match(import.meta.resolve('@vyrnforge/react/kbd'), /react\/dist\/components\/kbd\/index\.js$/);
   assert.match(import.meta.resolve('@vyrnforge/react/code'), /react\/dist\/components\/code\/index\.js$/);
   assert.match(import.meta.resolve('@vyrnforge/react'), /react\/dist\/index\.js$/);
 });
