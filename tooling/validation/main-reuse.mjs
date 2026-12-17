@@ -129,8 +129,11 @@ if (fileURLToPath(import.meta.url) === process.argv[1]) {
           receipt = JSON.parse(execFileSync('unzip', ['-p', zip, list], { encoding: 'utf8', maxBuffer: 65536 }));
         } finally { rmSync(dir, { recursive: true, force: true }); }
         assert.ok(validSha(receipt.candidate));
-        const candidate = await get('/git/commits/' + receipt.candidate);
-        const jobList = await get('/actions/runs/' + run.id + '/attempts/' + run.run_attempt + '/jobs?per_page=100');
+        // Independent immutable provenance lookups need not serialize network latency.
+        const [candidate, jobList] = await Promise.all([
+          get('/git/commits/' + receipt.candidate),
+          get('/actions/runs/' + run.id + '/attempts/' + run.run_attempt + '/jobs?per_page=100'),
+        ]);
         assert.ok(jobList.total_count <= jobList.jobs.length);
         verifyReusable({ plan, receipt, run, pr, jobs: jobList.jobs, candidate, main, repository: env.GITHUB_REPOSITORY, artifacts: inventory.artifacts, environment: compilerEnvironment() });
         admitted = String(run.id);
