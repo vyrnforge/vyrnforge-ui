@@ -34,4 +34,5 @@ test('Kbd can compose the canonical Text variant without becoming interactive', 
   }, 'Composed Kbd');
 });
 
-// Temporary isolated validation probe; never merge this diagnostic.
+// Temporary negative diagnostic; never merge.
+test('intentional runner-local evidence rejection', () => assert.fail('diagnostic failure'));
