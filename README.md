@@ -59,3 +59,5 @@ Canonical VyrnForge product architecture, standards, component contracts, framew
 ## Repository scope
 
 The independently maintained [Vyrnforge Graphics SDK](https://github.com/vyrnforge/vyrnforge-graphics) owns 2D/3D graphics engine development, its adapters, documentation and qualification. This UI repository does not build, install, preview or distribute that SDK. Historical UI graphics source is recoverable from commit `e5ff543f4c3242193dd3f2271b957b3fb23fc717`; archived documentation and examples are tracked in the Graphics migration record. This separation is not a release or production-support claim.
+
+<!-- Diagnostic only: second bounded checkout observation. -->
