@@ -20,8 +20,28 @@ jobs:
     timeout-minutes: 5
     outputs:
       local: ${{ steps.route.outputs.summary_colocated }}
+      independent_leaf: ${{ steps.route.outputs.summary_colocated == 'true' && steps.route.outputs.independent_leaf_profile != 'null' && steps.route.outputs.independent_leaf_profile != '' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: ${{ github.event_name == 'pull_request' && 2 || 0 }}
+          persist-credentials: false
+      - name: Check exact two-parent history
+        id: pr-history
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          if node --input-type=module -e 'import { hasExactPrHistory } from "./tooling/impact/git-changes.mjs"; process.exit(hasExactPrHistory(process.env.BASE_SHA, process.env.GITHUB_SHA, process.env.PR_HEAD_SHA) ? 0 : 1)'; then
+            echo 'exact=true' >> "$GITHUB_OUTPUT"
+          else
+            echo 'exact=false' >> "$GITHUB_OUTPUT"
+          fi
+      - name: Recover full candidate history
+        if: github.event_name == 'pull_request' && steps.pr-history.outputs.exact != 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           ref: ${{ github.sha }}
           fetch-depth: 0
@@ -88,6 +108,25 @@ jobs:
             *) exit 1 ;;
           esac
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: ${{ github.event_name == 'pull_request' && needs.route.outputs.independent_leaf == 'true' && 2 || 0 }}
+          persist-credentials: false
+      - name: Check exact two-parent history
+        id: pr-history
+        if: github.event_name == 'pull_request' && needs.route.outputs.independent_leaf == 'true'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          if node --input-type=module -e 'import { hasExactPrHistory } from "./tooling/impact/git-changes.mjs"; process.exit(hasExactPrHistory(process.env.BASE_SHA, process.env.GITHUB_SHA, process.env.PR_HEAD_SHA) ? 0 : 1)'; then
+            echo 'exact=true' >> "$GITHUB_OUTPUT"
+          else
+            echo 'exact=false' >> "$GITHUB_OUTPUT"
+          fi
+      - name: Recover full candidate history
+        if: github.event_name == 'pull_request' && needs.route.outputs.independent_leaf == 'true' && steps.pr-history.outputs.exact != 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           ref: ${{ github.sha }}
           fetch-depth: 0

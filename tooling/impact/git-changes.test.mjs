@@ -3,8 +3,9 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
+import { pathToFileURL } from 'node:url';
 import path from 'node:path';
-import { changedPathsFromGit, changedPathsFromLocal, modifiedPathsFromGit, resolvePrValidationBase, resolveMergeGroupValidationBase } from './git-changes.mjs';
+import { changedPathsFromGit, changedPathsFromLocal, modifiedPathsFromGit, resolvePrValidationBase, resolveMergeGroupValidationBase, hasExactPrHistory } from './git-changes.mjs';
 import { selectMainBaseline } from './main-baseline.mjs';
 
 test('committed and staged ownership renames include both deletion and addition', () => {
@@ -162,5 +163,45 @@ test('queued candidate scope includes earlier queued changes and rejects stale o
     assert.throws(() => resolveMergeGroupValidationBase(divergent, head, root), /not an ancestor/);
     assert.throws(() => resolveMergeGroupValidationBase(base, earlier, root), /checkout does not match/);
     assert.throws(() => resolveMergeGroupValidationBase(head, head, root), /distinct exact/);
+  } finally { rmSync(root, { recursive: true, force: true }); }
+});
+
+test('depth-two ordinary PR history proves exact parents and identical path evidence; stale events recover', () => {
+  const root = mkdtempSync(path.join(os.tmpdir(), 'vf-shallow-pr-'));
+  const repo = path.join(root, 'repo');
+  const shallow = path.join(root, 'shallow');
+  const git = (cwd, ...args) => execFileSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
+  try {
+    mkdirSync(repo);
+    const g = (...args) => git(repo, ...args);
+    g('init', '-q', '-b', 'main');
+    g('config', 'user.name', 'VyrnForge test');
+    g('config', 'user.email', 'test@example.invalid');
+    writeFileSync(path.join(repo, 'README.md'), 'original');
+    g('add', '.');
+    g('commit', '-qm', 'baseline');
+    const staleBase = g('rev-parse', 'HEAD');
+    g('checkout', '-qb', 'candidate');
+    writeFileSync(path.join(repo, 'README.md'), 'modified');
+    g('commit', '-qam', 'candidate');
+    const prHead = g('rev-parse', 'HEAD');
+    g('checkout', '-q', 'main');
+    writeFileSync(path.join(repo, 'base.txt'), 'new base');
+    g('add', '.');
+    g('commit', '-qm', 'base advance');
+    const base = g('rev-parse', 'HEAD');
+    g('merge', '--no-ff', '-qm', 'synthetic candidate', 'candidate');
+    const head = g('rev-parse', 'HEAD');
+    git(root, 'clone', '-q', '--depth=2', '--branch', 'main', pathToFileURL(repo).href, shallow);
+    assert.equal(git(shallow, 'rev-parse', '--is-shallow-repository'), 'true');
+    assert.equal(hasExactPrHistory(base, head, prHead, shallow), true);
+    assert.equal(hasExactPrHistory(staleBase, head, prHead, shallow), false);
+    assert.equal(hasExactPrHistory(base, head, base, shallow), false);
+    assert.equal(hasExactPrHistory(base, prHead, prHead, shallow), false);
+    assert.deepEqual(changedPathsFromGit(base, head, shallow), changedPathsFromGit(base, head, repo));
+    assert.deepEqual(modifiedPathsFromGit(base, head, shallow), ['README.md']);
+    git(shallow, 'fetch', '--unshallow');
+    assert.equal(resolvePrValidationBase(staleBase, head, prHead, shallow), base);
+    assert.equal(hasExactPrHistory(staleBase, head, prHead, shallow), false);
   } finally { rmSync(root, { recursive: true, force: true }); }
 });

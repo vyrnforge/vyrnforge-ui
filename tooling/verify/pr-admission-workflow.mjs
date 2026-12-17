@@ -33,6 +33,12 @@ export function verifyPrAdmissionWorkflow(source) {
   requireText(route, 'local: ${{ steps.route.outputs.summary_colocated }}', 'routing must use explicit local eligibility');
   requireText(blocks.get('targeted-validation'), "if: needs.route.outputs.local == 'false'", 'parallel fallback must require broad topology');
   const admission = blocks.get('pr-admission');
+  for (const block of [route, admission]) {
+    requireText(block, 'hasExactPrHistory', 'bounded checkout must prove exact PR history');
+    requireText(block, "steps.pr-history.outputs.exact != 'true'", 'unproven shallow history requires recovery');
+    requireText(block, 'fetch-depth: 0', 'recovery must fetch full history');
+  }
+  requireText(admission, "github.event_name == 'pull_request' && needs.route.outputs.independent_leaf == 'true' && 2 || 0", 'only independent PR leaves may use bounded evidence checkout');
   for (const [text, message] of [
     ['    name: pr-admission', 'stable required context'],
     ['    if: always()', 'admission must run after failed or skipped execution'],
