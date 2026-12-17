@@ -10,12 +10,9 @@
     "default": [
       "productGraphInputs",
       "{workspaceRoot}/documentation/**/*",
-      "{workspaceRoot}/product/components/**/docs/**/*",
-      "{workspaceRoot}/product/components/**/examples/**/*",
-      "{workspaceRoot}/product/components/**/accessibility.json",
-      "{workspaceRoot}/product/patterns/**/docs/**/*",
-      "{workspaceRoot}/product/patterns/**/examples/**/*",
-      "{workspaceRoot}/product/patterns/**/accessibility.json",
+      "{workspaceRoot}/product/**/docs/**/*",
+      "{workspaceRoot}/product/**/examples/**/*",
+      "{workspaceRoot}/product/**/accessibility.json",
       "{workspaceRoot}/product/_test-support/performance/representative-bundle-scenarios.mjs"
     ]
   },

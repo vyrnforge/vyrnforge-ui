@@ -8,7 +8,7 @@ Use the public React `Icon` renderer with a typed `IconDefinition` from the opti
 import { Icon } from '@vyrnforge/react/icon';
 import { bookmarkIcon } from '@vyrnforge/icons/bookmark';
 
-<Icon icon={bookmarkIcon} label="Bookmark" />
+<Icon icon={bookmarkIcon} label="Bookmark" />;
 ```
 
 The explicit `label` is appropriate only when an icon independently conveys meaning. For decorative icons inside labeled controls, omit `label` so the SVG stays hidden from assistive technology. Use the shared React overview for stylesheet delivery and SSR/hydration setup.
@@ -21,8 +21,7 @@ For a reusable icon in React, one VyrnForge import and one function call is enou
 import { createSvgIcon } from '@vyrnforge/react/icon';
 
 export const SparkleIcon = createSvgIcon(
-  <path d="M12 2 15 9 22 12 15 15 12 22 9 15 2 12 9 9Z"
-    fill="none" stroke="currentColor" strokeWidth="1.75" />
+  <path d="M12 2 15 9 22 12 15 15 12 22 9 15 2 12 9 9Z" fill="none" stroke="currentColor" strokeWidth="1.75" />,
 );
 ```
 

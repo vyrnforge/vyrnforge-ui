@@ -331,3 +331,30 @@ test('CLI verify detects export drift then succeeds after explicit synchronizati
   assert.equal(after.status,0,after.stderr || after.stdout);
   assert.equal(JSON.parse(after.stdout).complete,true);
 });
+
+test('shared owner and infrastructure evidence follows both scoped and full native build plans', t => {
+  const {root,button,write}=fixture(t);
+  write('vitest.config.mjs','export default {};');
+  const repo=discover(root);
+  for (const changes of [[button+'/react/index.ts'], []]) {
+    const commands=plan(repo,changes).commands;
+    const native=commands.findIndex(args=>args.includes('nx'));
+    const shared=commands.findIndex(args=>args.join(' ')==='run test:shared');
+    assert.ok(native>=0 && shared>native);
+  }
+});
+
+test('explicit Web CSS recipes are documented without inventing a port or exposing a draft', t => {
+  const {root,button,write}=fixture(t);
+  write(button+'/examples/basic/angular.ts','export {};');
+  const example={id:'basic',title:'Basic',frameworks:{
+    angular:{source:'angular.ts',webCssRecipe:true},
+  }};
+  write(button+'/examples/basic/example.json', example);
+  const repo=discover(root);
+  const page=documentation(repo).find(item=>item.id==='component:button');
+  assert.equal(page.examples[0].adaptations[0].webCssRecipe,true);
+  assert.ok(!entries(repo).some(item=>item.specifier==='@vyrnforge/angular/button'));
+  write(button+'/examples/basic/example.json',{...example,frameworks:{vue:{source:'vue.ts',webCssRecipe:true}}});
+  assert.throws(()=>discover(root),/Invalid Web CSS-only example recipe/);
+});

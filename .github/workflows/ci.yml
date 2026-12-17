@@ -16,20 +16,32 @@ jobs:
   pr-admission:
     name: pr-admission
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 0
           persist-credentials: false
       - uses: ./.github/actions/validation-dependencies
-      - run: pnpm exec playwright install --with-deps chromium
-      - name: Validate affected projects
+      - name: Determine validation scope
+        id: scope
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}
         run: |
-          if [ -n "$BASE_SHA" ]; then
-            pnpm check:changed --base "$BASE_SHA" --head "$GITHUB_SHA"
-          else
-            pnpm check:changed --base HEAD --head HEAD
-          fi
+          node tooling/cli.mjs plan --base "${BASE_SHA:-HEAD}" --head "$GITHUB_SHA" > "$RUNNER_TEMP/vf-plan.json"
+          mode=$(jq -er '.mode' "$RUNNER_TEMP/vf-plan.json")
+          echo "mode=$mode" >> "$GITHUB_OUTPUT"
+          browser=$(jq -r 'any(.commands[]; any(.[]; . == "tooling/testing/run-browser-matrix.mjs" or . == "apps/docs/run-browser.mjs"))' "$RUNNER_TEMP/vf-plan.json")
+          echo "browser=$browser" >> "$GITHUB_OUTPUT"
+      - if: steps.scope.outputs.mode == 'full'
+        run: pnpm exec playwright install --with-deps
+      - if: steps.scope.outputs.mode != 'full' && steps.scope.outputs.browser == 'true'
+        run: pnpm exec playwright install --with-deps chromium
+      - name: Validate repository-wide changes before admission
+        if: steps.scope.outputs.mode == 'full'
+        run: pnpm validate:full
+      - name: Validate affected projects
+        if: steps.scope.outputs.mode != 'full'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}
+        run: pnpm check:changed --base "${BASE_SHA:-HEAD}" --head "$GITHUB_SHA"

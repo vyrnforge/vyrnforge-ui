@@ -17,17 +17,20 @@
     "angular": {
       "label": "Angular",
       "language": "ts",
-      "source": "angular.ts"
+      "source": "angular.ts",
+      "webCssRecipe": true
     },
     "vue": {
       "label": "Vue",
       "language": "ts",
-      "source": "vue.ts"
+      "source": "vue.ts",
+      "webCssRecipe": true
     },
     "elements": {
       "label": "Elements app (native HTML)",
       "language": "ts",
-      "source": "elements.ts"
+      "source": "elements.ts",
+      "webCssRecipe": true
     }
   }
 }

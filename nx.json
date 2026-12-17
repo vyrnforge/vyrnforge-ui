@@ -24,7 +24,14 @@
       "{workspaceRoot}/pnpm-workspace.yaml",
       "{workspaceRoot}/tsconfig.base.json",
       "{workspaceRoot}/eslint.config.mjs",
-      "{workspaceRoot}/stylelint.config.mjs"
+      "{workspaceRoot}/stylelint.config.mjs",
+      "{workspaceRoot}/package.json",
+      "{workspaceRoot}/nx.json"
+    ],
+    "testSupport": [
+      "{workspaceRoot}/vitest.config.mjs",
+      "{workspaceRoot}/product/_test-support/**/*",
+      "{workspaceRoot}/tooling/testing/**/*"
     ]
   },
   "targetDefaults": {
@@ -65,7 +72,8 @@
       "cache": true,
       "inputs": [
         "default",
-        "^production"
+        "^production",
+        "testSupport"
       ]
     },
     "browser": {

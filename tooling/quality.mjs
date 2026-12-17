@@ -84,6 +84,11 @@ export function plan(repository, changed = []) {
     const projects = [...affected.map(id => model.packages.get(id).project), ...appProjects];
     if (projects.length) commands.push(nx(projects));
   }
+  // Owner-local and shared test-support suites are not Nx package projects.
+  // Run them after the native builds, not just the package-local Vitest suites.
+  if ((full || affected.length || appProjects.size) && existsSync(inside(repository.root, 'vitest.config.mjs'))) {
+    commands.push(['run', 'test:shared']);
+  }
   // Browser suite is intentionally not narrowed below real runtime scope.
   if (['playwright.config.mjs','playwright.config.ts','playwright.config.js','playwright.config.cjs','playwright.config.mts'].some(file => existsSync(inside(repository.root, file)))) {
     const ports = browserPortNames.filter(port => affected.includes(port));

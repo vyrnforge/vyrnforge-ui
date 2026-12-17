@@ -168,10 +168,20 @@ export function discover(root = defaultRoot) {
         if (!packageIds.includes(port) || typeof source !== 'string' || !existsSync(inside(root, location + '/' + source)) || !lstatSync(inside(root, location + '/' + source)).isFile()) {
           throw new Error('Invalid example adaptation: ' + location + '/' + port);
         }
+        // A published Web stylesheet may be used by an explicitly reviewed
+        // documentation recipe without inventing a framework API. An existing
+        // unpublished runtime surface is still a draft and cannot use this route.
+        const webCssRecipe = adaptation?.webCssRecipe === true;
+        if (webCssRecipe && (unit.kind !== 'component' || port === 'web' || actual.includes(port) ||
+            !unit.manifest.publish?.includes('web') || !unit.docs ||
+            !['style.css', unit.unitId + '.css'].some(file => existsSync(inside(root, unit.path + '/web/' + file))))) {
+          throw new Error('Invalid Web CSS-only example recipe: ' + location + '/' + port);
+        }
         return {
           port, source: location + '/' + source,
           language: adaptation?.language ?? path.extname(source).slice(1),
-          published: (unit.manifest.publish ?? []).includes(port) || (unit.kind === 'pattern' && !actual.length && Boolean(unit.docs)),
+          published: webCssRecipe || (unit.manifest.publish ?? []).includes(port) || (unit.kind === 'pattern' && !actual.length && Boolean(unit.docs)),
+          ...(webCssRecipe ? { webCssRecipe: true } : {}),
         };
       });
       if (!adaptations.length) throw new Error('Example has no adaptations: ' + location);

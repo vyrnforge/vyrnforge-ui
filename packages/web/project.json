@@ -11,7 +11,8 @@
     "default": [
       "productGraphInputs",
       "{workspaceRoot}/product/**/web/**/*",
-      "{workspaceRoot}/product/**/shared/**/*.ts"
+      "{workspaceRoot}/product/**/shared/**/*.ts",
+      "{workspaceRoot}/product/foundations/design-tokens/*.mjs"
     ]
   },
   "targets": {

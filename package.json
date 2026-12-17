@@ -24,7 +24,7 @@
     "verify:tokens": "node tooling/cli.mjs tokens --check",
     "verify:architecture": "node tooling/cli.mjs verify",
     "verify:packages": "node tooling/cli.mjs verify-exports",
-    "check": "pnpm verify:architecture && pnpm verify:tokens && pnpm test:tooling && nx run-many -t lint,typecheck,test,build && pnpm verify:packages",
+    "check": "pnpm verify:architecture && pnpm verify:tokens && pnpm test:tooling && nx run-many -t lint,typecheck,test,build && pnpm test:shared && pnpm verify:packages",
     "check:changed": "pnpm verify:architecture && pnpm verify:tokens && pnpm test:tooling && node tooling/cli.mjs check",
     "impact:plan": "node tooling/cli.mjs plan",
     "validate:full": "pnpm check && pnpm test:consumer && pnpm test:browser:all-ports && node apps/docs/run-browser.mjs all",
@@ -32,7 +32,8 @@
     "changeset:status": "changeset status",
     "release:version": "changeset version",
     "insights": "node tooling/cli.mjs insights",
-    "test:consumer": "node tooling/testing/packed-consumer.mjs"
+    "test:consumer": "node tooling/testing/packed-consumer.mjs",
+    "test:shared": "vitest run --project product --project repository-tooling"
   },
   "devDependencies": {
     "@angular/common": "22.3.0",

@@ -1,8 +1,10 @@
 # VyrnForge UI Library — Project & Product Architecture Standard
 
-**Version:** 1.0 — proposed canonical baseline  
-**Scope:** New design for the VyrnForge multi-framework UI library and its repository tooling.  
-**Authority:** Intended to replace prior implementation-driven repository conventions upon approval. Existing code is not an architectural precedent.
+**Version:** 1.0 — canonical architectural baseline
+
+**Scope:** New design for the VyrnForge multi-framework UI library and its repository tooling.
+
+**Authority:** This standard replaces prior implementation-driven repository conventions. Existing code is not an architectural precedent.
 
 ## 1. Principles
 
@@ -69,15 +71,15 @@ graph TD
   I["@vyrnforge/icons"] --> C
 ```
 
-| Distribution | Responsibility | Allowed internal package dependencies |
-|---|---|---|
-| core | Pure data, contracts, state, algorithms and reusable capabilities | None |
-| web | Native semantic HTML behavior, DOM services, canonical CSS, themes and tokens | core |
-| icons | Optional renderer-neutral icon data and catalog | core |
-| elements | Native custom element integration using browser platform APIs | core, web |
-| react | Idiomatic React integration | core, web |
-| angular | Idiomatic Angular integration | core, web |
-| vue | Idiomatic Vue integration | core, web |
+| Distribution | Responsibility                                                                | Allowed internal package dependencies |
+| ------------ | ----------------------------------------------------------------------------- | ------------------------------------- |
+| core         | Pure data, contracts, state, algorithms and reusable capabilities             | None                                  |
+| web          | Native semantic HTML behavior, DOM services, canonical CSS, themes and tokens | core                                  |
+| icons        | Optional renderer-neutral icon data and catalog                               | core                                  |
+| elements     | Native custom element integration using browser platform APIs                 | core, web                             |
+| react        | Idiomatic React integration                                                   | core, web                             |
+| angular      | Idiomatic Angular integration                                                 | core, web                             |
+| vue          | Idiomatic Vue integration                                                     | core, web                             |
 
 Allowed is not required: declare dependencies only when used. Framework runtimes are external peers of their own port where appropriate; package metadata MUST declare what consumers need.
 
@@ -89,13 +91,13 @@ A port is not required to wrap a generic Web component instance. Shared code sho
 
 ## 4. Product ownership model
 
-| Kind | Use when | Canonical ID |
-|---|---|---|
-| component | A reusable user-facing UI primitive, control, or composite widget | component:<id> |
-| capability | Reusable logic, behavior or services consumed by other owners | capability:<id> |
-| foundation | Fundamental reusable design or runtime infrastructure, e.g. tokens, theme, layout conventions | foundation:<id> |
-| pattern | Composed usage or application-level UI recipe; may optionally be a distributable reusable composition | pattern:<id> |
-| catalog | A collection of reusable assets or data, e.g. icons | catalog:<id> |
+| Kind       | Use when                                                                                              | Canonical ID    |
+| ---------- | ----------------------------------------------------------------------------------------------------- | --------------- |
+| component  | A reusable user-facing UI primitive, control, or composite widget                                     | component:<id>  |
+| capability | Reusable logic, behavior or services consumed by other owners                                         | capability:<id> |
+| foundation | Fundamental reusable design or runtime infrastructure, e.g. tokens, theme, layout conventions         | foundation:<id> |
+| pattern    | Composed usage or application-level UI recipe; may optionally be a distributable reusable composition | pattern:<id>    |
+| catalog    | A collection of reusable assets or data, e.g. icons                                                   | catalog:<id>    |
 
 ID is lowercase kebab-case and MUST match the final directory. IDs are unique within each kind. Distinct kinds may share the same logical ID only if their distribution and documentation paths cannot collide. A duplicate public export is an error, never resolved by order.
 
@@ -105,10 +107,7 @@ Components use component.json; patterns use pattern.json; other kinds use unit.j
 {
   "id": "date-picker",
   "publish": ["web", "elements", "react"],
-  "dependsOn": [
-    "component:calendar",
-    "capability:date-navigation"
-  ]
+  "dependsOn": ["component:calendar", "capability:date-navigation"]
 }
 ```
 
@@ -123,13 +122,13 @@ Publication is per surface. Directory presence means implemented source is prese
 
 ### 4.0 Allowed implementation surfaces
 
-| Product kind | Allowed surfaces |
-|---|---|
-| Component | web, elements, react, angular, vue |
-| Capability | core, web; port-local integrations only where a genuine framework lifecycle or API requires them |
-| Foundation | core, web; optional port-local integration when justified, not copied values or contracts |
-| Pattern | web, elements, react, angular, vue; documentation-only is valid |
-| Catalog | icons for the renderer-neutral icon collection; additional asset distribution requires an explicit policy decision |
+| Product kind | Allowed surfaces                                                                                                   |
+| ------------ | ------------------------------------------------------------------------------------------------------------------ |
+| Component    | web, elements, react, angular, vue                                                                                 |
+| Capability   | core, web; port-local integrations only where a genuine framework lifecycle or API requires them                   |
+| Foundation   | core, web; optional port-local integration when justified, not copied values or contracts                          |
+| Pattern      | web, elements, react, angular, vue; documentation-only is valid                                                    |
+| Catalog      | icons for the renderer-neutral icon collection; additional asset distribution requires an explicit policy decision |
 
 The tooling MUST validate kind-to-surface eligibility independently of the directory names it discovers. A component does not receive an automatic Core surface; extract genuinely reusable pure behavior into a named capability. A published surface must have the expected conventional entrypoint, and its distribution must exist in the approved package policy.
 
@@ -212,17 +211,17 @@ Web owns the generated CSS custom properties and theme selectors. Type-safe toke
 
 Source paths are not public API. Consumers import stable package subpaths, never product/ directories, tooling/, internal files or build staging.
 
-| Owner surface | Example published import |
-|---|---|
-| Date Picker CSS | @vyrnforge/web/styles/date-picker.css |
-| Date Picker native JS (if present) | @vyrnforge/web/date-picker |
-| Date Picker React | @vyrnforge/react/date-picker |
-| Date Picker Angular | @vyrnforge/angular/date-picker |
-| Date Picker Vue | @vyrnforge/vue/date-picker |
-| Date Picker Elements | @vyrnforge/elements/date-picker |
-| Collection Navigation Core | @vyrnforge/core/collection-navigation |
-| Icon catalog | @vyrnforge/icons/system-icons |
-| Individual icon | @vyrnforge/icons/system-icons/close |
+| Owner surface                      | Example published import              |
+| ---------------------------------- | ------------------------------------- |
+| Date Picker CSS                    | @vyrnforge/web/styles/date-picker.css |
+| Date Picker native JS (if present) | @vyrnforge/web/date-picker            |
+| Date Picker React                  | @vyrnforge/react/date-picker          |
+| Date Picker Angular                | @vyrnforge/angular/date-picker        |
+| Date Picker Vue                    | @vyrnforge/vue/date-picker            |
+| Date Picker Elements               | @vyrnforge/elements/date-picker       |
+| Collection Navigation Core         | @vyrnforge/core/collection-navigation |
+| Icon catalog                       | @vyrnforge/icons/system-icons         |
+| Individual icon                    | @vyrnforge/icons/system-icons/close   |
 
 Package root exports may be generated for intentionally supported aggregate imports. Granular exports MUST remain available and side effects accurately declared.
 
@@ -259,17 +258,17 @@ No extra registration in central component arrays, CI matrices, docs routing, pa
 
 Quality is driven by the declared behavior and public surface, not simply by counting tests.
 
-| Evidence | Ownership and applicability |
-|---|---|
-| Pure function/state tests | Core capability/foundation owner |
-| Semantic HTML / accessible names | Component-owned contract and native Web/browser tests |
-| Framework props, events, forms, controlled state, lifecycle | Corresponding framework implementation |
-| Keyboard, focus, pointer and overlay behavior | Applicable component browser interactions |
-| Visual, themes, responsive, RTL and reduced-motion behavior | Actual rendered surfaces |
-| Type declarations and public entrypoint integrity | Distributable package |
-| SSR/hydration | Ports that intentionally support SSR; no DOM-required import on server |
-| Packed install and dependency boundaries | Package-level clean-consumer checks |
-| Docs example integrity | Owning example and docs application |
+| Evidence                                                    | Ownership and applicability                                            |
+| ----------------------------------------------------------- | ---------------------------------------------------------------------- |
+| Pure function/state tests                                   | Core capability/foundation owner                                       |
+| Semantic HTML / accessible names                            | Component-owned contract and native Web/browser tests                  |
+| Framework props, events, forms, controlled state, lifecycle | Corresponding framework implementation                                 |
+| Keyboard, focus, pointer and overlay behavior               | Applicable component browser interactions                              |
+| Visual, themes, responsive, RTL and reduced-motion behavior | Actual rendered surfaces                                               |
+| Type declarations and public entrypoint integrity           | Distributable package                                                  |
+| SSR/hydration                                               | Ports that intentionally support SSR; no DOM-required import on server |
+| Packed install and dependency boundaries                    | Package-level clean-consumer checks                                    |
+| Docs example integrity                                      | Owning example and docs application                                    |
 
 Use appropriate native HTML semantics first; custom widgets must implement relevant accessible names, roles, states and interactions. Test meaningful behavior rather than styling screenshots alone. Target WCAG 2.2 AA for the library's applicable accessibility responsibilities; an integrating application retains responsibility for its content and composition. Do not claim complete product compliance from automated checks alone.
 
@@ -314,6 +313,6 @@ Before adopting a rewritten tooling implementation, verify at least these scenar
 - Verify generated token/export drift, real packed consumer behavior, browser evidence and appropriate SSR.
 - Verify safe fallback for unresolved/unknown inputs; no unchecked merge or release admission.
 
-The current standalone clean tooling ZIP is a prototype and does not yet implement all requirements of this standard. It must be updated, not treated as the authority. Existing GitHub project state and old tooling conventions do not constrain this design. Adoption should occur only after architectural approval and implementation validation.
+The initial standalone tooling ZIP is an implementation starting point, not the authority. The integrated tooling and its evidence are recorded in [Migration](documentation/MIGRATION.md). Architectural approval does not substitute for implementation validation or release acceptance.
 
 **End of standard.**
