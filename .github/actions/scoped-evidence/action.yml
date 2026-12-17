@@ -29,6 +29,12 @@ inputs:
     description: require local
     required: true
 outputs:
+  product_unit_result:
+    description: selected source-only product unit result
+    value: ${{ steps.product-unit-result.outputs.result }}
+  product_unit_test_files:
+    description: selected source-only product unit files
+    value: ${{ steps.plan.outputs.product_unit_test_files }}
   plan_artifact_id:
     description: plan artifact id
     value: ${{ steps.upload-plan.outputs.artifact-id }}
@@ -182,7 +188,7 @@ runs:
       shell: bash
       run: pnpm format:configs:check
     - name: Verify affected composite-widget formatting
-      if: steps.plan.outputs.composite_formatting_required == 'true'
+      if: steps.plan.outputs.composite_formatting_required == 'true' && steps.plan.outputs.product_unit_test_files == 'null'
       shell: bash
       run: pnpm format:l5:check
     - name: Verify repository contracts without component behavior suites
@@ -208,7 +214,7 @@ runs:
       shell: bash
       run: |
         if [ "$VF_TOOLING_TEST_FILES" = '[]' ]; then
-          jq -e 'type == "object" and (.kind == "repository-markdown" or .kind == "package-js")' <<< "$VF_INDEPENDENT_LEAF_PROFILE" >/dev/null
+          jq -e 'type == "object" and (.kind == "repository-markdown" or .kind == "package-js" or .kind == "product-unit")' <<< "$VF_INDEPENDENT_LEAF_PROFILE" >/dev/null
           echo "No tooling regression selected; repository contracts passed."
         elif [ "$VF_TOOLING_TEST_FILES" = null ]; then
           pnpm exec nx run repository-tooling:test
@@ -239,6 +245,22 @@ runs:
     - name: Record completed compiler evidence
       id: compiler-result
       if: steps.plan.outputs.type_only_projects != 'null' && inputs.reuse_admitted_evidence != 'true'
+      shell: bash
+      run: echo "result=success" >> "$GITHUB_OUTPUT"
+    - name: Run isolated source-only component unit evidence
+      if: steps.plan.outputs.product_unit_test_files != 'null'
+      env:
+        VF_PRODUCT_UNIT_TEST_FILES: ${{ steps.plan.outputs.product_unit_test_files }}
+      shell: bash
+      run: |
+        filters=$(jq -er 'if type == "array" and length > 0 and all(.[]; type == "string" and test("^product/components/([a-z0-9-]+/)+test/unit/[A-Za-z0-9_-]+([.][A-Za-z0-9_-]+)*[.]test[.]mjs$")) then .[] else error("invalid source-only unit scope") end' <<< "$VF_PRODUCT_UNIT_TEST_FILES")
+        mapfile -t files <<< "$filters"
+        pnpm exec prettier --check "${files[@]}"
+        pnpm exec eslint "${files[@]}" --max-warnings=0
+        pnpm exec vitest run --project product "${files[@]}"
+    - name: Record completed source-only component unit evidence
+      id: product-unit-result
+      if: steps.plan.outputs.product_unit_test_files != 'null'
       shell: bash
       run: echo "result=success" >> "$GITHUB_OUTPUT"
     - name: Run isolated package test evidence and its owning projects
@@ -300,7 +322,7 @@ runs:
       env:
         VF_HEAD_SHA: ${{ inputs.head_sha }}
         VF_RESULT_REPOSITORY: ${{ steps.repository-result.outputs.result || 'failure' }}
-        VF_RESULT_COMPONENTS: ${{ steps.plan.outputs.type_only_projects != 'null' && (steps.compiler-result.outputs.result || 'failure') || (steps.plan.outputs.package_test_files != 'null' && (steps.package-result.outputs.result || 'failure') || 'skipped') }}
+        VF_RESULT_COMPONENTS: ${{ steps.plan.outputs.type_only_projects != 'null' && (steps.compiler-result.outputs.result || 'failure') || (steps.plan.outputs.package_test_files != 'null' && (steps.package-result.outputs.result || 'failure') || (steps.plan.outputs.product_unit_test_files != 'null' && (steps.product-unit-result.outputs.result || 'failure') || 'skipped')) }}
         VF_COMPILER_ENVIRONMENT: ${{ steps.compiler-environment.outputs.identity || steps.package-environment.outputs.identity }}
         VF_RESULT_DOCS: ${{ steps.plan.outputs.docs_colocated == 'true' && (steps.docs-result.outputs.result || 'failure') || 'skipped' }}
       shell: bash

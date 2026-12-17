@@ -1,6 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { test } from 'vitest';
-import { selectIndependentLeafProfile } from './leaf-evidence.mjs';
+import { selectIndependentLeafProfile, selectProductUnitLeafProfile } from './leaf-evidence.mjs';
 
 const react = 'packages/react/test/components/kbd/ssr.test.mjs';
 const web = 'packages/web/test/foundation/visually-hidden.test.mjs';
@@ -47,4 +47,60 @@ test('changed or unknown compiler, execution and build dependency contracts fail
     c => { c['nx.json'].targetDefaults.test.dependsOn.push('lint'); },
     c => { delete c['packages/icons/project.json']; },
   ]) { const configs = structuredClone(docs); mutate(configs); assert.equal(fixture({}, configs), null); }
+});
+
+const root = 'product/components/composite-widgets/choice-value/range-slider/';
+const unit = root + 'test/unit/interval.test.mjs';
+const source = root + 'shared/interval.ts';
+const unitConfigs = {
+  'product/project.json': { name: 'product-conformance', targets: {
+    test: { executor: 'nx:run-commands', options: { command: 'pnpm exec vitest run --project product' } },
+    lint: { options: { command: 'pnpm exec eslint product --max-warnings=0' } },
+    typecheck: { options: { command: 'pnpm exec tsc -p product/tsconfig.conformance.json' } },
+  } },
+  'product/tsconfig.conformance.json': { extends: '../tsconfig.base.json', compilerOptions: {}, include: ['components/**/test/conformance/public-api.types.ts'] },
+  'tsconfig.base.json': { compilerOptions: {} },
+  'nx.json': { targetDefaults: { test: { dependsOn: ['build'] } } },
+};
+const unitTexts = {
+  'vitest.config.mjs': `name: 'product',
+          environment: 'node',
+          include: [
+            'product/_test-support/**/*.test.mjs',
+            'product/capabilities/**/test/**/*.test.mjs',
+            'product/components/**/test/unit/**/*.test.mjs',
+          ],
+          exclude: ['product/*/test/browser/**'],
+          testTimeout: 30_000,`,
+  [unit]: "import assert from 'node:assert/strict';\nimport { test } from 'vitest';\nimport { bounds } from '../../shared/interval.ts';\ntest('bounds', () => assert.ok(bounds(1, 2, 1)));",
+  [source]: 'export function bounds(a: number, b: number) { return [a, b]; }',
+};
+const productUnit = (overrides = {}, configs = unitConfigs, texts = unitTexts) => selectProductUnitLeafProfile({
+  paths: [unit], modifiedPaths: [unit], mode: 'pr', ownerRoot: () => root,
+  fileExists: file => Object.hasOwn(texts, file), readJson: file => structuredClone(configs[file]), readText: file => texts[file],
+  ...overrides,
+});
+test('Git-proven graph-owned source-only unit witness selects exact test without a build', () => {
+  assert.deepEqual(productUnit(), { kind: 'product-unit', buildProjects: [], testFiles: [unit] });
+  assert.deepEqual(productUnit({ mode: 'main' }), productUnit());
+});
+test('unproven, mixed, source, unknown and artifact-consuming unit changes retain conventional evidence', () => {
+  for (const overrides of [
+    { modifiedPaths: [] }, { modifiedPaths: undefined }, { mode: 'scheduled' }, { mode: 'local' }, { ownerRoot: () => null },
+    { paths: [unit, source], modifiedPaths: [unit, source] }, { paths: [source], modifiedPaths: [source] },
+    { fileExists: () => false },
+  ]) assert.equal(productUnit(overrides), null);
+  for (const changed of [
+    { [unit]: unitTexts[unit] + "\nimport { render } from '@vyrnforge/react';" },
+    { [unit]: unitTexts[unit] + "\nawait import('../../shared/interval.ts');" },
+    { [source]: "import { thing } from '@vyrnforge/core'; export const bounds = thing;" },
+    { 'vitest.config.mjs': 'unknown config' },
+  ]) assert.equal(productUnit({}, unitConfigs, { ...unitTexts, ...changed }), null);
+  for (const mutate of [
+    c => { c['product/project.json'].targets.build = {}; },
+    c => { c['product/project.json'].targets.test.dependsOn = ['prepare']; },
+    c => { c['product/tsconfig.conformance.json'].include.push('**/*.mjs'); },
+    c => { c['tsconfig.base.json'].compilerOptions.checkJs = true; },
+    c => { c['nx.json'].targetDefaults.test.dependsOn.push('lint'); },
+  ]) { const configs = structuredClone(unitConfigs); mutate(configs); assert.equal(productUnit({}, configs), null); }
 });

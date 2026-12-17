@@ -36,6 +36,7 @@ function emitGithubOutputs(plan, outputPath) {
     `type_only_projects=${JSON.stringify(plan.typeOnlyProjects)}`,
     `package_test_files=${JSON.stringify(plan.packageTestFiles)}`,
     `independent_leaf_profile=${JSON.stringify(plan.independentLeafProfile)}`,
+    `product_unit_test_files=${JSON.stringify(plan.independentLeafProfile?.kind === 'product-unit' ? plan.independentLeafProfile.testFiles : null)}`,
     `package_artifacts_required=${plan.selectors.packageArtifactsRequired}`,
     `package_artifact_packages=${plan.packageArtifactPackages.join(',')}`,
     `browser_required=${plan.selectors.browserRequired}`,

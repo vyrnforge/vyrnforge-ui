@@ -45,3 +45,52 @@ export function selectIndependentLeafProfile({ paths, modifiedPaths, packageTest
     return { kind: 'package-js', buildProjects: [...buildProjects].sort() };
   } catch { return null; }
 }
+
+// Pure component unit witnesses execute source modules, not projected packages.
+// This bounded check derives ownership from the Product Graph; it is not a
+// separate component registry or a general JavaScript dependency parser.
+export function selectProductUnitLeafProfile({ paths, modifiedPaths, mode, ownerRoot, fileExists, readJson, readText }) {
+  if (!['pr', 'merge-group', 'main'].includes(mode) || !Array.isArray(modifiedPaths) || !paths.length) return null;
+  const modified = new Set(modifiedPaths);
+  if (new Set(paths).size !== paths.length || !paths.every(file => modified.has(file) && fileExists(file))) return null;
+  try {
+    const project = readJson('product/project.json');
+    const compiler = readJson('product/tsconfig.conformance.json');
+    const base = readJson('tsconfig.base.json');
+    const nx = readJson('nx.json');
+    const vitest = readText('vitest.config.mjs');
+    if (project.name !== 'product-conformance' || project.targets?.build ||
+        project.targets?.test?.executor !== 'nx:run-commands' ||
+        project.targets?.test?.options?.command !== 'pnpm exec vitest run --project product' ||
+        project.targets.test.dependsOn ||
+        project.targets?.lint?.options?.command !== 'pnpm exec eslint product --max-warnings=0' ||
+        project.targets?.typecheck?.options?.command !== 'pnpm exec tsc -p product/tsconfig.conformance.json' ||
+        compiler.extends !== '../tsconfig.base.json' || compiler.compilerOptions?.allowJs || compiler.compilerOptions?.checkJs ||
+        compiler.files || compiler.references || JSON.stringify(compiler.include) !== '["components/**/test/conformance/public-api.types.ts"]' ||
+        base.extends || base.compilerOptions?.allowJs || base.compilerOptions?.checkJs ||
+        JSON.stringify(nx.targetDefaults?.test?.dependsOn) !== '["build"]' ||
+        !vitest.includes("name: 'product',\n          environment: 'node',\n          include: [\n            'product/_test-support/**/*.test.mjs',\n            'product/capabilities/**/test/**/*.test.mjs',\n            'product/components/**/test/unit/**/*.test.mjs',\n          ],\n          exclude: ['product/*/test/browser/**'],\n          testTimeout: 30_000,")) return null;
+    for (const file of paths) {
+      const root = ownerRoot(file);
+      if (!root || !root.startsWith('product/components/') || !root.endsWith('/') ||
+          !file.startsWith(root) || !/^test\/unit\/[\w.-]+\.test\.mjs$/.test(file.slice(root.length))) return null;
+      const source = readText(file);
+      const imports = [...source.matchAll(/^import[ \t]+[^;\r\n]+?[ \t]+from[ \t]+['"]([^'"]+)['"];[ \t]*$/gm)];
+      // Reject dynamic imports, other import forms and require calls rather
+      // than guessing an unproven dependency closure.
+      const remainder = source.replace(/^import[ \t]+[^;\r\n]+?[ \t]+from[ \t]+['"]([^'"]+)['"];[ \t]*$/gm, '');
+      if (/\b(?:import|require|createRequire)\b/.test(remainder)) return null;
+      let sourceModule = false;
+      for (const [, specifier] of imports) {
+        if (specifier === 'node:assert/strict' || specifier === 'vitest') continue;
+        const shared = /^\.\.\/\.\.\/shared\/([\w-]+\.ts)$/.exec(specifier);
+        if (!shared) return null;
+        const dependency = root + 'shared/' + shared[1];
+        if (!fileExists(dependency) || /\b(?:import|require|createRequire)\b|\bexport\b[^;\n]*\bfrom\b/.test(readText(dependency))) return null;
+        sourceModule = true;
+      }
+      if (!sourceModule) return null;
+    }
+    return { kind: 'product-unit', buildProjects: [], testFiles: [...paths].sort() };
+  } catch { return null; }
+}

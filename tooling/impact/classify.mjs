@@ -39,7 +39,7 @@ import {
 } from './helpers.mjs';
 import { findBrowserSupportOwners, isolatedSsrProjects } from './test-support.mjs';
 import { browserExecution } from './execution-policy.mjs';
-import { selectIndependentLeafProfile } from './leaf-evidence.mjs';
+import { selectIndependentLeafProfile, selectProductUnitLeafProfile } from './leaf-evidence.mjs';
 
 export function createSemanticImpact(paths, options = {}) {
   const mode = options.mode ?? 'pr';
@@ -58,6 +58,7 @@ export function createSemanticImpact(paths, options = {}) {
     browserOnlySupportPaths: new Set(),
     ssrOnlyPackages: null,
     typeOnlyProjects: null,
+    productUnitProfile: null,
     repositoryWide: false,
   };
   addReason(state.reasons, 'evidence:architecture', 'repository invariants are always part of validation');
@@ -83,6 +84,25 @@ export function createSemanticImpact(paths, options = {}) {
       return finishImpact(paths, mode, discovery, state, options.modifiedPaths);
     }
     broaden(state, discovery, 'new, deleted, mixed or unproven type witness change requires broad assurance');
+    return finishImpact(paths, mode, discovery, state, options.modifiedPaths);
+  }
+
+  const productUnitProfile = selectProductUnitLeafProfile({
+    paths, modifiedPaths: options.modifiedPaths, mode, fileExists: repositoryFileExists,
+    ownerRoot: file => {
+      const owned = componentForOwnedPath(discovery, file);
+      return owned?.area === 'product' ? owned.root : null;
+    },
+    readJson: file => JSON.parse(readFileSync(new URL('../../' + file, import.meta.url), 'utf8')),
+    readText: file => readFileSync(new URL('../../' + file, import.meta.url), 'utf8'),
+  });
+  if (productUnitProfile) {
+    state.productUnitProfile = productUnitProfile;
+    for (const file of paths) {
+      const owned = componentForOwnedPath(discovery, file);
+      state.components.add(owned.component.component);
+      addReason(state.reasons, 'component:' + owned.component.component, 'modified independent source-only component unit witness; select exact owning test', file);
+    }
     return finishImpact(paths, mode, discovery, state, options.modifiedPaths);
   }
 
@@ -576,7 +596,7 @@ function finishImpact(paths, mode, discovery, state, modifiedPaths) {
   // complete tooling project rather than a collection of overlapping jobs.
   // Otherwise preserve the impact sentinel and add only selected evidence.
   const packageTestFiles = isolatedPackageTestFiles(paths, state);
-  const independentLeafProfile = selectIndependentLeafProfile({
+  const independentLeafProfile = state.productUnitProfile ?? selectIndependentLeafProfile({
     paths, modifiedPaths, packageTestFiles, repositoryWide: state.repositoryWide, mode,
     fileExists: repositoryFileExists,
     readJson: file => JSON.parse(readFileSync(new URL('../../' + file, import.meta.url), 'utf8')),
@@ -630,7 +650,7 @@ function finishImpact(paths, mode, discovery, state, modifiedPaths) {
       // Component execution is independent of Reference page evidence. In
       // particular owner-local docs/examples may name a component without
       // changing its implementation or requiring its unit/browser suite.
-      componentsRequired: state.typeOnlyProjects !== null || state.repositoryWide
+      componentsRequired: state.productUnitProfile !== null || state.typeOnlyProjects !== null || state.repositoryWide
         || [...state.packages].some((name) => Boolean(packageDefinition(name)))
         || state.ownedUnits.size > 0
         || state.evidence.has('browser')
