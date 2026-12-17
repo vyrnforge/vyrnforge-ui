@@ -33,3 +33,5 @@ test('Kbd can compose the canonical Text variant without becoming interactive', 
     role: null, tabindex: null,
   }, 'Composed Kbd');
 });
+
+// Diagnostic only: matched Kbd test-only benchmark.
