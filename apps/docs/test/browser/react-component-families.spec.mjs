@@ -1265,6 +1265,9 @@ test('Modal family shares the compact workspace on every focused route', async (
       await trigger.click();
       const modal = studio.locator('[data-vf-' + id + '-root]');
       await expect(modal).toBeVisible();
+      if (process.env.VF_DOCS_VISUAL_REVIEW === '1') {
+        await page.screenshot({ path: testInfo.outputPath('modal-family-' + id + '-open-desktop.png'), animations: 'disabled' });
+      }
       await modal.getByRole('button', { name: id === 'alert-dialog' ? 'Cancel' : 'Close', exact: true }).click();
       await expect(modal).toBeHidden();
       await expect(trigger).toBeFocused();
@@ -1304,6 +1307,19 @@ test('Modal family shares the compact workspace on every focused route', async (
     await page.setViewportSize({ width: 375, height: 900 });
     await expect.poll(() => page.locator('html').evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
     if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await page.screenshot({ path: testInfo.outputPath('modal-family-' + id + '-mobile.png'), animations: 'disabled' });
+    if (process.env.VF_DOCS_VISUAL_REVIEW === '1' && id !== 'backdrop') {
+      await studio.getByRole('radiogroup', { name: 'Quick preview appearance' }).getByRole('radio', { name: 'Dark preview', exact: true }).locator('xpath=ancestor::label[@data-vf-segmented-control-item][1]').click();
+      await studio.getByRole('radiogroup', { name: 'Quick preview direction' }).getByRole('radio', { name: 'RTL', exact: true }).locator('xpath=ancestor::label[@data-vf-segmented-control-item][1]').click();
+      const trigger = studio.getByRole('button', { name: 'Open ' + id.replace('-', ' '), exact: true });
+      await trigger.click();
+      const modal = studio.locator('[data-vf-' + id + '-root]');
+      await expect(modal).toBeVisible();
+      await expect(modal).toHaveCSS('direction', 'rtl');
+      await page.screenshot({ path: testInfo.outputPath('modal-family-' + id + '-open-mobile-dark-rtl.png'), animations: 'disabled' });
+      await modal.getByRole('button', { name: id === 'alert-dialog' ? 'Cancel' : 'Close', exact: true }).click();
+      await expect(modal).toBeHidden();
+      await expect(trigger).toBeFocused();
+    }
     const next = id === 'dialog' ? 'drawer' : 'dialog';
     const capability = studio.locator('[data-vf-docs-capability="component:' + next + '"]');
     await capability.focus();
