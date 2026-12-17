@@ -23,3 +23,5 @@ test('endpoint requests never cross or mutate the committed interval', () => {
   assert.ok(equal(request(committed, 1, 80, range), committed));
   assert.deepEqual(committed, [20, 80]);
 });
+
+// CI diagnostic: component source-level test selection.
