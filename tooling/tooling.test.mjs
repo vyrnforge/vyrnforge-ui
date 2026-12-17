@@ -373,3 +373,35 @@ test('admission uses owner evidence and repository-wide smoke instead of full br
   assert.deepEqual(broad.browserSpecFiles.react,[file]);
   assert.equal(plan(repo,['tooling/policy.mjs']).browserSpecFiles,null);
 });
+
+test('routine leaf changes retain native and product tests and scoped browser evidence without rebuilding docs', t => {
+  const {root,button,focus,write}=fixture(t);
+  write('playwright.config.mjs','export default {};');
+  write('vitest.config.mjs','export default {};');
+  write('apps/docs/run-browser.mjs','export {};');
+  write(button+'/test/browser/tests/button.spec.mjs','export {};');
+  const repo=discover(root);
+  const routine=plan(repo,[button+'/react/index.ts'],{admission:true});
+  assert.equal(routine.routine,true);
+  assert.deepEqual(routine.affectedApps,[]);
+  assert.deepEqual(routine.affectedPackages,['react']);
+  assert.ok(routine.commands.some(args=>args.includes('--projects=@vyrnforge/react')));
+  assert.ok(routine.commands.some(args=>args.join(' ')==='exec vitest run --project product'));
+  assert.ok(routine.commands.some(args=>args.includes('run-browser-matrix.mjs') || args.includes('tooling/testing/run-browser-matrix.mjs')));
+  assert.ok(!routine.commands.some(args=>args.includes('apps/docs/run-browser.mjs')));
+  for (const changes of [[focus+'/core/index.ts'],[button+'/web/style.css'],[button+'/component.json'],[button+'/react/index.ts',button+'/docs/index.md'],[button+'/react/deleted.ts'],['tooling/quality.mjs']]) {
+    const wide=plan(repo,changes,{admission:true});
+    assert.equal(wide.routine,false,changes.join(','));
+    assert.ok(wide.affectedApps.includes('docs'));
+  }
+  assert.equal(plan(repo,[button+'/react/index.ts']).routine,false);
+});
+
+test('routine lane does not hide downstream distribution dependency', t => {
+  const {root,button,pkg}=fixture(t);
+  pkg('vue',{'@vyrnforge/core':'workspace:*','@vyrnforge/web':'workspace:*'}, {devDependencies:{'@vyrnforge/react':'workspace:*'}});
+  const result=plan(discover(root),[button+'/react/index.ts'],{admission:true});
+  assert.equal(result.routine,false);
+  assert.ok(result.affectedPackages.includes('vue'));
+  assert.ok(result.affectedApps.includes('docs'));
+});

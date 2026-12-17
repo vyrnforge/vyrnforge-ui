@@ -21,6 +21,7 @@ export function plan(repository, changed = [], { admission = false } = {}) {
   const appProjects = new Set();
   const owners = [];
   let packageInput = false;
+  let surfaceOnly = true;
   for (const file of paths) {
     const absolute = inside(repository.root, file);
     if (!existsSync(absolute) || !lstatSync(absolute).isFile()) {
@@ -28,6 +29,7 @@ export function plan(repository, changed = [], { admission = false } = {}) {
     }
     const app = repository.apps.find(item => file.startsWith(item.path + '/'));
     if (/\.md$/i.test(file)) {
+      surfaceOnly = false;
       markdown.push(file);
       // Documentation changes may alter docs application output.
       if (file.startsWith('product/') || file.startsWith('documentation/') || app) {
@@ -36,6 +38,7 @@ export function plan(repository, changed = [], { admission = false } = {}) {
       continue;
     }
     if (app) {
+      surfaceOnly = false;
       appProjects.add(app.project);
       if (file.endsWith('/package.json') || file.endsWith('/project.json')) full = true;
       continue;
@@ -45,6 +48,7 @@ export function plan(repository, changed = [], { admission = false } = {}) {
     if (pkg) {
       seeds.add(pkg.id);
       packageInput = true;
+      surfaceOnly = false;
       // Contract, lock and project definition changes may affect build tools
       // and the global dependency graph, including tasks outside the port.
       if (file === pkg.path + '/package.json' || file === pkg.path + '/project.json') full = true;
@@ -52,6 +56,13 @@ export function plan(repository, changed = [], { admission = false } = {}) {
       // Product metadata, shared code, tests and unknown unit paths fan out
       // across every implemented surface and dependent product unit.
       const ownerSurface = unit.surfaces.find(surface => file.startsWith(surface.path + '/'));
+      // Only published implementation files in a leaf framework qualify.
+      // Contracts, shared/native surfaces, tests, metadata, assets, missing
+      // paths and application content retain the wider plan.
+      if (!ownerSurface?.published || !['react','angular','vue','elements'].includes(ownerSurface.package)
+          || !/^product\/components\//.test(file) || !/\.(?:ts|tsx|vue)$/.test(file)
+          || /(?:^|\/)(?:test|tests|__tests__|docs|examples)\//.test(file)
+          || /\.(?:test|spec|d)\.tsx?$/.test(file)) surfaceOnly = false;
       if (file.startsWith(unit.path + '/examples/') || file.startsWith(unit.path + '/docs/')) {
         for (const app of repository.apps) appProjects.add(app.project);
       }
@@ -91,20 +102,36 @@ export function plan(repository, changed = [], { admission = false } = {}) {
   }
   if (markdown.length) commands.push(['exec', 'prettier', '--check', '--', ...markdown]);
   const affected = full ? repository.packages.map(pkg => pkg.id) : model.affectedPackages([...seeds]);
+  // A single affected framework package with unchanged metadata is the routine
+  // admission lane. The app is validated separately on main/scheduled/release.
+  // All affected package tasks and scoped browser witnesses still gate the PR.
+  const routine = admission && !full && surfaceOnly && owners.length > 0 &&
+    affected.length === 1 && appProjects.size === 0 &&
+    owners.every(({port}) => port === affected[0]);
+  if (routine) reasons.push('Leaf implementation admission: docs compatibility deferred to main and full assurance');
   if (full) commands.push(nx([]));
   else {
     // Without an authoritative app import graph, validate all apps for any
     // affected library package instead of silently assuming independence.
     for (const item of repository.apps) {
-      if (affected.some(id => !item.uses || item.uses.includes(id))) appProjects.add(item.project);
+      if (!routine && affected.some(id => !item.uses || item.uses.includes(id))) appProjects.add(item.project);
     }
     const projects = [...affected.map(id => model.packages.get(id).project), ...appProjects];
+    if (routine && affected[0] === 'elements' && model.packages.has('icons')) {
+      // Shared browser fixture modules can read the optional icon catalog.
+      // Elements does not have a package test target that builds it for us.
+      commands.push(['exec','nx','run',model.packages.get('icons').project + ':build']);
+    }
     if (projects.length) commands.push(nx(projects));
   }
   // Owner-local and shared test-support suites are not Nx package projects.
   // Run them after the native builds, not just the package-local Vitest suites.
   if ((full || affected.length || appProjects.size) && existsSync(inside(repository.root, 'vitest.config.mjs'))) {
-    commands.push(['run', 'test:shared']);
+    if (routine) {
+      // Preserve all product-level invariants, without rerunning tests of the
+      // repository's unchanged browser-fixture infrastructure.
+      commands.push(['exec','vitest','run','--project','product']);
+    } else commands.push(['run', 'test:shared']);
   }
   if (admission && (full || affected.length)) {
     if (full) commands.push(['run','verify:packages']);
@@ -145,5 +172,5 @@ export function plan(repository, changed = [], { admission = false } = {}) {
     }
   }
 
-  return { admission, mode: full ? 'full' : affected.length || appProjects.size ? 'affected-projects' : 'markdown', changed: paths, affectedPackages: affected, affectedApps: full ? repository.apps.map(app => app.project) : [...appProjects].sort(), graphComplete: model.complete, issues: model.issues, unresolved: model.unresolved, browserSpecFiles, reasons, commands };
+  return { admission, routine, mode: full ? 'full' : affected.length || appProjects.size ? 'affected-projects' : 'markdown', changed: paths, affectedPackages: affected, affectedApps: full ? repository.apps.map(app => app.project) : [...appProjects].sort(), graphComplete: model.complete, issues: model.issues, unresolved: model.unresolved, browserSpecFiles, reasons, commands };
 }

@@ -26,7 +26,14 @@ jobs:
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}
         run: |
           node tooling/cli.mjs plan --admission --base "$BASE_SHA" --head "$GITHUB_SHA" > "$RUNNER_TEMP/vf-plan.json"
-          cat "$RUNNER_TEMP/vf-plan.json"
+          jq '{mode,routine,affectedPackages,affectedApps,reasons,commands}' "$RUNNER_TEMP/vf-plan.json"
+          {
+            echo "### Validation scope"
+            echo "- Mode: $(jq -r '.mode' "$RUNNER_TEMP/vf-plan.json")"
+            echo "- Routine lane: $(jq -r '.routine' "$RUNNER_TEMP/vf-plan.json")"
+            echo "- Affected packages: $(jq -r '.affectedPackages | join(", ")' "$RUNNER_TEMP/vf-plan.json")"
+            echo "- Affected apps: $(jq -r '.affectedApps | join(", ")' "$RUNNER_TEMP/vf-plan.json")"
+          } >> "$GITHUB_STEP_SUMMARY"
           browser=$(jq -r 'any(.commands[]; any(.[]; . == "tooling/testing/run-browser-matrix.mjs" or . == "apps/docs/run-browser.mjs"))' "$RUNNER_TEMP/vf-plan.json")
           echo "browser=$browser" >> "$GITHUB_OUTPUT"
           measure=$(jq -r 'any(.commands[]; any(.[]; . == "apps/docs/test/browser/component-insights.spec.mjs" or . == "apps/docs/test/browser/public-insights.spec.mjs"))' "$RUNNER_TEMP/vf-plan.json")
@@ -40,4 +47,9 @@ jobs:
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}
           VF_DOCS_MEASURE: ${{ steps.scope.outputs.measure == 'true' && '1' || '0' }}
           VF_DOCS_MEASUREMENT_REVISION: ${{ steps.scope.outputs.measure == 'true' && github.sha || '' }}
-        run: pnpm check:changed --admission --base "$BASE_SHA" --head "$GITHUB_SHA"
+        run: |
+          started=$SECONDS
+          status=0
+          pnpm check:changed --admission --base "$BASE_SHA" --head "$GITHUB_SHA" || status=$?
+          echo "- Validation execution: $((SECONDS-started))s (excluding setup and post-job cache save)" >> "$GITHUB_STEP_SUMMARY"
+          exit "$status"

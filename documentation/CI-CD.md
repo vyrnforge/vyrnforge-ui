@@ -22,9 +22,29 @@ no Nx Cloud usage is required. Cache keys include the frozen dependency lock
 and platform. Cache misses still install and build normally. Never treat a
 cache hit as evidence that an unselected test ran.
 
-The target is under 60 seconds for routine, narrow changes on warm runners;
-broad changes, cold installs and full assurance are not subject to that
-promise. Review actual Actions timings before changing required checks again.
+## Routine admission (target: under 30 seconds)
+
+A published component's implementation-only TypeScript/Vue change can enter
+the routine lane when the dependency graph resolves to exactly one framework
+distribution (React, Angular, Vue or Elements). No product manifest, shared
+contract, native/core source, app content, test or unknown input may change.
+
+Routine admission retains architecture and token verification, tooling tests,
+the affected package's native build, typecheck, lint and tests, product
+invariants, export verification and affected owner/dependent Chromium specs.
+Unchanged repository browser-tooling tests and the docs app rebuild are not
+repeated in this lane. Main still builds docs, and scheduled/release assurance
+still covers the complete repository.
+
+Chromium setup probes launch before installing system packages. Nx uses a
+pinned local cache directory and stable database name so the GitHub archive
+includes both artifacts and their index. Unrecognized artifacts never count
+as hits. A missing cache executes the original tasks.
+
+The service-level target is under 30 seconds for most routine warm-runner
+changes. Broad changes, cold installs, slow affected browser suites and full
+assurance are not subject to that promise. Record actual Actions elapsed time,
+including setup and cleanup; never skip required checks to meet the target.
 
 Run `pnpm impact:plan --admission --base main --head HEAD` to inspect CI scope,
 `pnpm check:changed --admission --base main --head HEAD` to reproduce admission,
