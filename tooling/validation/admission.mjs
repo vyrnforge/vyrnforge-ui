@@ -29,6 +29,12 @@ function identity(plan, report, context) {
   assert.deepEqual(report.changedPaths, plan.changedPaths, 'changed-path mismatch');
   assert.deepEqual(report.productImpact.browserScopes, plan.browserScopes, 'browser scope mismatch');
   assert.deepEqual(report.productImpact.typeOnlyProjects, plan.typeOnlyProjects ?? null, 'compiler scope mismatch');
+  // Compare concrete execution scopes, not just the high-level lane booleans.
+  // This is especially important when a receipt may later stand in for a lane.
+  for (const key of ['packageTestFiles', 'ssrOnlyPackages', 'toolingTestFiles', 'browserSpecFiles', 'docsBrowserFiles', 'docsSourceTestFiles']) {
+    assert.deepEqual(report.productImpact[key] ?? null, plan[key] ?? null, 'execution scope mismatch: ' + key);
+  }
+  assert.equal(report.productImpact.componentLintOnly ?? false, plan.selectors.componentLintOnly ?? false, 'lint-only scope mismatch');
   assert.deepEqual(report.validation.selectedScopes, plan.validationScopes.filter((scope) => scope.selected), 'selected scope mismatch');
   assert.deepEqual(report.validation.skippedScopes, plan.validationScopes.filter((scope) => !scope.selected), 'skipped scope mismatch');
   assert.deepEqual(report.validation.executionPrerequisites, plan.executionPrerequisites, 'prerequisite mismatch');
