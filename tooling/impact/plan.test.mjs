@@ -930,7 +930,10 @@ test('tooling selection keeps independent maintenance and release regressions in
   assert.ok(promotion.toolingTestFiles.includes('tooling/ci/pages-promotion.test.mjs'));
   const reporting = planFor(['tooling/validation/summarize.mjs']);
   assert.equal(reporting.toolingTestFiles, null);
-  assert.equal(reporting.repositoryWide, true);
+  assert.equal(reporting.repositoryWide, false);
+  assert.equal(reporting.selectors.browserRequired, false);
+  assert.equal(reporting.selectors.docsRequired, false);
+  assert.equal(reporting.selectors.packageArtifactsRequired, false);
 });
 
 
