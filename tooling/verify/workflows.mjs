@@ -232,7 +232,7 @@ requireText(sources.broad, 'scheduled|release)', 'Broad executor must reject non
 requireText(sources.broad, '--mode "$VF_BROAD_MODE" --files "" --head "$GITHUB_SHA"', 'Broad plan must record exact head and use exhaustive selection');
 requireText(sources.broad, 'pnpm verify:packages --all-public', 'Broad assurance must retain exhaustive packed-package/API/consumer evidence');
 requireText(sources.broad, "VF_RELEASE_CLEAN_BUILD: ${{ inputs.mode == 'release' }}", 'release must independently rebuild and freeze the packed consumer');
-// Main reuse is intentionally limited to independent type witnesses. The
+// Main reuse is limited to independent type witnesses and isolated package tests. The
 // documentation lane always executes its own applicable build and browser evidence.
 requireText(sources.targeted, "if: needs.plan.outputs.docs_required == 'true' && needs.plan.outputs.docs_colocated != 'true'", 'build/browser/deploy documentation evidence must execute independently');
 for (const selector of ['docs_required', 'package_artifacts_required', 'release_required', 'browser_required']) {
