@@ -34,4 +34,5 @@ test('Kbd can compose the canonical Text variant without becoming interactive', 
   }, 'Composed Kbd');
 });
 
-// Temporary single-prepared-runner timing probe; do not merge.
+// Negative diagnostic; never merge.
+test('intentional single prepared runner rejection', () => assert.fail('diagnostic failure'));
