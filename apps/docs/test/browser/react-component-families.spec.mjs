@@ -1319,6 +1319,27 @@ test('Modal family shares the compact workspace on every focused route', async (
       await modal.getByRole('button', { name: id === 'alert-dialog' ? 'Cancel' : 'Close', exact: true }).click();
       await expect(modal).toBeHidden();
       await expect(trigger).toBeFocused();
+      // A shorter phone viewport forces the realistic details preset to demonstrate
+      // bounded body scrolling while the dismissal action stays reachable.
+      await page.setViewportSize({ width: 375, height: 640 });
+      await studio.getByRole('combobox', { name: 'Scenario' }).selectOption('Scrollable details');
+      await expect(studio.getByRole('region', { name: 'Generated React usage' })).toContainText('Retention');
+      await trigger.click();
+      await expect(modal).toBeVisible();
+      const details = modal.getByRole('region', { name: 'Details' });
+      const dismiss = modal.getByRole('button', { name: id === 'alert-dialog' ? 'Cancel' : 'Close', exact: true });
+      await expect(details).toContainText('Section 3');
+      await expect.poll(() => details.evaluate(el => el.scrollHeight - el.clientHeight)).toBeGreaterThan(0);
+      await expect(dismiss).toBeInViewport();
+      await page.screenshot({ path: testInfo.outputPath('modal-family-' + id + '-scroll-top-mobile-dark-rtl.png'), animations: 'disabled' });
+      await details.evaluate(el => { el.scrollTop = el.scrollHeight; });
+      await expect.poll(() => details.evaluate(el => el.scrollTop)).toBeGreaterThan(0);
+      await expect(dismiss).toBeInViewport();
+      await page.screenshot({ path: testInfo.outputPath('modal-family-' + id + '-scroll-bottom-mobile-dark-rtl.png'), animations: 'disabled' });
+      await dismiss.click();
+      await expect(modal).toBeHidden();
+      await expect(trigger).toBeFocused();
+      await studio.getByRole('button', { name: 'Reset playground' }).click();
     }
     const next = id === 'dialog' ? 'drawer' : 'dialog';
     const capability = studio.locator('[data-vf-docs-capability="component:' + next + '"]');
