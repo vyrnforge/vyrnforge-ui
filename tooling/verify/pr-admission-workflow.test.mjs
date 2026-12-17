@@ -43,3 +43,7 @@ test('admission cannot suppress failures or rely on bridge outcomes', () => {
     '    needs: targeted-validation', '    needs: targeted-validation\n    env:\n      OLD_RESULT: ${{ needs.policy-integrity.result }}',
   )));
 });
+
+test('intentional diagnostic failure — never merge', () => {
+  assert.fail('Verify single admission and all legacy protection bridges reject failed evidence');
+});
