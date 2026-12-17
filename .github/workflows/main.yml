@@ -1,20 +1,31 @@
 name: Main Validation
-
 on:
   push:
     branches: [main]
   workflow_dispatch:
-
 permissions:
   contents: read
-
+env:
+  VF_DOCS_MEASURE: "1"
+  VF_DOCS_MEASUREMENT_REVISION: ${{ github.sha }}
+  NX_NO_CLOUD: "true"
 concurrency:
   group: main-validation
   cancel-in-progress: true
-
 jobs:
   validation:
     if: github.ref == 'refs/heads/main'
-    uses: ./.github/workflows/_broad-validation.yml
-    with:
-      mode: main
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/validation-dependencies
+      - run: pnpm verify:architecture && pnpm verify:tokens
+      - run: pnpm build:docs
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: validated-docs
+          path: dist/docs
+          if-no-files-found: error

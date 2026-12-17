@@ -1,0 +1,35 @@
+# CI/CD operating standard
+
+PR admission is a stable required check (`pr-admission`). It checks architecture,
+tokens, tooling, affected native builds/tests and built exports. Its Chromium
+selection follows changed owners and reverse dependencies; package/global
+changes use representative Button/Tabs smoke, not the entire browser matrix.
+Documentation has a small route smoke and explicitly changed specs; broad/docs
+changes also exercise the measured Insights regression. Pure Markdown changes
+outside the product/docs trees have no browser run.
+
+Main builds the validated documentation artifact, then the existing Pages
+workflow deploys only the artifact for the still-current main revision. It does
+not wait for cross-browser assurance.
+
+Scheduled and release readiness run the complete static and packed-consumer
+checks once. All five implementation ports and documentation run the full
+three-engine browser suites independently from the same build artifact.
+Release readiness retains the Changesets status check.
+
+The pnpm store, Nx local task cache and Playwright browser binaries are cached;
+no Nx Cloud usage is required. Cache keys include the frozen dependency lock
+and platform. Cache misses still install and build normally. Never treat a
+cache hit as evidence that an unselected test ran.
+
+The target is under 60 seconds for routine, narrow changes on warm runners;
+broad changes, cold installs and full assurance are not subject to that
+promise. Review actual Actions timings before changing required checks again.
+
+Run `pnpm impact:plan --admission --base main --head HEAD` to inspect CI scope,
+`pnpm check:changed --admission --base main --head HEAD` to reproduce admission,
+and `pnpm validate:full` for all evidence. The latter needs browser binaries;
+set `VF_DOCS_MEASURE=1` on a clean committed checkout for actual docs preview
+measurements. Preview scope is component-owned code and selected Button/Tabs/Dialog
+bundles; it is not a packed-release or private-history benchmark. Missing
+scenarios are never inferred. Full library measurement is independent of CI.

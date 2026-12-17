@@ -8,7 +8,7 @@ const targets = 'lint,typecheck,test,build';
 const nx = projects => ['exec', 'nx', 'run-many', '-t', targets, ...(projects.length ? ['--projects=' + projects.join(',')] : [])];
 
 /** A conservative command plan, not a merge admission system. */
-export function plan(repository, changed = []) {
+export function plan(repository, changed = [], { admission = false } = {}) {
   if (!Array.isArray(changed) || changed.some(file => typeof file !== 'string')) throw new Error('Changed files must be a JSON string array');
   const model = graph(repository);
   const paths = [...new Set(changed)].sort();
@@ -19,6 +19,8 @@ export function plan(repository, changed = []) {
   if (model.unresolved.length) reasons.push('Unresolved source graph: full validation required');
   const markdown = [];
   const appProjects = new Set();
+  const owners = [];
+  let packageInput = false;
   for (const file of paths) {
     const absolute = inside(repository.root, file);
     if (!existsSync(absolute) || !lstatSync(absolute).isFile()) {
@@ -42,6 +44,7 @@ export function plan(repository, changed = []) {
     const unit = model.ownerOf(file);
     if (pkg) {
       seeds.add(pkg.id);
+      packageInput = true;
       // Contract, lock and project definition changes may affect build tools
       // and the global dependency graph, including tasks outside the port.
       if (file === pkg.path + '/package.json' || file === pkg.path + '/project.json') full = true;
@@ -54,6 +57,7 @@ export function plan(repository, changed = []) {
       }
       // An exact surface change can preserve port scope; metadata, contracts,
       // shared owner evidence and generated inputs fan out across all surfaces.
+      owners.push({ id: unit.id, port: ownerSurface?.package });
       const surfaces = model.affectedSurfaces(unit.id, ownerSurface?.package);
       if (!surfaces.length) full = true;
       for (const surface of surfaces) seeds.add(surface);
@@ -65,13 +69,26 @@ export function plan(repository, changed = []) {
   const exactBrowserScope = !full && paths.length > 0 && paths.every(file =>
     /\/test\/browser\/tests\/.+\.spec\.mjs$/.test(file) && model.ownerOf(file)
   );
-  const browserSpecFiles = exactBrowserScope ? Object.fromEntries(browserPortNames.flatMap(port => {
+  let browserSpecFiles = exactBrowserScope ? Object.fromEntries(browserPortNames.flatMap(port => {
     const files = paths.filter(file =>
       model.ownerOf(file).surfaces.some(surface => surface.package === port && surface.published)
       && (!browserSpecPort(file) || browserSpecPort(file) === port)
     );
     return files.length ? [[port, files]] : [];
   })) : null;
+  // Admission targets owner-local browser evidence, not every published
+  // component in every browser. Full assurance keeps the complete matrix.
+  if (admission && !exactBrowserScope && !full && !packageInput && owners.length) {
+    const ids = new Set(owners.flatMap(({id, port}) => [id, ...model.dependentsOf(id,{port,transitive:true})]));
+    const ports = new Set(owners.flatMap(({id,port}) => model.affectedSurfaces(id,port)));
+    browserSpecFiles = Object.fromEntries(browserPortNames.filter(port => ports.has(port)).flatMap(port => {
+      const files = repository.units.filter(unit => ids.has(unit.id) &&
+        unit.surfaces.some(surface => surface.package === port && surface.published))
+        .flatMap(unit => unit.tests.filter(file => /\/test\/browser\/tests\/.+\.spec\.mjs$/.test(file) &&
+          (!browserSpecPort(file) || browserSpecPort(file) === port)));
+      return files.length ? [[port, files]] : [];
+    }));
+  }
   if (markdown.length) commands.push(['exec', 'prettier', '--check', '--', ...markdown]);
   const affected = full ? repository.packages.map(pkg => pkg.id) : model.affectedPackages([...seeds]);
   if (full) commands.push(nx([]));
@@ -89,9 +106,24 @@ export function plan(repository, changed = []) {
   if ((full || affected.length || appProjects.size) && existsSync(inside(repository.root, 'vitest.config.mjs'))) {
     commands.push(['run', 'test:shared']);
   }
-  // Browser suite is intentionally not narrowed below real runtime scope.
+  if (admission && (full || affected.length)) {
+    if (full) commands.push(['run','verify:packages']);
+    else for (const id of affected) commands.push(['exec','node','tooling/cli.mjs','verify-exports','--package',id]);
+  }
+  // Browser evidence uses the selected admission or complete local policy.
   if (['playwright.config.mjs','playwright.config.ts','playwright.config.js','playwright.config.cjs','playwright.config.mts'].some(file => existsSync(inside(repository.root, file)))) {
     const ports = browserPortNames.filter(port => affected.includes(port));
+    if (admission && browserSpecFiles === null) {
+      // Repository-wide and package-level edits use one cross-port smoke owner.
+      // Release and scheduled workflows exercise all owners and engines.
+      browserSpecFiles = Object.fromEntries(ports.flatMap(port => {
+        const button = repository.units.find(unit => unit.id === (port === 'elements' ? 'component:tabs' : 'component:button'));
+        const files = button?.surfaces.some(surface => surface.package === port && surface.published)
+          ? button.tests.filter(file => /\/test\/browser\/tests\/.+\.spec\.mjs$/.test(file) &&
+            (!browserSpecPort(file) || browserSpecPort(file) === port)) : [];
+        return files.length ? [[port, files]] : [];
+      }));
+    }
     if (browserSpecFiles === null) {
       if (ports.length) commands.push(['exec', 'node', 'tooling/testing/run-browser-matrix.mjs', '--chromium', ...ports]);
     } else {
@@ -100,8 +132,18 @@ export function plan(repository, changed = []) {
       }
     }
     if ((full || appProjects.has('docs')) && existsSync(inside(repository.root, 'apps/docs/run-browser.mjs'))) {
-      commands.push(['exec', 'node', 'apps/docs/run-browser.mjs', 'chromium']);
+      if (admission) {
+        const direct = paths.filter(file => /^apps\/docs\/test\/browser\/.+\.spec\.mjs$/.test(file) &&
+          existsSync(inside(repository.root,file)));
+        const smoke = ['admission-smoke', ...(full || paths.some(file => file.startsWith('apps/docs/')) ? ['component-insights','public-insights'] : [])]
+          .map(name => 'apps/docs/test/browser/' + name + '.spec.mjs')
+          .filter(file => existsSync(inside(repository.root,file)));
+        const selected = [...new Set([...smoke,...direct])];
+        if (selected.length) commands.push(['exec','node','apps/docs/run-browser.mjs','chromium', ...selected]);
+        else commands.push(['exec','node','apps/docs/run-browser.mjs','chromium']);
+      } else commands.push(['exec', 'node', 'apps/docs/run-browser.mjs', 'chromium']);
     }
   }
-  return { mode: full ? 'full' : affected.length || appProjects.size ? 'affected-projects' : 'markdown', changed: paths, affectedPackages: affected, affectedApps: full ? repository.apps.map(app => app.project) : [...appProjects].sort(), graphComplete: model.complete, issues: model.issues, unresolved: model.unresolved, browserSpecFiles, reasons, commands };
+
+  return { admission, mode: full ? 'full' : affected.length || appProjects.size ? 'affected-projects' : 'markdown', changed: paths, affectedPackages: affected, affectedApps: full ? repository.apps.map(app => app.project) : [...appProjects].sort(), graphComplete: model.complete, issues: model.issues, unresolved: model.unresolved, browserSpecFiles, reasons, commands };
 }

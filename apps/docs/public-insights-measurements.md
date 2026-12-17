@@ -67,3 +67,13 @@ The secondary Library Insights explorer uses the same public section to show mea
 The cross-integration documentation preview builds the existing Angular, Vue and Custom Elements workspace outputs through Nx and uses the same canonical consumer engine. Angular APF measurements are pre-linker import fixtures, not application builds. Required Angular Button, Vue Button and Elements Tabs witnesses distinguish actual available measurements from declarations. The isolated stage includes the frozen Angular tslib dependency, but not a peer-included Angular/Vue closure; those scenarios remain explicitly missing pending compatible packed evidence. No registry install or private history access is introduced.
 
 Visual correction also resolves private Studio selection/surface roles to canonical theme roles only in analytics mode. The same token-driven comparison language is used for Library Insights. Existing native picker behavior and public defaults are retained; broad visual refresh is a separate governed foundation effort, not a side effect of the documentation redesign.
+
+## Architecture v1 CI preview
+
+The opt-in `VF_DOCS_MEASURE=1` build uses a bounded preview of the clean
+checkout: component-owned implementation lexical counts and representative
+Button/Tabs/Dialog import fixtures measured from built workspace outputs.
+It does not recreate historical collectors or claim complete repository-wide
+source or consumer-scenario coverage. Angular/Vue peer-included scenarios
+remain missing; reviewed distribution/history sections retain their provenance.
+The normal local docs build reads the reviewed summary only.

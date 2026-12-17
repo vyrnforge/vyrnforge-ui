@@ -358,3 +358,18 @@ test('explicit Web CSS recipes are documented without inventing a port or exposi
   write(button+'/examples/basic/example.json',{...example,frameworks:{vue:{source:'vue.ts',webCssRecipe:true}}});
   assert.throws(()=>discover(root),/Invalid Web CSS-only example recipe/);
 });
+
+test('admission uses owner evidence and repository-wide smoke instead of full browser matrix', t => {
+  const {root,button,write}=fixture(t);
+  write('playwright.config.mjs','export default {};');
+  const file=button+'/test/browser/tests/button.spec.mjs';
+  write(file,'export {};');
+  const repo=discover(root);
+  const focused=plan(repo,[button+'/react/index.ts'],{admission:true});
+  assert.deepEqual(focused.browserSpecFiles.react,[file]);
+  assert.equal(focused.browserSpecFiles.web,undefined);
+  const broad=plan(repo,['tooling/policy.mjs'],{admission:true});
+  assert.equal(broad.mode,'full');
+  assert.deepEqual(broad.browserSpecFiles.react,[file]);
+  assert.equal(plan(repo,['tooling/policy.mjs']).browserSpecFiles,null);
+});

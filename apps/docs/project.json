@@ -19,7 +19,10 @@
   "implicitDependencies": [
     "@vyrnforge/web",
     "@vyrnforge/react",
-    "@vyrnforge/icons"
+    "@vyrnforge/icons",
+    "@vyrnforge/angular",
+    "@vyrnforge/vue",
+    "@vyrnforge/elements"
   ],
   "targets": {
     "build": {
@@ -33,6 +36,12 @@
         "^production",
         {
           "env": "VYRNFORGE_DOCS_CHANNEL"
+        },
+        {
+          "env": "VF_DOCS_MEASURE"
+        },
+        {
+          "runtime": "node -e \"if(process.env.VF_DOCS_MEASURE==='1') console.log(require('node:child_process').execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim())\""
         }
       ],
       "outputs": [

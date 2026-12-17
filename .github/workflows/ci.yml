@@ -1,24 +1,21 @@
 name: PR Validation
-
 on:
   pull_request:
   merge_group:
     types: [checks_requested]
-
 permissions:
   contents: read
-
+env:
+  NX_NO_CLOUD: "true"
 concurrency:
   group: pr-validation-${{ github.event.pull_request.number || github.sha }}
   cancel-in-progress: true
-
 jobs:
   pr-admission:
-    name: pr-admission
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 25
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           fetch-depth: 0
           persist-credentials: false
@@ -28,20 +25,19 @@ jobs:
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}
         run: |
-          node tooling/cli.mjs plan --base "${BASE_SHA:-HEAD}" --head "$GITHUB_SHA" > "$RUNNER_TEMP/vf-plan.json"
-          mode=$(jq -er '.mode' "$RUNNER_TEMP/vf-plan.json")
-          echo "mode=$mode" >> "$GITHUB_OUTPUT"
+          node tooling/cli.mjs plan --admission --base "$BASE_SHA" --head "$GITHUB_SHA" > "$RUNNER_TEMP/vf-plan.json"
+          cat "$RUNNER_TEMP/vf-plan.json"
           browser=$(jq -r 'any(.commands[]; any(.[]; . == "tooling/testing/run-browser-matrix.mjs" or . == "apps/docs/run-browser.mjs"))' "$RUNNER_TEMP/vf-plan.json")
           echo "browser=$browser" >> "$GITHUB_OUTPUT"
-      - if: steps.scope.outputs.mode == 'full'
-        run: pnpm exec playwright install --with-deps
-      - if: steps.scope.outputs.mode != 'full' && steps.scope.outputs.browser == 'true'
-        run: pnpm exec playwright install --with-deps chromium
-      - name: Validate repository-wide changes before admission
-        if: steps.scope.outputs.mode == 'full'
-        run: pnpm validate:full
-      - name: Validate affected projects
-        if: steps.scope.outputs.mode != 'full'
+          measure=$(jq -r 'any(.commands[]; any(.[]; . == "apps/docs/test/browser/component-insights.spec.mjs" or . == "apps/docs/test/browser/public-insights.spec.mjs"))' "$RUNNER_TEMP/vf-plan.json")
+          echo "measure=$measure" >> "$GITHUB_OUTPUT"
+      - if: steps.scope.outputs.browser == 'true'
+        uses: ./.github/actions/browser-dependencies
+        with:
+          browser: chromium
+      - name: Validate affected scope
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}
-        run: pnpm check:changed --base "${BASE_SHA:-HEAD}" --head "$GITHUB_SHA"
+          VF_DOCS_MEASURE: ${{ steps.scope.outputs.measure == 'true' && '1' || '0' }}
+          VF_DOCS_MEASUREMENT_REVISION: ${{ steps.scope.outputs.measure == 'true' && github.sha || '' }}
+        run: pnpm check:changed --admission --base "$BASE_SHA" --head "$GITHUB_SHA"

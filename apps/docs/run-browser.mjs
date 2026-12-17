@@ -32,7 +32,7 @@ if (fileURLToPath(import.meta.url) === process.argv[1]) {
     if (!['chromium', 'firefox', 'webkit'].includes(project)) throw new Error('Unknown browser project: ' + project);
   }
 
-  const env = docsBrowserEnvironment(mode);
+  const env = docsBrowserEnvironment(mode, { ...process.env, ...(process.argv.length > 3 ? { VF_DOCS_BROWSER_FILES: JSON.stringify(process.argv.slice(3)) } : {}) });
   const selection = JSON.parse(env.VF_DOCS_BROWSER_FILES ?? 'null');
   const filters = docsBrowserFilters(selection);
   console.log('Documentation browser scope: ' + (filters.length ? filters.join(', ') : 'full suite'));

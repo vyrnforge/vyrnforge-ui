@@ -22,8 +22,8 @@ const help = `VyrnForge tooling
   clean-stage --package react
   verify-exports [--package react]
   tokens [--check] [--source product/foundations/design-tokens/tokens.json] [--output .tooling/generated]
-  plan [--changed changes.json | --base REF [--head REF]]
-  check [--changed changes.json | --base REF [--head REF]]
+  plan [--admission] [--changed changes.json | --base REF [--head REF]]
+  check [--admission] [--changed changes.json | --base REF [--head REF]]
   build [--package react]
   insights
   All commands accept --root <directory>.
@@ -35,7 +35,7 @@ function parse(args) {
   const options = {};
   for (let i = 0; i < rest.length; i++) {
     const key = rest[i];
-    if (['--check','--drafts','--allow-breaking'].includes(key)) { options[key.slice(2)] = true; continue; }
+    if (['--check','--drafts','--allow-breaking','--admission'].includes(key)) { options[key.slice(2)] = true; continue; }
     if (!['--root', '--package', '--unit', '--port', '--source', '--output', '--changed', '--base', '--head'].includes(key) || !rest[i + 1] || rest[i + 1].startsWith('--')) {
       throw new Error('Invalid argument: ' + key);
     }
@@ -122,9 +122,9 @@ async function main() {
       result = Object.fromEntries(selected.map(packageId => [packageId, verifyExports(repository, packageId)]));
       break;
     }
-    case 'plan': result = plan(repository, changed()); break;
+    case 'plan': result = plan(repository, changed(), { admission: Boolean(options.admission) }); break;
     case 'check': {
-      result = plan(repository, changed());
+      result = plan(repository, changed(), { admission: Boolean(options.admission) });
       if (result.issues.length) throw new Error('Architectural violations: ' + JSON.stringify(result.issues));
       for (const args of result.commands) run(repository.root, args);
       break;

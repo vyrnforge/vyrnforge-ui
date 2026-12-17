@@ -36,7 +36,7 @@ function Revision({sha}:{sha:string}) {
   return <Link href={'https://github.com/vyrnforge/vyrnforge-ui/commit/'+sha}><Code>{sha.slice(0,12)}</Code></Link>;
 }
 function Provenance({stamp}:{stamp:Stamp}) {
-  const basis=stamp.basis==='documentation-build'?'Documentation-build preview (not a packed release benchmark)':stamp.basis==='committed-source'?'Committed public source':'Reviewed public snapshot';
+  const basis=stamp.basis==='documentation-build'?'Documentation-build preview (not a packed release benchmark)':stamp.basis==='committed-source'?'Committed component implementation source':'Reviewed public snapshot';
   return <Text as="p" variant="caption" tone="secondary">{basis} · <time dateTime={stamp.measuredAt}>{stamp.measuredAt.slice(0,10)} UTC</time> · revision <Revision sha={stamp.revision} />.</Text>;
 }
 function Metric({label,observation,detail}:{label:string;observation:string;detail:string}) {
