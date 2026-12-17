@@ -1,4 +1,4 @@
-@import '../../styles/compound-fields.css';
+@import '#styles/compound-fields.css';
 
 @layer vyrnforge.components {
   [data-vf-search-field-input] {

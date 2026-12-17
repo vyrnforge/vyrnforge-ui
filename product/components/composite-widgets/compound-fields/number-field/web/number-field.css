@@ -1,8 +1,8 @@
-@import '../../styles/compound-fields.css';
+@import '#styles/compound-fields.css';
 
-@import '../text-field/text-field.css';
-@import '../button/button.css';
-@import '../icon/icon.css';
+@import '@vyrnforge/web/styles/text-field.css';
+@import '@vyrnforge/web/styles/button.css';
+@import '@vyrnforge/web/styles/icon.css';
 
 @layer vyrnforge.components {
   :where([data-vf-number-field-root][data-vf-number-field-layout]) {

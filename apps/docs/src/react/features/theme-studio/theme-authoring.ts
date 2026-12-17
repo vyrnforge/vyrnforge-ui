@@ -1,6 +1,6 @@
 import { createTheme, renderThemeCss, colors, tokens } from '@vyrnforge/react';
 import type { ColorRole, CreateThemeOptions, ThemeDefinition, ThemeTokenOverrides } from '@vyrnforge/react';
-import { runtimeTokenDefinitions, runtimeTokenCompilation, componentThemeTokens } from '../../../../../../tooling/tokens/source.mjs';
+import { runtimeTokenDefinitions, runtimeTokenCompilation, componentThemeTokens } from '../../../../../../product/foundations/design-tokens/source.mjs';
 import { presets, validSlug, validateDraft, parseDraft, isTokenValueType } from '../../../shared/theme-studio/draft-model.ts';
 import type { ThemeDraft, ThemeMode, TokenValueType, CatalogDescriptor } from '../../../shared/theme-studio/draft-model.ts';
 

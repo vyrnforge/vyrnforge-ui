@@ -1,22 +1,4 @@
-// Shared narrow projection of canonical measurements, never raw report output.
-import { sourceViews } from '../../tooling/insights/source-report.mjs';
-import { runtimeCategories } from '../../tooling/insights/source-classification.mjs';
 import { compositionGroups } from './public-insights-data.mjs';
-const counts = r => ({files:r.files,sloc:r.coveredSloc,bytes:r.coveredBytes,lineStatus:r.lineStatus,
-  byteStatus:r.byteStatus,unavailableLineFiles:r.unavailableLineFiles,unknownByteFiles:r.unknownByteFiles});
-export const measurementStamp = e => ({revision:e.commitSha,measuredAt:e.measuredAt});
-function sourceBreakdown(report,component) {
-  const records=report.measurement.source.records.filter(row=>row.owner.id===component&&runtimeCategories.has(row.category)&&row.availability==='included');
-  const views=sourceViews(records,report.inventory);
-  const group=(dimension,entries)=>Object.entries(entries).map(([id,value])=>({dimension,id,...counts(value),
-    lineStatus:report.measurement.source.coverage.unknownPaths?'partial':value.lineStatus}));
-  return [...group('surface',views.byExclusiveSurface),...group('category',views.byCategory)];
-}
-export function projectSourceSummary(report,extended=false) {
-  return {...measurementStamp(report.measurement),...counts(report.views.includedRuntime),
-    unknownPaths:report.measurement.source.coverage.unknownPaths,
-    components:Object.entries(report.views.byComponent).map(([component,value])=>({component,...counts(value),...(extended?{breakdown:sourceBreakdown(report,component)}:{})}))};
-}
 function contributionGroup(input) {
   if(input==='insights-consumer.mjs') return 'fixture';
   if(input.startsWith('node_modules/')) {

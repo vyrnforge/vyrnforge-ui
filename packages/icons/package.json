@@ -446,6 +446,516 @@
       "import": "./dist/sun/index.js",
       "default": "./dist/sun/index.js"
     },
+    "./system-icons": {
+      "types": "./dist/catalogs/system-icons/index.d.ts",
+      "import": "./dist/catalogs/system-icons/index.js",
+      "default": "./dist/catalogs/system-icons/index.js"
+    },
+    "./system-icons/add": {
+      "types": "./dist/catalogs/system-icons/add.d.ts",
+      "import": "./dist/catalogs/system-icons/add.js",
+      "default": "./dist/catalogs/system-icons/add.js"
+    },
+    "./system-icons/align-center": {
+      "types": "./dist/catalogs/system-icons/align-center.d.ts",
+      "import": "./dist/catalogs/system-icons/align-center.js",
+      "default": "./dist/catalogs/system-icons/align-center.js"
+    },
+    "./system-icons/align-left": {
+      "types": "./dist/catalogs/system-icons/align-left.d.ts",
+      "import": "./dist/catalogs/system-icons/align-left.js",
+      "default": "./dist/catalogs/system-icons/align-left.js"
+    },
+    "./system-icons/align-right": {
+      "types": "./dist/catalogs/system-icons/align-right.d.ts",
+      "import": "./dist/catalogs/system-icons/align-right.js",
+      "default": "./dist/catalogs/system-icons/align-right.js"
+    },
+    "./system-icons/arrow-down": {
+      "types": "./dist/catalogs/system-icons/arrow-down.d.ts",
+      "import": "./dist/catalogs/system-icons/arrow-down.js",
+      "default": "./dist/catalogs/system-icons/arrow-down.js"
+    },
+    "./system-icons/arrow-left": {
+      "types": "./dist/catalogs/system-icons/arrow-left.d.ts",
+      "import": "./dist/catalogs/system-icons/arrow-left.js",
+      "default": "./dist/catalogs/system-icons/arrow-left.js"
+    },
+    "./system-icons/arrow-right": {
+      "types": "./dist/catalogs/system-icons/arrow-right.d.ts",
+      "import": "./dist/catalogs/system-icons/arrow-right.js",
+      "default": "./dist/catalogs/system-icons/arrow-right.js"
+    },
+    "./system-icons/arrow-up": {
+      "types": "./dist/catalogs/system-icons/arrow-up.d.ts",
+      "import": "./dist/catalogs/system-icons/arrow-up.js",
+      "default": "./dist/catalogs/system-icons/arrow-up.js"
+    },
+    "./system-icons/attachment": {
+      "types": "./dist/catalogs/system-icons/attachment.d.ts",
+      "import": "./dist/catalogs/system-icons/attachment.js",
+      "default": "./dist/catalogs/system-icons/attachment.js"
+    },
+    "./system-icons/bell": {
+      "types": "./dist/catalogs/system-icons/bell.d.ts",
+      "import": "./dist/catalogs/system-icons/bell.js",
+      "default": "./dist/catalogs/system-icons/bell.js"
+    },
+    "./system-icons/bold": {
+      "types": "./dist/catalogs/system-icons/bold.d.ts",
+      "import": "./dist/catalogs/system-icons/bold.js",
+      "default": "./dist/catalogs/system-icons/bold.js"
+    },
+    "./system-icons/bookmark": {
+      "types": "./dist/catalogs/system-icons/bookmark.d.ts",
+      "import": "./dist/catalogs/system-icons/bookmark.js",
+      "default": "./dist/catalogs/system-icons/bookmark.js"
+    },
+    "./system-icons/calendar": {
+      "types": "./dist/catalogs/system-icons/calendar.d.ts",
+      "import": "./dist/catalogs/system-icons/calendar.js",
+      "default": "./dist/catalogs/system-icons/calendar.js"
+    },
+    "./system-icons/camera": {
+      "types": "./dist/catalogs/system-icons/camera.d.ts",
+      "import": "./dist/catalogs/system-icons/camera.js",
+      "default": "./dist/catalogs/system-icons/camera.js"
+    },
+    "./system-icons/cart": {
+      "types": "./dist/catalogs/system-icons/cart.d.ts",
+      "import": "./dist/catalogs/system-icons/cart.js",
+      "default": "./dist/catalogs/system-icons/cart.js"
+    },
+    "./system-icons/chart-bar": {
+      "types": "./dist/catalogs/system-icons/chart-bar.d.ts",
+      "import": "./dist/catalogs/system-icons/chart-bar.js",
+      "default": "./dist/catalogs/system-icons/chart-bar.js"
+    },
+    "./system-icons/chart-line": {
+      "types": "./dist/catalogs/system-icons/chart-line.d.ts",
+      "import": "./dist/catalogs/system-icons/chart-line.js",
+      "default": "./dist/catalogs/system-icons/chart-line.js"
+    },
+    "./system-icons/check": {
+      "types": "./dist/catalogs/system-icons/check.d.ts",
+      "import": "./dist/catalogs/system-icons/check.js",
+      "default": "./dist/catalogs/system-icons/check.js"
+    },
+    "./system-icons/check-circle": {
+      "types": "./dist/catalogs/system-icons/check-circle.d.ts",
+      "import": "./dist/catalogs/system-icons/check-circle.js",
+      "default": "./dist/catalogs/system-icons/check-circle.js"
+    },
+    "./system-icons/chevron-down": {
+      "types": "./dist/catalogs/system-icons/chevron-down.d.ts",
+      "import": "./dist/catalogs/system-icons/chevron-down.js",
+      "default": "./dist/catalogs/system-icons/chevron-down.js"
+    },
+    "./system-icons/chevron-left": {
+      "types": "./dist/catalogs/system-icons/chevron-left.d.ts",
+      "import": "./dist/catalogs/system-icons/chevron-left.js",
+      "default": "./dist/catalogs/system-icons/chevron-left.js"
+    },
+    "./system-icons/chevron-right": {
+      "types": "./dist/catalogs/system-icons/chevron-right.d.ts",
+      "import": "./dist/catalogs/system-icons/chevron-right.js",
+      "default": "./dist/catalogs/system-icons/chevron-right.js"
+    },
+    "./system-icons/chevron-up": {
+      "types": "./dist/catalogs/system-icons/chevron-up.d.ts",
+      "import": "./dist/catalogs/system-icons/chevron-up.js",
+      "default": "./dist/catalogs/system-icons/chevron-up.js"
+    },
+    "./system-icons/clock": {
+      "types": "./dist/catalogs/system-icons/clock.d.ts",
+      "import": "./dist/catalogs/system-icons/clock.js",
+      "default": "./dist/catalogs/system-icons/clock.js"
+    },
+    "./system-icons/close": {
+      "types": "./dist/catalogs/system-icons/close.d.ts",
+      "import": "./dist/catalogs/system-icons/close.js",
+      "default": "./dist/catalogs/system-icons/close.js"
+    },
+    "./system-icons/cloud": {
+      "types": "./dist/catalogs/system-icons/cloud.d.ts",
+      "import": "./dist/catalogs/system-icons/cloud.js",
+      "default": "./dist/catalogs/system-icons/cloud.js"
+    },
+    "./system-icons/code": {
+      "types": "./dist/catalogs/system-icons/code.d.ts",
+      "import": "./dist/catalogs/system-icons/code.js",
+      "default": "./dist/catalogs/system-icons/code.js"
+    },
+    "./system-icons/copy": {
+      "types": "./dist/catalogs/system-icons/copy.d.ts",
+      "import": "./dist/catalogs/system-icons/copy.js",
+      "default": "./dist/catalogs/system-icons/copy.js"
+    },
+    "./system-icons/credit-card": {
+      "types": "./dist/catalogs/system-icons/credit-card.d.ts",
+      "import": "./dist/catalogs/system-icons/credit-card.js",
+      "default": "./dist/catalogs/system-icons/credit-card.js"
+    },
+    "./system-icons/database": {
+      "types": "./dist/catalogs/system-icons/database.d.ts",
+      "import": "./dist/catalogs/system-icons/database.js",
+      "default": "./dist/catalogs/system-icons/database.js"
+    },
+    "./system-icons/download": {
+      "types": "./dist/catalogs/system-icons/download.d.ts",
+      "import": "./dist/catalogs/system-icons/download.js",
+      "default": "./dist/catalogs/system-icons/download.js"
+    },
+    "./system-icons/edit": {
+      "types": "./dist/catalogs/system-icons/edit.d.ts",
+      "import": "./dist/catalogs/system-icons/edit.js",
+      "default": "./dist/catalogs/system-icons/edit.js"
+    },
+    "./system-icons/error-circle": {
+      "types": "./dist/catalogs/system-icons/error-circle.d.ts",
+      "import": "./dist/catalogs/system-icons/error-circle.js",
+      "default": "./dist/catalogs/system-icons/error-circle.js"
+    },
+    "./system-icons/external-link": {
+      "types": "./dist/catalogs/system-icons/external-link.d.ts",
+      "import": "./dist/catalogs/system-icons/external-link.js",
+      "default": "./dist/catalogs/system-icons/external-link.js"
+    },
+    "./system-icons/eye": {
+      "types": "./dist/catalogs/system-icons/eye.d.ts",
+      "import": "./dist/catalogs/system-icons/eye.js",
+      "default": "./dist/catalogs/system-icons/eye.js"
+    },
+    "./system-icons/eye-off": {
+      "types": "./dist/catalogs/system-icons/eye-off.d.ts",
+      "import": "./dist/catalogs/system-icons/eye-off.js",
+      "default": "./dist/catalogs/system-icons/eye-off.js"
+    },
+    "./system-icons/file": {
+      "types": "./dist/catalogs/system-icons/file.d.ts",
+      "import": "./dist/catalogs/system-icons/file.js",
+      "default": "./dist/catalogs/system-icons/file.js"
+    },
+    "./system-icons/file-text": {
+      "types": "./dist/catalogs/system-icons/file-text.d.ts",
+      "import": "./dist/catalogs/system-icons/file-text.js",
+      "default": "./dist/catalogs/system-icons/file-text.js"
+    },
+    "./system-icons/filter": {
+      "types": "./dist/catalogs/system-icons/filter.d.ts",
+      "import": "./dist/catalogs/system-icons/filter.js",
+      "default": "./dist/catalogs/system-icons/filter.js"
+    },
+    "./system-icons/folder": {
+      "types": "./dist/catalogs/system-icons/folder.d.ts",
+      "import": "./dist/catalogs/system-icons/folder.js",
+      "default": "./dist/catalogs/system-icons/folder.js"
+    },
+    "./system-icons/folder-open": {
+      "types": "./dist/catalogs/system-icons/folder-open.d.ts",
+      "import": "./dist/catalogs/system-icons/folder-open.js",
+      "default": "./dist/catalogs/system-icons/folder-open.js"
+    },
+    "./system-icons/globe": {
+      "types": "./dist/catalogs/system-icons/globe.d.ts",
+      "import": "./dist/catalogs/system-icons/globe.js",
+      "default": "./dist/catalogs/system-icons/globe.js"
+    },
+    "./system-icons/grid": {
+      "types": "./dist/catalogs/system-icons/grid.d.ts",
+      "import": "./dist/catalogs/system-icons/grid.js",
+      "default": "./dist/catalogs/system-icons/grid.js"
+    },
+    "./system-icons/heart": {
+      "types": "./dist/catalogs/system-icons/heart.d.ts",
+      "import": "./dist/catalogs/system-icons/heart.js",
+      "default": "./dist/catalogs/system-icons/heart.js"
+    },
+    "./system-icons/help-circle": {
+      "types": "./dist/catalogs/system-icons/help-circle.d.ts",
+      "import": "./dist/catalogs/system-icons/help-circle.js",
+      "default": "./dist/catalogs/system-icons/help-circle.js"
+    },
+    "./system-icons/home": {
+      "types": "./dist/catalogs/system-icons/home.d.ts",
+      "import": "./dist/catalogs/system-icons/home.js",
+      "default": "./dist/catalogs/system-icons/home.js"
+    },
+    "./system-icons/image": {
+      "types": "./dist/catalogs/system-icons/image.d.ts",
+      "import": "./dist/catalogs/system-icons/image.js",
+      "default": "./dist/catalogs/system-icons/image.js"
+    },
+    "./system-icons/info": {
+      "types": "./dist/catalogs/system-icons/info.d.ts",
+      "import": "./dist/catalogs/system-icons/info.js",
+      "default": "./dist/catalogs/system-icons/info.js"
+    },
+    "./system-icons/italic": {
+      "types": "./dist/catalogs/system-icons/italic.d.ts",
+      "import": "./dist/catalogs/system-icons/italic.js",
+      "default": "./dist/catalogs/system-icons/italic.js"
+    },
+    "./system-icons/key": {
+      "types": "./dist/catalogs/system-icons/key.d.ts",
+      "import": "./dist/catalogs/system-icons/key.js",
+      "default": "./dist/catalogs/system-icons/key.js"
+    },
+    "./system-icons/lightning": {
+      "types": "./dist/catalogs/system-icons/lightning.d.ts",
+      "import": "./dist/catalogs/system-icons/lightning.js",
+      "default": "./dist/catalogs/system-icons/lightning.js"
+    },
+    "./system-icons/link": {
+      "types": "./dist/catalogs/system-icons/link.d.ts",
+      "import": "./dist/catalogs/system-icons/link.js",
+      "default": "./dist/catalogs/system-icons/link.js"
+    },
+    "./system-icons/list": {
+      "types": "./dist/catalogs/system-icons/list.d.ts",
+      "import": "./dist/catalogs/system-icons/list.js",
+      "default": "./dist/catalogs/system-icons/list.js"
+    },
+    "./system-icons/location": {
+      "types": "./dist/catalogs/system-icons/location.d.ts",
+      "import": "./dist/catalogs/system-icons/location.js",
+      "default": "./dist/catalogs/system-icons/location.js"
+    },
+    "./system-icons/lock": {
+      "types": "./dist/catalogs/system-icons/lock.d.ts",
+      "import": "./dist/catalogs/system-icons/lock.js",
+      "default": "./dist/catalogs/system-icons/lock.js"
+    },
+    "./system-icons/log-out": {
+      "types": "./dist/catalogs/system-icons/log-out.d.ts",
+      "import": "./dist/catalogs/system-icons/log-out.js",
+      "default": "./dist/catalogs/system-icons/log-out.js"
+    },
+    "./system-icons/mail": {
+      "types": "./dist/catalogs/system-icons/mail.d.ts",
+      "import": "./dist/catalogs/system-icons/mail.js",
+      "default": "./dist/catalogs/system-icons/mail.js"
+    },
+    "./system-icons/maximize": {
+      "types": "./dist/catalogs/system-icons/maximize.d.ts",
+      "import": "./dist/catalogs/system-icons/maximize.js",
+      "default": "./dist/catalogs/system-icons/maximize.js"
+    },
+    "./system-icons/menu": {
+      "types": "./dist/catalogs/system-icons/menu.d.ts",
+      "import": "./dist/catalogs/system-icons/menu.js",
+      "default": "./dist/catalogs/system-icons/menu.js"
+    },
+    "./system-icons/message": {
+      "types": "./dist/catalogs/system-icons/message.d.ts",
+      "import": "./dist/catalogs/system-icons/message.js",
+      "default": "./dist/catalogs/system-icons/message.js"
+    },
+    "./system-icons/microphone": {
+      "types": "./dist/catalogs/system-icons/microphone.d.ts",
+      "import": "./dist/catalogs/system-icons/microphone.js",
+      "default": "./dist/catalogs/system-icons/microphone.js"
+    },
+    "./system-icons/microphone-off": {
+      "types": "./dist/catalogs/system-icons/microphone-off.d.ts",
+      "import": "./dist/catalogs/system-icons/microphone-off.js",
+      "default": "./dist/catalogs/system-icons/microphone-off.js"
+    },
+    "./system-icons/minimize": {
+      "types": "./dist/catalogs/system-icons/minimize.d.ts",
+      "import": "./dist/catalogs/system-icons/minimize.js",
+      "default": "./dist/catalogs/system-icons/minimize.js"
+    },
+    "./system-icons/minus": {
+      "types": "./dist/catalogs/system-icons/minus.d.ts",
+      "import": "./dist/catalogs/system-icons/minus.js",
+      "default": "./dist/catalogs/system-icons/minus.js"
+    },
+    "./system-icons/moon": {
+      "types": "./dist/catalogs/system-icons/moon.d.ts",
+      "import": "./dist/catalogs/system-icons/moon.js",
+      "default": "./dist/catalogs/system-icons/moon.js"
+    },
+    "./system-icons/more-horizontal": {
+      "types": "./dist/catalogs/system-icons/more-horizontal.d.ts",
+      "import": "./dist/catalogs/system-icons/more-horizontal.js",
+      "default": "./dist/catalogs/system-icons/more-horizontal.js"
+    },
+    "./system-icons/more-vertical": {
+      "types": "./dist/catalogs/system-icons/more-vertical.d.ts",
+      "import": "./dist/catalogs/system-icons/more-vertical.js",
+      "default": "./dist/catalogs/system-icons/more-vertical.js"
+    },
+    "./system-icons/pause": {
+      "types": "./dist/catalogs/system-icons/pause.d.ts",
+      "import": "./dist/catalogs/system-icons/pause.js",
+      "default": "./dist/catalogs/system-icons/pause.js"
+    },
+    "./system-icons/phone": {
+      "types": "./dist/catalogs/system-icons/phone.d.ts",
+      "import": "./dist/catalogs/system-icons/phone.js",
+      "default": "./dist/catalogs/system-icons/phone.js"
+    },
+    "./system-icons/pin": {
+      "types": "./dist/catalogs/system-icons/pin.d.ts",
+      "import": "./dist/catalogs/system-icons/pin.js",
+      "default": "./dist/catalogs/system-icons/pin.js"
+    },
+    "./system-icons/play": {
+      "types": "./dist/catalogs/system-icons/play.d.ts",
+      "import": "./dist/catalogs/system-icons/play.js",
+      "default": "./dist/catalogs/system-icons/play.js"
+    },
+    "./system-icons/print": {
+      "types": "./dist/catalogs/system-icons/print.d.ts",
+      "import": "./dist/catalogs/system-icons/print.js",
+      "default": "./dist/catalogs/system-icons/print.js"
+    },
+    "./system-icons/redo": {
+      "types": "./dist/catalogs/system-icons/redo.d.ts",
+      "import": "./dist/catalogs/system-icons/redo.js",
+      "default": "./dist/catalogs/system-icons/redo.js"
+    },
+    "./system-icons/refresh": {
+      "types": "./dist/catalogs/system-icons/refresh.d.ts",
+      "import": "./dist/catalogs/system-icons/refresh.js",
+      "default": "./dist/catalogs/system-icons/refresh.js"
+    },
+    "./system-icons/save": {
+      "types": "./dist/catalogs/system-icons/save.d.ts",
+      "import": "./dist/catalogs/system-icons/save.js",
+      "default": "./dist/catalogs/system-icons/save.js"
+    },
+    "./system-icons/search": {
+      "types": "./dist/catalogs/system-icons/search.d.ts",
+      "import": "./dist/catalogs/system-icons/search.js",
+      "default": "./dist/catalogs/system-icons/search.js"
+    },
+    "./system-icons/send": {
+      "types": "./dist/catalogs/system-icons/send.d.ts",
+      "import": "./dist/catalogs/system-icons/send.js",
+      "default": "./dist/catalogs/system-icons/send.js"
+    },
+    "./system-icons/settings": {
+      "types": "./dist/catalogs/system-icons/settings.d.ts",
+      "import": "./dist/catalogs/system-icons/settings.js",
+      "default": "./dist/catalogs/system-icons/settings.js"
+    },
+    "./system-icons/share": {
+      "types": "./dist/catalogs/system-icons/share.d.ts",
+      "import": "./dist/catalogs/system-icons/share.js",
+      "default": "./dist/catalogs/system-icons/share.js"
+    },
+    "./system-icons/shield": {
+      "types": "./dist/catalogs/system-icons/shield.d.ts",
+      "import": "./dist/catalogs/system-icons/shield.js",
+      "default": "./dist/catalogs/system-icons/shield.js"
+    },
+    "./system-icons/shield-check": {
+      "types": "./dist/catalogs/system-icons/shield-check.d.ts",
+      "import": "./dist/catalogs/system-icons/shield-check.js",
+      "default": "./dist/catalogs/system-icons/shield-check.js"
+    },
+    "./system-icons/sparkles": {
+      "types": "./dist/catalogs/system-icons/sparkles.d.ts",
+      "import": "./dist/catalogs/system-icons/sparkles.js",
+      "default": "./dist/catalogs/system-icons/sparkles.js"
+    },
+    "./system-icons/star": {
+      "types": "./dist/catalogs/system-icons/star.d.ts",
+      "import": "./dist/catalogs/system-icons/star.js",
+      "default": "./dist/catalogs/system-icons/star.js"
+    },
+    "./system-icons/stop": {
+      "types": "./dist/catalogs/system-icons/stop.d.ts",
+      "import": "./dist/catalogs/system-icons/stop.js",
+      "default": "./dist/catalogs/system-icons/stop.js"
+    },
+    "./system-icons/strikethrough": {
+      "types": "./dist/catalogs/system-icons/strikethrough.d.ts",
+      "import": "./dist/catalogs/system-icons/strikethrough.js",
+      "default": "./dist/catalogs/system-icons/strikethrough.js"
+    },
+    "./system-icons/sun": {
+      "types": "./dist/catalogs/system-icons/sun.d.ts",
+      "import": "./dist/catalogs/system-icons/sun.js",
+      "default": "./dist/catalogs/system-icons/sun.js"
+    },
+    "./system-icons/table": {
+      "types": "./dist/catalogs/system-icons/table.d.ts",
+      "import": "./dist/catalogs/system-icons/table.js",
+      "default": "./dist/catalogs/system-icons/table.js"
+    },
+    "./system-icons/tag": {
+      "types": "./dist/catalogs/system-icons/tag.d.ts",
+      "import": "./dist/catalogs/system-icons/tag.js",
+      "default": "./dist/catalogs/system-icons/tag.js"
+    },
+    "./system-icons/terminal": {
+      "types": "./dist/catalogs/system-icons/terminal.d.ts",
+      "import": "./dist/catalogs/system-icons/terminal.js",
+      "default": "./dist/catalogs/system-icons/terminal.js"
+    },
+    "./system-icons/trash": {
+      "types": "./dist/catalogs/system-icons/trash.d.ts",
+      "import": "./dist/catalogs/system-icons/trash.js",
+      "default": "./dist/catalogs/system-icons/trash.js"
+    },
+    "./system-icons/underline": {
+      "types": "./dist/catalogs/system-icons/underline.d.ts",
+      "import": "./dist/catalogs/system-icons/underline.js",
+      "default": "./dist/catalogs/system-icons/underline.js"
+    },
+    "./system-icons/undo": {
+      "types": "./dist/catalogs/system-icons/undo.d.ts",
+      "import": "./dist/catalogs/system-icons/undo.js",
+      "default": "./dist/catalogs/system-icons/undo.js"
+    },
+    "./system-icons/unlock": {
+      "types": "./dist/catalogs/system-icons/unlock.d.ts",
+      "import": "./dist/catalogs/system-icons/unlock.js",
+      "default": "./dist/catalogs/system-icons/unlock.js"
+    },
+    "./system-icons/upload": {
+      "types": "./dist/catalogs/system-icons/upload.d.ts",
+      "import": "./dist/catalogs/system-icons/upload.js",
+      "default": "./dist/catalogs/system-icons/upload.js"
+    },
+    "./system-icons/user": {
+      "types": "./dist/catalogs/system-icons/user.d.ts",
+      "import": "./dist/catalogs/system-icons/user.js",
+      "default": "./dist/catalogs/system-icons/user.js"
+    },
+    "./system-icons/users": {
+      "types": "./dist/catalogs/system-icons/users.d.ts",
+      "import": "./dist/catalogs/system-icons/users.js",
+      "default": "./dist/catalogs/system-icons/users.js"
+    },
+    "./system-icons/volume": {
+      "types": "./dist/catalogs/system-icons/volume.d.ts",
+      "import": "./dist/catalogs/system-icons/volume.js",
+      "default": "./dist/catalogs/system-icons/volume.js"
+    },
+    "./system-icons/volume-off": {
+      "types": "./dist/catalogs/system-icons/volume-off.d.ts",
+      "import": "./dist/catalogs/system-icons/volume-off.js",
+      "default": "./dist/catalogs/system-icons/volume-off.js"
+    },
+    "./system-icons/warning": {
+      "types": "./dist/catalogs/system-icons/warning.d.ts",
+      "import": "./dist/catalogs/system-icons/warning.js",
+      "default": "./dist/catalogs/system-icons/warning.js"
+    },
+    "./system-icons/wifi": {
+      "types": "./dist/catalogs/system-icons/wifi.d.ts",
+      "import": "./dist/catalogs/system-icons/wifi.js",
+      "default": "./dist/catalogs/system-icons/wifi.js"
+    },
+    "./system-icons/wrap-text": {
+      "types": "./dist/catalogs/system-icons/wrap-text.d.ts",
+      "import": "./dist/catalogs/system-icons/wrap-text.js",
+      "default": "./dist/catalogs/system-icons/wrap-text.js"
+    },
     "./table": {
       "types": "./dist/table/index.d.ts",
       "import": "./dist/table/index.js",
@@ -523,9 +1033,27 @@
     }
   },
   "dependencies": {
-    "@vyrnforge/web": "workspace:*"
+    "@vyrnforge/core": "workspace:*"
   },
   "scripts": {
-    "build": "tsc -p tsconfig.json"
+    "build": "node ../../tooling/build.mjs icons"
+  },
+  "vyrnforge": {
+    "role": "optional-catalog",
+    "capabilities": {
+      "browser": false,
+      "ssr": false
+    }
+  },
+  "tooling": {
+    "conditions": {
+      "types": "types",
+      "import": "js",
+      "default": "js"
+    },
+    "catalog": {
+      "symbolSuffix": "Icon",
+      "flatAliases": true
+    }
   }
 }

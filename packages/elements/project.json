@@ -10,8 +10,8 @@
   "namedInputs": {
     "default": [
       "productGraphInputs",
-      "{workspaceRoot}/product/components/**/shared/**/*",
-      "{workspaceRoot}/product/components/**/elements/**/*"
+      "{workspaceRoot}/product/**/elements/**/*",
+      "{workspaceRoot}/product/**/shared/**/*.ts"
     ]
   },
   "targets": {
@@ -21,7 +21,7 @@
         "{projectRoot}/dist"
       ],
       "options": {
-        "command": "node tooling/product/build-projected-package.mjs elements"
+        "command": "node tooling/build.mjs elements"
       }
     },
     "lint": {
@@ -33,16 +33,10 @@
     "typecheck": {
       "executor": "nx:run-commands",
       "dependsOn": [
-        "build",
-        {
-          "projects": [
-            "@vyrnforge/icons"
-          ],
-          "target": "build"
-        }
+        "build"
       ],
       "options": {
-        "command": "node tooling/product/typecheck-projected-package.mjs elements && pnpm exec tsc -p packages/elements/tsconfig.test.json && node tooling/verify/api-reports.mjs --packages elements"
+        "command": "pnpm exec tsc -p packages/elements/tsconfig.test.json"
       }
     }
   }

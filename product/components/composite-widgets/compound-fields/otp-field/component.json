@@ -1,3 +1,10 @@
 {
-  "documentation": { "group": "specialized-fields" }
+  "id": "otp-field",
+  "publish": [
+    "web",
+    "elements",
+    "react",
+    "angular",
+    "vue"
+  ]
 }

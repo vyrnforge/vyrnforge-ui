@@ -1,7 +1,8 @@
 {
   "id": "loading",
-  "name": "Loading",
-  "documentation": {
-    "group": "feedback-status"
-  }
+  "publish": [
+    "web",
+    "react"
+  ],
+  "title": "Loading"
 }

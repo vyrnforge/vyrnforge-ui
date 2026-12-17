@@ -1,5 +1,5 @@
-@import '../../styles/tokens.css';
-@import '../menu/menu.css';
+@import '@vyrnforge/web/styles/tokens.css';
+@import '@vyrnforge/web/styles/menu.css';
 @layer vyrnforge.components {
   [data-vf-menubar-root] {
     display: flex;

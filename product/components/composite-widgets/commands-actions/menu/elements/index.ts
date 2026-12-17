@@ -1,6 +1,6 @@
 import { navigationIntentForArrow, resolveNavigationIndex } from '@vyrnforge/core/collection-navigation';
 import { findTypeaheadMatch } from '@vyrnforge/core/typeahead-matching';
-import { matchingLocale } from '../../internal/matching-locale.js';
+import { matchingLocale } from '#internal/matching-locale.js';
 
 const HTMLElementBase: typeof HTMLElement = globalThis.HTMLElement ?? (class {} as typeof HTMLElement);
 const rootSelector = '[data-vf-menu-root],vf-menu,vf-split-button,[data-vf-split-button-root]';

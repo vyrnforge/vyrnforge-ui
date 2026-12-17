@@ -4,7 +4,7 @@ import path from 'node:path';
 import { browserSpecPort } from './browser-spec-scope.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
-export const productSpecPath = /^product\/components\/(?:[\w-]+\/)+[\w-]+\/test\/browser\/tests\/(?:[\w-]+\/)*[\w.-]+\.spec\.mjs$/;
+export const productSpecPath = /^product\/(?:components|patterns|foundations)\/(?:[\w-]+\/)*[\w-]+\/test\/browser\/tests\/(?:[\w-]+\/)*[\w.-]+\.spec\.mjs$/;
 export const repositoryFileExists = (file) => existsSync(path.join(root, file));
 
 export function exactBrowserFileFilters(selection, { label, isSpec, exists = repositoryFileExists }) {

@@ -1,4 +1,4 @@
-@import '../../styles/command-menu.css';
+@import '#styles/command-menu.css';
 
 @layer vyrnforge.components {
   /* Context invocation owns its default logical alignment; common sizing and

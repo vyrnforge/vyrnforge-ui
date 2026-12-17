@@ -1,8 +1,10 @@
 {
-  "documentation": {
-    "group": "selection-choice"
-  },
-  "styling": {
-    "dependencies": ["icon"]
-  }
+  "id": "select",
+  "publish": [
+    "web",
+    "elements",
+    "react",
+    "angular",
+    "vue"
+  ]
 }

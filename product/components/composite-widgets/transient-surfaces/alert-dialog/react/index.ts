@@ -10,7 +10,7 @@ import {
   type DialogDismissRequest,
   type DialogDismissReason,
   type DialogRootProps,
-} from '../dialog/index.js';
+} from '@vyrnforge/react/dialog';
 
 export type AlertDialogDismissReason = Exclude<DialogDismissReason, 'backdrop'>;
 export type AlertDialogDismissRequest = Omit<DialogDismissRequest, 'reason'> & {

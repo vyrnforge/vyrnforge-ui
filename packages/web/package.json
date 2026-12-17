@@ -138,6 +138,32 @@
     "@vyrnforge/core": "workspace:*"
   },
   "scripts": {
-    "build": "node ../../tooling/tokens/generate.mjs --check && tsc -p tsconfig.json && node build/copy-assets.mjs"
+    "build": "node ../../tooling/build.mjs web"
+  },
+  "vyrnforge": {
+    "role": "shared-web",
+    "capabilities": {
+      "browser": true,
+      "ssr": false
+    }
+  },
+  "tooling": {
+    "projection": {
+      "pattern": "src/components/{id}",
+      "foundation": "src/components/{id}"
+    },
+    "output": {
+      "css": "dist/components/{id}/{id}.css",
+      "js": "dist/components/{id}/{asset}.js",
+      "types": "dist/components/{id}/{asset}.d.ts"
+    },
+    "conditions": {
+      "types": "types",
+      "import": "js",
+      "default": "js"
+    }
+  },
+  "imports": {
+    "#styles/*": "./dist/styles/*"
   }
 }

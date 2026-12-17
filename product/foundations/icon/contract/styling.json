@@ -1,0 +1,8 @@
+{
+  "tokens": [
+    "--vf-icon-size",
+    "--vf-icon-size-sm",
+    "--vf-icon-size-md",
+    "--vf-icon-size-lg"
+  ]
+}

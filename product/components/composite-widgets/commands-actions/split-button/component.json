@@ -1,3 +1,10 @@
 {
-  "documentation": { "group": "actions" }
+  "id": "split-button",
+  "publish": [
+    "web",
+    "elements",
+    "react",
+    "angular",
+    "vue"
+  ]
 }

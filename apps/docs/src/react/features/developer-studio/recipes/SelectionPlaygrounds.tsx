@@ -12,7 +12,7 @@ import { Icon } from '@vyrnforge/react/icon';
 import { userIcon } from '@vyrnforge/icons/user';
 import { Flow } from '@vyrnforge/react/layout';
 import { bindStudioConfiguration } from '../../../../../playground-config.mjs';
-import { studioField, resolveStudioConfiguration } from '../../../../../../../tooling/docs/studio-configuration.mjs';
+import { studioField, resolveStudioConfiguration } from '../../../../../build-support/studio-configuration.mjs';
 import nativeSelectStudio from '../../../../../../../product/components/interactive-controls/native-select/docs/studio.json' with { type: 'json' };
 import selectStudio from '../../../../../../../product/components/composite-widgets/collection-selection/select/docs/studio.json' with { type: 'json' };
 import autocompleteStudio from '../../../../../../../product/components/composite-widgets/collection-selection/combobox/docs/studio.json' with { type: 'json' };

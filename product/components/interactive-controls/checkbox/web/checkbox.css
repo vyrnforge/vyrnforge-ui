@@ -1,5 +1,5 @@
-@import "../../styles/tokens.css";
-@import "../../styles/internal/native-choice.css";
+@import "@vyrnforge/web/styles/tokens.css";
+@import "#styles/internal/native-choice.css";
 
 @layer vyrnforge.components {
   :where(input[data-vf-checkbox]) {

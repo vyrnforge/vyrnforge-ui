@@ -1,7 +1,8 @@
 {
   "id": "list",
-  "name": "List",
-  "documentation": {
-    "group": "layout-structure"
-  }
+  "publish": [
+    "web",
+    "react"
+  ],
+  "title": "List"
 }

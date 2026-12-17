@@ -8,7 +8,7 @@ import {
   DialogRoot,
   DialogTitle,
   type DialogRootProps,
-} from '../dialog/index.js';
+} from '@vyrnforge/react/dialog';
 export type DrawerPlacement = 'start' | 'end' | 'top' | 'bottom';
 export interface DrawerRootProps extends DialogRootProps {
   placement?: DrawerPlacement;

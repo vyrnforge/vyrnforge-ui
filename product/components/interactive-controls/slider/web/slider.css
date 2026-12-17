@@ -1,5 +1,5 @@
-@import "../../styles/tokens.css";
-@import "../tooltip/tooltip.css";
+@import "@vyrnforge/web/styles/tokens.css";
+@import "@vyrnforge/web/styles/tooltip.css";
 
 @layer vyrnforge.components {
   :where(input[data-vf-slider], [data-vf-slider-presentation]) {

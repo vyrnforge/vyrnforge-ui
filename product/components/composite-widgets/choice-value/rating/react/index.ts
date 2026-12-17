@@ -1,4 +1,4 @@
-import { Icon } from '../icon/index.js';
+import { Icon } from '@vyrnforge/react/icon';
 import type { IconDefinition, IconSize } from '@vyrnforge/web/icon';
 import {
   ratingStar,

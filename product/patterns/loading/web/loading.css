@@ -1,7 +1,7 @@
-@import "../../styles/tokens.css";
-@import "../../styles/loading-motion.css";
-@import "../skeleton/skeleton.css";
-@import "../progress/progress.css";
+@import "@vyrnforge/web/styles/tokens.css";
+@import "#styles/loading-motion.css";
+@import "@vyrnforge/web/styles/skeleton.css";
+@import "@vyrnforge/web/styles/progress.css";
 
 @layer vyrnforge.components {
   :where([data-vf-loading]) {

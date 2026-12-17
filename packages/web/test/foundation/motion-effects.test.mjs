@@ -48,7 +48,7 @@ test('Component state motion reuses canonical recipes and avoids layout or visib
     const owner = await readFile(new URL(file, source), 'utf8');
     const text = sharedFile ? await readFile(new URL(sharedFile, source), 'utf8') : owner;
     if (sharedFile) {
-      assert.ok(owner.includes("'../../styles/anchored-surfaces.css'"), file + ' must import its shared motion rules');
+      assert.ok(owner.includes("'#styles/anchored-surfaces.css'"), file + ' must import its shared motion rules');
       assert.doesNotMatch(owner, /@keyframes|transition:\s*(?:all|display|visibility|overlay)\b|allow-discrete/);
     }
     assert.ok(text.includes(selector), file + ' must bind motion to committed visibility');
@@ -62,5 +62,5 @@ test('Component state motion reuses canonical recipes and avoids layout or visib
 
 test('Menubar independently delivers the canonical Menu styling used by its composed surfaces', async () => {
   const css = await readFile(new URL('../../../../product/components/composite-widgets/commands-actions/menubar/web/menubar.css', import.meta.url), 'utf8');
-  assert.match(css, /@import ['"]\.\.\/menu\/menu\.css['"];/);
+  assert.match(css, /@import ['"]@vyrnforge\/web\/styles\/menu\.css['"];/);
 });

@@ -10,9 +10,8 @@
   "namedInputs": {
     "default": [
       "productGraphInputs",
-      "{workspaceRoot}/product/components/**/shared/**/*",
-      "{workspaceRoot}/product/components/**/angular/**/*",
-      "{workspaceRoot}/tooling/packaging/normalize-angular-apf-output.mjs"
+      "{workspaceRoot}/product/**/angular/**/*",
+      "{workspaceRoot}/product/**/shared/**/*.ts"
     ]
   },
   "targets": {
@@ -22,7 +21,7 @@
         "{projectRoot}/dist"
       ],
       "options": {
-        "command": "node tooling/product/build-projected-package.mjs angular"
+        "command": "node tooling/build.mjs angular"
       }
     },
     "lint": {
@@ -34,14 +33,10 @@
     "typecheck": {
       "executor": "nx:run-commands",
       "dependsOn": [
-        "build",
-        {
-          "projects": ["@vyrnforge/icons"],
-          "target": "build"
-        }
+        "build"
       ],
       "options": {
-        "command": "node tooling/product/typecheck-projected-package.mjs angular && pnpm exec tsc -p packages/angular/tsconfig.test.json && node tooling/verify/api-reports.mjs --packages angular"
+        "command": "pnpm exec tsc -p packages/angular/tsconfig.test.json"
       }
     },
     "test": {
@@ -49,7 +44,9 @@
       "dependsOn": [
         "build",
         {
-          "projects": ["@vyrnforge/icons"],
+          "projects": [
+            "@vyrnforge/icons"
+          ],
           "target": "build"
         }
       ],

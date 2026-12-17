@@ -5,7 +5,7 @@ import { settingsIcon } from '@vyrnforge/icons/settings';
 import { TabsRoot, TabsList, TabsTab, TabsPanel, type TabsRootProps } from '@vyrnforge/react/tabs';
 import { fileIcon } from '@vyrnforge/icons/file';
 import { bindStudioConfiguration } from '../../../../../playground-config.mjs';
-import { resolveStudioConfiguration } from '../../../../../../../tooling/docs/studio-configuration.mjs';
+import { resolveStudioConfiguration } from '../../../../../build-support/studio-configuration.mjs';
 import tabsStudio from '../../../../../../../product/components/composite-widgets/disclosure-view-switching/tabs/docs/studio.json' with { type: 'json' };
 import { importLine, flag, quoted, attribute, markup, snippet, iconImports } from './helpers.tsx';
 

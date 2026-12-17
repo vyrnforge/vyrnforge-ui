@@ -1,3 +1,10 @@
 {
-  "documentation": { "group": "actions" }
+  "id": "toolbar",
+  "publish": [
+    "web",
+    "elements",
+    "react",
+    "angular",
+    "vue"
+  ]
 }

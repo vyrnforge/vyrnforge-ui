@@ -13,7 +13,7 @@ import {
   type MenuContentProps,
   type MenuItemProps,
   type MenuTriggerProps,
-} from '../menu/index.js';
+} from '@vyrnforge/react/menu';
 export interface SplitButtonRootProps extends ComponentPropsWithoutRef<'div'> {
   children?: ReactNode;
 }

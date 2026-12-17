@@ -10,24 +10,19 @@
     "default": [
       "productGraphInputs",
       "{workspaceRoot}/documentation/**/*",
-      "{workspaceRoot}/tooling/docs/**/*.mjs",
       "{workspaceRoot}/product/components/**/docs/**/*",
       "{workspaceRoot}/product/components/**/examples/**/*",
       "{workspaceRoot}/product/components/**/accessibility.json",
       "{workspaceRoot}/product/patterns/**/docs/**/*",
       "{workspaceRoot}/product/patterns/**/examples/**/*",
       "{workspaceRoot}/product/patterns/**/accessibility.json",
-      "{workspaceRoot}/tooling/insights/**/*.mjs",
       "{workspaceRoot}/product/_test-support/performance/representative-bundle-scenarios.mjs"
     ]
   },
   "implicitDependencies": [
     "@vyrnforge/web",
     "@vyrnforge/react",
-    "@vyrnforge/icons",
-    "@vyrnforge/angular",
-    "@vyrnforge/vue",
-    "@vyrnforge/elements"
+    "@vyrnforge/icons"
   ],
   "targets": {
     "build": {
@@ -41,12 +36,6 @@
         "^production",
         {
           "env": "VYRNFORGE_DOCS_CHANNEL"
-        },
-        {
-          "runtime": "git rev-parse HEAD"
-        },
-        {
-          "runtime": "git status --porcelain --untracked-files=no"
         }
       ],
       "outputs": [
@@ -59,14 +48,17 @@
     "lint": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "pnpm exec eslint apps/docs tooling/docs --max-warnings=0"
+        "command": "pnpm exec eslint apps/docs --max-warnings=0"
       }
     },
     "test": {
       "executor": "nx:run-commands",
       "options": {
         "command": "pnpm exec vitest run --project docs"
-      }
+      },
+      "dependsOn": [
+        "^build"
+      ]
     },
     "typecheck": {
       "executor": "nx:run-commands",

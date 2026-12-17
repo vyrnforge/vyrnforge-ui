@@ -4,7 +4,7 @@ import { Button } from '@vyrnforge/react/button';
 import { TooltipRoot, TooltipTrigger, TooltipContent, type TooltipRootProps, type TooltipContentProps } from '@vyrnforge/react/tooltip';
 import { Icon } from '@vyrnforge/react/icon';
 import { infoIcon } from '@vyrnforge/icons/info';
-import { resolveStudioConfiguration } from '../../../../../../../tooling/docs/studio-configuration.mjs';
+import { resolveStudioConfiguration } from '../../../../../build-support/studio-configuration.mjs';
 import tooltipStudio from '../../../../../../../product/components/composite-widgets/transient-surfaces/tooltip/docs/studio.json' with { type: 'json' };
 import { importLine, label, flag, attribute, content, markup, snippet, iconImports } from './helpers.tsx';
 

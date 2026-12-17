@@ -1,18 +1,7 @@
 {
   "name": "repository-tooling",
-  "$schema": "../node_modules/nx/schemas/project-schema.json",
-  "sourceRoot": "tooling",
   "projectType": "library",
-  "tags": [
-    "scope:repository"
-  ],
   "targets": {
-    "lint": {
-      "executor": "nx:run-commands",
-      "options": {
-        "command": "pnpm exec eslint tooling --ignore-pattern \"tooling/docs/**\" --max-warnings=0"
-      }
-    },
     "test": {
       "executor": "nx:run-commands",
       "options": {

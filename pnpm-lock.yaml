@@ -309,9 +309,9 @@ importers:
 
   packages/icons:
     dependencies:
-      '@vyrnforge/web':
+      '@vyrnforge/core':
         specifier: workspace:*
-        version: link:../web
+        version: link:../core
 
   packages/react:
     dependencies:
@@ -345,6 +345,21 @@ importers:
       '@vyrnforge/core':
         specifier: workspace:*
         version: link:../core
+
+  tooling:
+    devDependencies:
+      '@vue/compiler-sfc':
+        specifier: 3.5.46
+        version: 3.5.46
+      postcss:
+        specifier: 8.5.32
+        version: 8.5.32
+      postcss-value-parser:
+        specifier: 4.2.0
+        version: 4.2.0
+      typescript:
+        specifier: 6.0.3
+        version: 6.0.3
 
 packages:
 

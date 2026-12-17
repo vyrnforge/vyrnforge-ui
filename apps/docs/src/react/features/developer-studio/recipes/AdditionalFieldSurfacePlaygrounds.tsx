@@ -1,7 +1,7 @@
 import { useId, type ComponentProps, type CSSProperties } from 'react';
 import { Flow } from '@vyrnforge/react/layout';
 import { Text } from '@vyrnforge/react/text';
-import { resolveStudioConfiguration } from '../../../../../../../tooling/docs/studio-configuration.mjs';
+import { resolveStudioConfiguration } from '../../../../../build-support/studio-configuration.mjs';
 import { bindStudioConfiguration } from '../../../../../playground-config.mjs';
 import colorPickerStudio from '../../../../../../../product/components/composite-widgets/compound-fields/color-picker/docs/studio.json' with { type: 'json' };
 import fileUploaderStudio from '../../../../../../../product/components/composite-widgets/compound-fields/file-uploader/docs/studio.json' with { type: 'json' };

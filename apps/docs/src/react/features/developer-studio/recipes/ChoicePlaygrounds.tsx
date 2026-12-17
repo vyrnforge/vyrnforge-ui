@@ -5,7 +5,7 @@ import { tagIcon } from '@vyrnforge/icons/tag';
 import { Icon } from '@vyrnforge/react/icon';
 import { Flow } from '@vyrnforge/react/layout';
 import { Text } from '@vyrnforge/react/text';
-import { resolveStudioConfiguration } from '../../../../../../../tooling/docs/studio-configuration.mjs';
+import { resolveStudioConfiguration } from '../../../../../build-support/studio-configuration.mjs';
 import checkboxStudio from '../../../../../../../product/components/interactive-controls/checkbox/docs/studio.json' with { type: 'json' };
 import radioStudio from '../../../../../../../product/components/interactive-controls/radio/docs/studio.json' with { type: 'json' };
 import { importLine, label, flag, attribute, content, markup, snippet, iconImports, measurementSpecimen } from './helpers.tsx';

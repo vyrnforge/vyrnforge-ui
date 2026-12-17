@@ -1,3 +1,10 @@
 {
-  "documentation": { "group": "navigation-menus" }
+  "id": "menu",
+  "publish": [
+    "web",
+    "elements",
+    "react",
+    "angular",
+    "vue"
+  ]
 }

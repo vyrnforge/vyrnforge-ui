@@ -1,8 +1,8 @@
-@import '../../styles/selection.css';
-@import '../../styles/internal/anchored-placement.css';
-@import '../icon/icon.css';
-@import '../../styles/internal/floating-label.css';
-@import '../../styles/internal/editor-size.css';
+@import '#styles/selection.css';
+@import '#styles/internal/anchored-placement.css';
+@import '@vyrnforge/web/styles/icon.css';
+@import '#styles/internal/floating-label.css';
+@import '#styles/internal/editor-size.css';
 
 @layer vyrnforge.components {
   :where([data-vf-select-content][popover]) {

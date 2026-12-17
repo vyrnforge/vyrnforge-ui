@@ -1,5 +1,5 @@
 import { createElement, forwardRef, type ComponentPropsWithoutRef, type ReactNode } from 'react';
-import { DisclosureRoot, DisclosureTrigger, DisclosurePanel, type DisclosureRootProps, type DisclosureTriggerProps, type DisclosurePanelProps } from '../disclosure/index.js';
+import { DisclosureRoot, DisclosureTrigger, DisclosurePanel, type DisclosureRootProps, type DisclosureTriggerProps, type DisclosurePanelProps } from '@vyrnforge/react/disclosure';
 export interface SideNavProps extends ComponentPropsWithoutRef<'nav'> {
   variant?: 'subtle' | 'filled' | 'outlined' | 'minimal';
   size?: 'sm' | 'md' | 'lg';

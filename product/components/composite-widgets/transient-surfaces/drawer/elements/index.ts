@@ -1,4 +1,4 @@
-import { VfDialogElement } from '../dialog/index.js';
+import { VfDialogElement } from '@vyrnforge/elements/dialog';
 export type DrawerPlacement = 'start' | 'end' | 'top' | 'bottom';
 export class VfDrawerElement extends VfDialogElement {
   static override readonly observedAttributes = [...VfDialogElement.observedAttributes, 'placement'];

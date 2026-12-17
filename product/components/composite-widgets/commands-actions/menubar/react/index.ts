@@ -15,7 +15,7 @@ import {
   type MenuItemProps,
   type MenuRootProps,
   type MenuTriggerProps,
-} from '../menu/index.js';
+} from '@vyrnforge/react/menu';
 import { navigationIntentForArrow, resolveNavigationIndex } from '@vyrnforge/core/collection-navigation';
 
 const rootSelector = '[data-vf-menubar-root]';

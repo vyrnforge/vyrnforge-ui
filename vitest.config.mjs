@@ -1,8 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { defineConfig } from 'vitest/config';
-import { publicPackageNames, publicPackageModel } from './tooling/package-model.mjs';
+import { packageIds } from './tooling/policy.mjs';
 
-const packageProjects = publicPackageNames
+const packageProjects = packageIds
   .filter((name) => {
     const project = JSON.parse(readFileSync(new URL(`./packages/${name}/project.json`, import.meta.url), 'utf8'));
     return Boolean(project.targets?.test);
@@ -11,8 +11,11 @@ const packageProjects = publicPackageNames
     test: {
       name,
       environment: 'node',
-      setupFiles: publicPackageModel[name].vitestSetup ? [publicPackageModel[name].vitestSetup] : [],
-      include: [`packages/${name}/test/**/*.test.mjs`],
+      setupFiles: name === 'angular' ? ['packages/angular/test/setup.mjs'] : [],
+      include: [
+        `packages/${name}/test/**/*.test.mjs`,
+        ...(name === 'icons' ? ['product/catalogs/**/test/**/*.test.mjs'] : []),
+      ],
       testTimeout: 30_000,
     },
   }));
@@ -25,7 +28,7 @@ export default defineConfig({
         test: {
           name: 'repository-tooling',
           environment: 'node',
-          include: ['tooling/**/*.test.mjs'],
+          include: ['tooling/testing/**/*.test.mjs'],
           exclude: ['**/node_modules/**', '**/dist/**'],
           testTimeout: 30_000,
         },
@@ -46,6 +49,7 @@ export default defineConfig({
           include: [
             'product/_test-support/**/*.test.mjs',
             'product/capabilities/**/test/**/*.test.mjs',
+            'product/foundations/**/test/**/*.test.mjs',
             'product/components/**/test/unit/**/*.test.mjs',
           ],
           exclude: ['product/*/test/browser/**'],

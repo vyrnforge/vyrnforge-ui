@@ -4,7 +4,7 @@ import { Rating, type RatingProps } from '@vyrnforge/react/rating';
 import { ratingValue } from '@vyrnforge/web/rating';
 import { heartIcon } from '@vyrnforge/icons/heart';
 import { bindStudioConfiguration } from '../../../../../playground-config.mjs';
-import { resolveStudioConfiguration } from '../../../../../../../tooling/docs/studio-configuration.mjs';
+import { resolveStudioConfiguration } from '../../../../../build-support/studio-configuration.mjs';
 import numberFieldStudio from '../../../../../../../product/components/composite-widgets/compound-fields/number-field/docs/studio.json' with { type: 'json' };
 import ratingStudio from '../../../../../../../product/components/composite-widgets/choice-value/rating/docs/studio.json' with { type: 'json' };
 import { importLine, label, flag, attribute, markup, snippet } from './helpers.tsx';

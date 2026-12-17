@@ -1,5 +1,5 @@
-import type { AnchorPlacement } from '../../index.js';
-import { connectTooltipArrow } from '../tooltip/index.js';
+import type { AnchorPlacement } from '@vyrnforge/web';
+import { connectTooltipArrow } from '@vyrnforge/web/tooltip';
 
 export interface SliderTooltipOptions {
   display?: 'auto' | 'always';

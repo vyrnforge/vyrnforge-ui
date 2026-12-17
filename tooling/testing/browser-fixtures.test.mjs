@@ -1,6 +1,5 @@
 import { afterEach, describe, expect, test } from 'vitest';
 import { mkdtemp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
-import os from 'node:os';
 import path from 'node:path';
 import { bundleClient, prepareBrowserFixture, prepareStyles, validateBrowserFixtureModule } from './browser-fixtures.mjs';
 
@@ -11,7 +10,9 @@ afterEach(async () => {
 });
 
 async function fixtureRoot() {
-  const root = await mkdtemp(path.join(os.tmpdir(), 'vyrnforge-browser-fixture-'));
+  const temporary = path.resolve('.tooling');
+  await mkdir(temporary, { recursive: true });
+  const root = await mkdtemp(path.join(temporary, 'browser-fixture-'));
   roots.push(root);
   await mkdir(path.join(root, 'packages/web/dist/components/example'), { recursive: true });
   await mkdir(path.join(root, 'packages/web/dist/styles'), { recursive: true });

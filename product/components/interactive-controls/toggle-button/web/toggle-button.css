@@ -1,4 +1,4 @@
-@import "../button/button.css";
+@import "@vyrnforge/web/styles/button.css";
 
 @layer vyrnforge.components {
   /* Own enabled ToggleButton paint even if a consumer also imports Button CSS

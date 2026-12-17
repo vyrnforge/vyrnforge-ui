@@ -1,7 +1,7 @@
 @layer vyrnforge.reset, vyrnforge.tokens, vyrnforge.themes, vyrnforge.foundation, vyrnforge.components;
 
-@import "../../styles/tokens.css";
-@import "../../styles/internal/typography-roles.css";
+@import "@vyrnforge/web/styles/tokens.css";
+@import "#styles/internal/typography-roles.css";
 
 /* Text is an opt-in typography treatment. It may share an element with another
    semantic/component hook; component-layer presentation still owns non-typographic UI. */

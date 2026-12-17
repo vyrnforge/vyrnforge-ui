@@ -1,6 +1,6 @@
 import { createElement, forwardRef, useId, type ReactNode, type Ref } from 'react';
-import { Input, type InputProps } from '../input/index.js';
-import { Textarea, type TextareaProps } from '../textarea/index.js';
+import { Input, type InputProps } from '@vyrnforge/react/input';
+import { Textarea, type TextareaProps } from '@vyrnforge/react/textarea';
 
 export interface TextFieldAppearanceProps {
   label: string;

@@ -1,9 +1,17 @@
 {
-  "name": "@vyrnforge/repository-tooling",
+  "name": "@vyrnforge/tooling",
   "private": true,
   "type": "module",
   "engines": {
-    "node": ">=24.18 <25",
-    "pnpm": ">=12.16 <13"
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test tooling.test.mjs"
+  },
+  "devDependencies": {
+    "typescript": "6.0.3",
+    "@vue/compiler-sfc": "3.5.46",
+    "postcss": "8.5.32",
+    "postcss-value-parser": "4.2.0"
   }
 }

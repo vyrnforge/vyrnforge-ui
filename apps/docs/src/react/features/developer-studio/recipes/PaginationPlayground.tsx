@@ -3,7 +3,7 @@ import { Text } from '@vyrnforge/react/text';
 import { PendingPreview } from '../../../shared/preview/LoadingPlaceholder.tsx';
 import { bindStudioConfiguration } from '../../../../../playground-config.mjs';
 import type { Configuration } from '../../../../../playground-config.mjs';
-import { resolveStudioConfiguration } from '../../../../../../../tooling/docs/studio-configuration.mjs';
+import { resolveStudioConfiguration } from '../../../../../build-support/studio-configuration.mjs';
 import paginationStudio from '../../../../../../../product/components/composite-widgets/content-navigation/pagination/docs/studio.json' with { type: 'json' };
 import type { PaginationDemo, PaginationOptions } from '../../../../../../../product/components/composite-widgets/content-navigation/pagination/examples/basic/pagination-demo.tsx';
 import type { StudioAdapter } from '../model.ts';

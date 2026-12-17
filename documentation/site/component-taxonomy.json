@@ -3,121 +3,42 @@
     {
       "id": "actions",
       "label": "Actions",
-      "description": "Controls that let people trigger, toggle, or confirm an action.",
-      "components": [
-        "button",
-        "split-button",
-        "toggle-button",
-        "toggle-group",
-        "toolbar"
-      ]
+      "description": "Controls that let people trigger, toggle, or confirm an action."
     },
     {
       "id": "forms-inputs",
       "label": "Forms & Inputs",
-      "description": "Controls for entering, choosing, validating, and submitting values.",
-      "components": [
-        "input",
-        "textarea",
-        "native-select",
-        "select",
-        "combobox",
-        "checkbox",
-        "radio",
-        "switch",
-        "slider",
-        "range-slider",
-        "number-field",
-        "password-field",
-        "otp-field",
-        "search-field",
-        "color-picker",
-        "file-input",
-        "file-uploader",
-        "multi-select",
-        "rating",
-        "segmented-control",
-        "tag-group",
-        "text-field"
-      ]
+      "description": "Controls for entering, choosing, validating, and submitting values."
     },
     {
       "id": "navigation",
       "label": "Navigation",
-      "description": "Components that help people move between destinations, views, or command sets.",
-      "components": [
-        "link",
-        "tabs",
-        "pagination",
-        "side-nav",
-        "menu",
-        "menubar",
-        "context-menu"
-      ]
+      "description": "Components that help people move between destinations, views, or command sets."
     },
     {
       "id": "layout",
       "label": "Layout & Structure",
-      "description": "Building blocks for page structure, surfaces, spacing, and resizable regions.",
-      "components": [
-        "layout",
-        "split-panel",
-        "app-shell",
-        "divider"
-      ]
+      "description": "Building blocks for page structure, surfaces, spacing, and resizable regions."
     },
     {
       "id": "content-media",
       "label": "Content & Media",
-      "description": "Components for text, code, imagery, icons, and visual content.",
-      "components": [
-        "text",
-        "code",
-        "kbd",
-        "icon",
-        "image",
-        "avatar"
-      ]
+      "description": "Components for text, code, imagery, icons, and visual content."
     },
     {
       "id": "feedback-status",
       "label": "Feedback & Status",
-      "description": "Components that communicate loading, progress, confirmation, and transient status.",
-      "components": [
-        "toast",
-        "alert",
-        "status-indicator",
-        "progress",
-        "skeleton",
-        "badge",
-        "chip"
-      ]
+      "description": "Components that communicate loading, progress, confirmation, and transient status."
     },
     {
       "id": "overlays-disclosure",
       "label": "Overlays & Disclosure",
-      "description": "Components that reveal, focus, or temporarily layer additional information and choices.",
-      "components": [
-        "accordion",
-        "disclosure",
-        "dialog",
-        "alert-dialog",
-        "drawer",
-        "popover",
-        "preview-card",
-        "tooltip",
-        "backdrop"
-      ]
+      "description": "Components that reveal, focus, or temporarily layer additional information and choices."
     },
     {
       "id": "collections-browsing",
       "label": "Collections & Browsing",
-      "description": "Components for browsing or choosing within visual and selectable collections.",
-      "components": [
-        "list",
-        "listbox",
-        "carousel"
-      ]
+      "description": "Components for browsing or choosing within visual and selectable collections."
     }
   ],
   "families": [

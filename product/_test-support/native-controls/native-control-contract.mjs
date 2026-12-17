@@ -1,6 +1,6 @@
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { discoverComponentRoots } from '../../../tooling/product/component-paths.mjs';
+import { discover } from '../../../tooling/repository.mjs';
 
 export function validateNativeControlContract(contract, componentId, file = `native-control contract for ${componentId}`) {
   if (!contract || contract.id !== componentId) throw new Error(`${file} must default-export a contract with id ${componentId}`);
@@ -23,7 +23,7 @@ export function validateNativeControlContract(contract, componentId, file = `nat
 export async function loadNativeControlContract(componentId) {
   if (!/^[a-z][a-z0-9-]*$/.test(componentId)) throw new Error(`Invalid component id: ${componentId}`);
   const root = process.cwd();
-  const canonicalRoot = discoverComponentRoots(root).get(componentId)?.root;
+  const canonicalRoot = discover(root).units.find(unit => unit.id === 'component:' + componentId)?.path;
   if (!canonicalRoot) throw new Error(`Unknown canonical component owner: ${componentId}`);
   const file = path.resolve(root, canonicalRoot, 'test', 'native-contract.mjs');
   const module = await import(pathToFileURL(file).href);

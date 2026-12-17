@@ -1,5 +1,5 @@
-@import '../../styles/tokens.css';
-@import '../../styles/motion.css';
+@import '@vyrnforge/web/styles/tokens.css';
+@import '#styles/motion.css';
 @layer vyrnforge.components {
   :where([data-vf-accordion-root]) {
     border: 1px solid var(--vf-color-border);

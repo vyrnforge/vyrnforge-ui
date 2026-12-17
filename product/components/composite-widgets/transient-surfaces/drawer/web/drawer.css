@@ -1,4 +1,4 @@
-@import '../dialog/dialog.css';
+@import '@vyrnforge/web/styles/dialog.css';
 @layer vyrnforge.components {
   :where([data-vf-drawer-root]) {
     border-radius: 0;

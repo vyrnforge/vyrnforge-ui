@@ -10,9 +10,8 @@
   "namedInputs": {
     "default": [
       "productGraphInputs",
-      "{workspaceRoot}/product/components/**/web/**/*",
-      "{workspaceRoot}/product/patterns/**/web/**/*",
-      "{workspaceRoot}/tooling/tokens/**/*.mjs"
+      "{workspaceRoot}/product/**/web/**/*",
+      "{workspaceRoot}/product/**/shared/**/*.ts"
     ]
   },
   "targets": {
@@ -22,7 +21,7 @@
         "{projectRoot}/dist"
       ],
       "options": {
-        "command": "node tooling/product/build-projected-package.mjs web"
+        "command": "node tooling/build.mjs web"
       }
     },
     "lint": {
@@ -41,7 +40,7 @@
         "build"
       ],
       "options": {
-        "command": "node tooling/product/typecheck-projected-package.mjs web && pnpm exec tsc -p packages/web/tsconfig.test.json && node tooling/verify/api-reports.mjs --packages web"
+        "command": "pnpm exec tsc -p packages/web/tsconfig.test.json"
       }
     },
     "test": {

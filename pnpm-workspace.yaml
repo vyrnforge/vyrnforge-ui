@@ -6,3 +6,8 @@ packages:
   - packages/angular
   - packages/vue
   - packages/elements
+  - tooling
+allowBuilds:
+  '@parcel/watcher': true
+  esbuild: true
+  nx: true

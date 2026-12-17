@@ -1,9 +1,9 @@
 import { createElement, forwardRef } from 'react';
 import type { ComponentPropsWithoutRef, MouseEvent, ReactNode, Ref } from 'react';
-import { Button } from '../button/index.js';
-import { Link } from '../link/index.js';
-import { SvgIcon } from '../icon/index.js';
-import { ToggleButton } from '../toggle-button/index.js';
+import { Button } from '@vyrnforge/react/button';
+import { Link } from '@vyrnforge/react/link';
+import { SvgIcon } from '@vyrnforge/react/icon';
+import { ToggleButton } from '@vyrnforge/react/toggle-button';
 
 export type ChipTone = 'neutral' | 'accent' | 'danger' | 'success' | 'warning' | 'info';
 export type ChipSize = 'sm' | 'md' | 'lg';

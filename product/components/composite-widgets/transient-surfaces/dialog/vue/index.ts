@@ -280,3 +280,5 @@ export const DialogClose = defineComponent({
       );
   },
 });
+
+export { dialogRootProps, dialogRootEmits, dialogOpenEmits, forwardDialogProps } from './root-contract.js';

@@ -1,6 +1,6 @@
 import { resolveNavigationIndex } from '@vyrnforge/core/collection-navigation';
 import { findTypeaheadMatch } from '@vyrnforge/core/typeahead-matching';
-import { matchingLocale } from '../../internal/matching-locale.js';
+import { matchingLocale } from '#internal/matching-locale.js';
 
 const H: typeof HTMLElement = globalThis.HTMLElement ?? (class {} as typeof HTMLElement);
 const rootMultiSelector = '[data-vf-multi-select-root],vf-multi-select';

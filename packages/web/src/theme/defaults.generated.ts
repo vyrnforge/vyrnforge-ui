@@ -1,4 +1,4 @@
-/* Generated from tooling/tokens/source.mjs. Do not edit directly. */
+/* Generated from product/foundations/design-tokens/source.mjs. Do not edit directly. */
 export const themeDefaults = {
   "light": {
     "--vf-color-accent-background": "#175e95",

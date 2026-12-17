@@ -7,7 +7,7 @@ import { moonIcon } from '@vyrnforge/icons/moon';
 import { sunIcon } from '@vyrnforge/icons/sun';
 import { Icon } from '@vyrnforge/react/icon';
 import { bindStudioConfiguration } from '../../../../../playground-config.mjs';
-import { resolveStudioConfiguration } from '../../../../../../../tooling/docs/studio-configuration.mjs';
+import { resolveStudioConfiguration } from '../../../../../build-support/studio-configuration.mjs';
 import switchStudio from '../../../../../../../product/components/interactive-controls/switch/docs/studio.json' with { type: 'json' };
 import { importLine, label, flag, attribute, markup, snippet, iconImports, measurementSpecimen } from './helpers.tsx';
 

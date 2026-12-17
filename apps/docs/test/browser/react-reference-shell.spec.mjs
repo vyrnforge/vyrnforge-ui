@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { test, expect } from '@playwright/test';
-import { compileFrameworkDocumentation, projectRenderedDocumentationCatalog } from '../../../../tooling/docs/framework-documentation.mjs';
+import { compileFrameworkDocumentation, projectRenderedDocumentationCatalog } from '../../build-support/framework-documentation.mjs';
 
 test('React navigation and search share the compiler-derived rendered catalog', async ({ page }) => {
   const manifest = JSON.parse(readFileSync('dist/docs/next/react/site-manifest.json', 'utf8'));

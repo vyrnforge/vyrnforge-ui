@@ -1,9 +1,10 @@
 import { defineConfig, devices } from '@playwright/test';
-import { discoverProductGraph } from './tooling/product/discover-product-graph.mjs';
+import { browserOwners as discoverBrowserOwners } from './tooling/testing/browser-owners.mjs';
 import { otherPortSpecGlobs } from './tooling/testing/browser-spec-scope.mjs';
 import { productBrowserSpecFilters } from './tooling/testing/browser-file-selection.mjs';
 
 const port = process.env.VF_COMPONENT_PORT || 'web';
+const baseURL = 'http://127.0.0.1:' + (process.env.VF_BROWSER_FIXTURE_PORT || 4173);
 const selectedComponents = new Set(
   (process.env.VF_COMPONENTS || '')
     .split(',')
@@ -16,7 +17,7 @@ const browserDeviceNames = {
   webkit: 'Desktop Safari',
 };
 
-const graph = discoverProductGraph();
+const graph = discoverBrowserOwners();
 const browserOwners = [...graph.components, ...graph.patterns];
 const patternHasPort = (owner) => owner.exampleReferences?.some((ref) => ref.evidence.port === port);
 const unsupportedComponentSpecs = browserOwners
@@ -53,13 +54,13 @@ export default defineConfig({
   timeout: 30_000,
   expect: { timeout: 5_000 },
   use: {
-    baseURL: 'http://127.0.0.1:4173',
+    baseURL,
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
   },
   webServer: {
-    command: 'node tooling/testing/prepare-browser-fixtures.mjs && node tooling/testing/browser-server.mjs',
-    url: 'http://127.0.0.1:4173',
+    command: 'node tooling/testing/browser-server.mjs --prepare',
+    url: baseURL,
     reuseExistingServer: !process.env.CI && process.env.VF_BROWSER_FRESH_SERVER !== 'true',
     timeout: 60_000,
   },

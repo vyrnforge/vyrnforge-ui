@@ -1,5 +1,5 @@
 import { defineComponent, h, onBeforeUnmount, onMounted, ref } from 'vue';
-import { MenuContent, MenuItem, MenuRoot, MenuTrigger } from '../menu/index.js';
+import { MenuContent, MenuItem, MenuRoot, MenuTrigger } from '@vyrnforge/vue/menu';
 import { navigationIntentForArrow, resolveNavigationIndex } from '@vyrnforge/core/collection-navigation';
 
 const rootSelector = '[data-vf-menubar-root]';

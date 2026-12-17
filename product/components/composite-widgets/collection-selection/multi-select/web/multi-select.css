@@ -1,5 +1,5 @@
-@import '../../styles/selection.css';
-@import '../tag-group/tag-group.css';
+@import '#styles/selection.css';
+@import '@vyrnforge/web/styles/tag-group.css';
 
 @layer vyrnforge.components {
   /* Inline collections keep their preferred width; native popovers must fit the viewport. */

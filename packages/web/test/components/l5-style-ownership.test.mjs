@@ -17,7 +17,7 @@ test('Public component styles independently resolve private shared family styles
     for (const id of ids) {
       const path = '../../../../product/components/composite-widgets/' + family + '/' + id + '/web/' + id + '.css';
       const source = await readFile(new URL(path, import.meta.url), 'utf8');
-      assert.ok(source.includes("'../../styles/" + shared + ".css'"), id + ' must explicitly import its shared CSS');
+      assert.ok(source.includes("'#styles/" + shared + ".css'"), id + ' must explicitly import its shared CSS');
       for (const other of ids.filter((candidate) => candidate !== id)) {
         assert.ok(!source.includes('data-vf-' + other + '-'), id + ' must not own ' + other + ' selectors');
       }

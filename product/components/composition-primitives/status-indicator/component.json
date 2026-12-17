@@ -1,7 +1,8 @@
 {
   "id": "status-indicator",
-  "name": "Status Indicator",
-  "documentation": {
-    "group": "overlays-feedback"
-  }
+  "publish": [
+    "web",
+    "react"
+  ],
+  "title": "Status Indicator"
 }

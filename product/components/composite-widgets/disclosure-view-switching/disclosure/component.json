@@ -1,3 +1,10 @@
 {
-  "documentation": { "group": "content-disclosure" }
+  "id": "disclosure",
+  "publish": [
+    "web",
+    "elements",
+    "react",
+    "angular",
+    "vue"
+  ]
 }

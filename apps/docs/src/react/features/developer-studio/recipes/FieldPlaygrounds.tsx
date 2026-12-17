@@ -7,7 +7,7 @@ import { userIcon } from '@vyrnforge/icons/user';
 import { Flow } from '@vyrnforge/react/layout';
 import { Text } from '@vyrnforge/react/text';
 import { bindStudioConfiguration } from '../../../../../playground-config.mjs';
-import { resolveStudioConfiguration } from '../../../../../../../tooling/docs/studio-configuration.mjs';
+import { resolveStudioConfiguration } from '../../../../../build-support/studio-configuration.mjs';
 import inputStudio from '../../../../../../../product/components/interactive-controls/input/docs/studio.json' with { type: 'json' };
 import textareaStudio from '../../../../../../../product/components/interactive-controls/textarea/docs/studio.json' with { type: 'json' };
 import textFieldStudio from '../../../../../../../product/components/composite-widgets/compound-fields/text-field/docs/studio.json' with { type: 'json' };

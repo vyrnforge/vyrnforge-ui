@@ -1,7 +1,7 @@
 import { mkdir, writeFile, copyFile, readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
-import { discoverProductGraph } from '../../tooling/product/discover-product-graph.mjs';
-import { documentationFrameworks } from '../../tooling/docs/framework-documentation.mjs';
+import { discoverProductGraph } from './build-support/product-documentation.mjs';
+import { documentationFrameworks } from './build-support/framework-documentation.mjs';
 import { emptyPublicMeasurements, validatePublicMeasurements } from './public-insights-data.mjs';
 import { readPublicMeasurements, primaryBundleObservation } from './component-insights.mjs';
 import { scenarioLabel, statusLabel, outputBytes, readableBytes, groupLabel } from './component-insights-analysis.mjs';

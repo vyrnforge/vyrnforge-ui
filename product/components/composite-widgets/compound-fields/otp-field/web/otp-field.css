@@ -1,4 +1,4 @@
-@import '../input/input.css';
+@import '@vyrnforge/web/styles/input.css';
 
 @layer vyrnforge.components {
   [data-vf-otp-field-root] {

@@ -1,0 +1,8 @@
+{
+  "dependencies": [
+    "input",
+    "text-field",
+    "button",
+    "icon"
+  ]
+}

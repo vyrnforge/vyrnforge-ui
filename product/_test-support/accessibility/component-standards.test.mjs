@@ -3,15 +3,15 @@ import assert from 'node:assert/strict';
 import { loadComponentStandards, summarizeComponentStandards, unresolvedComponentStandard, validateComponentStandard } from './component-standards.mjs';
 
 test('every public component is classified and composite widgets own their records', async () => {
-  const { discovery, standards } = await loadComponentStandards();
-  assert.equal(standards.length, discovery.components.length);
-  assert.equal(new Set(standards.map((entry) => entry.component)).size, discovery.components.length);
+  const { components, standards } = await loadComponentStandards();
+  assert.equal(standards.length, components.length);
+  assert.equal(new Set(standards.map((entry) => entry.component)).size, components.length);
   const summary = summarizeComponentStandards(standards);
   assert.equal(summary.mapped + summary.reviewRequired, summary.total);
   assert.ok(summary.mapped > 0);
 
   // Reuse the exact same inventory snapshot for the owner-specific checks.
-  const composites = discovery.components.filter((entry) => entry.facets?.root?.startsWith('product/components/composite-widgets/'));
+  const composites = components.filter((entry) => entry.path.startsWith('product/components/composite-widgets/'));
   assert.equal(composites.length, 35);
   for (const entry of composites) {
     const standard = standards.find((item) => item.component === entry.unitId);

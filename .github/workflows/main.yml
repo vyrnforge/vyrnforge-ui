@@ -5,10 +5,6 @@ on:
     branches: [main]
   workflow_dispatch:
 
-# Bump only when prior main successes no longer prove cumulative assurance.
-env:
-  VF_MAIN_BASELINE_EPOCH: '3'
-
 permissions:
   contents: read
 
@@ -17,68 +13,8 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  baseline:
-    name: validated-main-baseline
+  validation:
     if: github.ref == 'refs/heads/main'
-    runs-on: ubuntu-24.04
-    timeout-minutes: 5
-    permissions:
-      contents: read
-      actions: read
-      pull-requests: read
-    outputs:
-      base_sha: ${{ steps.resolve.outputs.base_sha }}
-      reuse: ${{ steps.reuse.outputs.reuse }}
-      receipt_run: ${{ steps.reuse.outputs.receipt_run }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          fetch-depth: 0
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
-        with:
-          node-version-file: .node-version
-          package-manager-cache: false
-      - name: Resolve last successful ancestor of main
-        id: resolve
-        if: github.event_name != 'workflow_dispatch'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: node tooling/impact/main-baseline.mjs
-      - name: Resolve reusable exact integration evidence
-        id: reuse
-        if: github.event_name == 'push' && steps.resolve.outputs.base_sha != ''
-        env:
-          GH_TOKEN: ${{ github.token }}
-          VALIDATED_BASE: ${{ steps.resolve.outputs.base_sha }}
-        run: node tooling/validation/main-reuse.mjs
-
-  targeted-validation:
-    needs: baseline
-    uses: ./.github/workflows/_targeted-validation.yml
+    uses: ./.github/workflows/_broad-validation.yml
     with:
       mode: main
-      base_sha: ${{ needs.baseline.outputs.base_sha || github.sha }}
-      force_broad: ${{ github.event_name == 'workflow_dispatch' || needs.baseline.outputs.base_sha == '' }}
-      head_sha: ${{ github.sha }}
-      artifact_suffix: main-${{ github.sha }}
-      retention_days: 14
-      upload_docs_artifact: true
-      reuse_admitted_evidence: ${{ needs.baseline.outputs.reuse == 'true' }}
-      receipt_run: ${{ needs.baseline.outputs.receipt_run }}
-
-  main-gate:
-    name: main-integration
-    if: always()
-    needs: targeted-validation
-    runs-on: ubuntu-24.04
-    timeout-minutes: 5
-    steps:
-      - name: Require targeted validation
-        env:
-          TARGETED_VALIDATION: ${{ needs.targeted-validation.result }}
-        run: |
-          if [ "$TARGETED_VALIDATION" != "success" ]; then
-            echo "Targeted validation did not succeed: $TARGETED_VALIDATION" >&2
-            exit 1
-          fi
-          echo "All selected VyrnForge Main evidence passed."

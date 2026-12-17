@@ -270,7 +270,29 @@
     "@angular/core": ">=22.0.0 <23"
   },
   "scripts": {
-    "build": "ng-packagr -p ng-package.json --config tsconfig.lib.json && node ../../tooling/packaging/normalize-angular-apf-output.mjs"
+    "build": "node ../../tooling/build.mjs angular"
   },
-  "module": "./dist/fesm2022/vyrnforge-angular.mjs"
+  "module": "./dist/fesm2022/vyrnforge-angular.mjs",
+  "vyrnforge": {
+    "role": "framework-port",
+    "capabilities": {
+      "browser": true,
+      "ssr": true
+    }
+  },
+  "tooling": {
+    "projection": {
+      "component": "{id}/src",
+      "foundation": "{id}/src"
+    },
+    "output": {
+      "js": "dist/fesm2022/vyrnforge-angular-{id}.mjs",
+      "types": "dist/types/vyrnforge-angular-{id}.d.ts"
+    },
+    "conditions": {
+      "import": "js",
+      "types": "types",
+      "default": "js"
+    }
+  }
 }

@@ -11,7 +11,7 @@ import { buttonPlayground, checkboxPlayground, radioPlayground, switchPlayground
 
 import * as adapters from '../../src/react/features/developer-studio/recipes/index.ts';
 import { collectStudioRecipes, hasStudioRecipe, resolveStudioAdapter } from '../../src/react/features/developer-studio/recipe-registry.ts';
-import { compileFrameworkDocumentation } from '../../../../tooling/docs/framework-documentation.mjs';
+import { compileFrameworkDocumentation } from '../../build-support/framework-documentation.mjs';
 import { paginationDefaults, pageWindow, validPageDraft, resultPageCount } from '../../../../product/components/composite-widgets/content-navigation/pagination/examples/basic/pagination-demo.tsx';
 
 it('Discovers every executable recipe by its declared product identity', () => {
@@ -187,13 +187,14 @@ it('Generated playground examples typecheck and bundle against installed public 
     target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext,
     moduleResolution: ts.ModuleResolutionKind.Bundler, esModuleInterop: true };
   const host = ts.createCompilerHost(options);
+  const lookup = name => generated.get(path.normalize(name));
   const read = host.readFile.bind(host);
   const exists = host.fileExists.bind(host);
   const get = host.getSourceFile.bind(host);
-  host.fileExists = name => generated.has(name) || exists(name);
-  host.readFile = name => generated.get(name) ?? read(name);
-  host.getSourceFile = (name, version, ...args) => generated.has(name)
-    ? ts.createSourceFile(name, generated.get(name), version, true, ts.ScriptKind.TSX)
+  host.fileExists = name => lookup(name) !== undefined || exists(name);
+  host.readFile = name => lookup(name) ?? read(name);
+  host.getSourceFile = (name, version, ...args) => lookup(name) !== undefined
+    ? ts.createSourceFile(name, lookup(name), version, true, ts.ScriptKind.TSX)
     : get(name, version, ...args);
   const program = ts.createProgram([...generated.keys()], options, host);
   const diagnostics = ts.getPreEmitDiagnostics(program);

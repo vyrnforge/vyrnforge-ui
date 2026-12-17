@@ -10,7 +10,7 @@ import { Progress } from '@vyrnforge/react/progress';
 import { Flow } from '@vyrnforge/react/layout';
 import { Text } from '@vyrnforge/react/text';
 import { bindStudioConfiguration } from '../../../../../playground-config.mjs';
-import { resolveStudioConfiguration } from '../../../../../../../tooling/docs/studio-configuration.mjs';
+import { resolveStudioConfiguration } from '../../../../../build-support/studio-configuration.mjs';
 import loadingStudio from '../../../../../../../product/patterns/loading/docs/studio.json' with { type: 'json' };
 import skeletonStudio from '../../../../../../../product/components/composition-primitives/skeleton/docs/studio.json' with { type: 'json' };
 import progressStudio from '../../../../../../../product/components/composition-primitives/progress/docs/studio.json' with { type: 'json' };

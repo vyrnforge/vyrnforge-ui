@@ -14,13 +14,13 @@ test('selection-family component styles compose one private shared stylesheet', 
     readComponent('multi-select'),
   ]);
 
-  const sharedImport = /^@import\s+(['"])\.\.\/\.\.\/styles\/selection\.css\1;$/;
+  const sharedImport = /^@import\s+(['"])#styles\/selection\.css\1;$/;
   assert.match(listbox.trim(), sharedImport);
-  assert.match(select, /@import\s+(['"])\.\.\/\.\.\/styles\/selection\.css\1;/);
+  assert.match(select, /@import\s+(['"])#styles\/selection\.css\1;/);
   assert.match(select, /\[data-vf-select-content\]\[popover\]/);
   assert.match(select, /:not\(:popover-open\)/);
-  assert.match(combobox, /@import\s+(['"])\.\.\/\.\.\/styles\/selection\.css\1;/);
-  assert.match(multiSelect, /@import\s+(['"])\.\.\/\.\.\/styles\/selection\.css\1;/);
+  assert.match(combobox, /@import\s+(['"])#styles\/selection\.css\1;/);
+  assert.match(multiSelect, /@import\s+(['"])#styles\/selection\.css\1;/);
 
   assert.match(shared, /:where\(\s*\[data-vf-select-content\]\[popover\],\s*\[data-vf-combobox-content\]\[popover\],\s*\[data-vf-multi-select-content\]\[popover\]\s*\)\s*\{/);
   assert.doesNotMatch(multiSelect, /position: fixed;|max-inline-size:|max-block-size:|overflow: auto;/);
