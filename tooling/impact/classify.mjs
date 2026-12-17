@@ -39,6 +39,7 @@ import {
 } from './helpers.mjs';
 import { findBrowserSupportOwners, isolatedSsrProjects } from './test-support.mjs';
 import { browserExecution } from './execution-policy.mjs';
+import { selectIndependentLeafProfile } from './leaf-evidence.mjs';
 
 export function createSemanticImpact(paths, options = {}) {
   const mode = options.mode ?? 'pr';
@@ -65,7 +66,7 @@ export function createSemanticImpact(paths, options = {}) {
   if (broadModes.has(mode) || options.forceBroad) {
     broaden(state, discovery, options.forceBroad ? 'No trustworthy successful main ancestor; broad recovery is required' : `${mode} is an explicit broad safety-net tier`);
     selectReferencedPatternEvidence(state, discovery, paths);
-    return finishImpact(paths, mode, discovery, state);
+    return finishImpact(paths, mode, discovery, state, options.modifiedPaths);
   }
 
   // Only modified, compiler-owned leaf witnesses may bypass runtime evidence.
@@ -79,10 +80,10 @@ export function createSemanticImpact(paths, options = {}) {
       for (const project of projects) {
         addReason(state.reasons, 'typecheck:' + project, 'modified independent compiler-owned type witness; runtime evidence is not applicable');
       }
-      return finishImpact(paths, mode, discovery, state);
+      return finishImpact(paths, mode, discovery, state, options.modifiedPaths);
     }
     broaden(state, discovery, 'new, deleted, mixed or unproven type witness change requires broad assurance');
-    return finishImpact(paths, mode, discovery, state);
+    return finishImpact(paths, mode, discovery, state, options.modifiedPaths);
   }
 
   const ssrOnlyPackages = isolatedSsrProjects(discovery, paths);
@@ -92,7 +93,7 @@ export function createSemanticImpact(paths, options = {}) {
       state.packages.add(port);
       addReason(state.reasons, 'package:' + port, 'proven isolated SSR evidence consumer; execute explicit package and product conformance tests');
     }
-    return finishImpact(paths, mode, discovery, state);
+    return finishImpact(paths, mode, discovery, state, options.modifiedPaths);
   }
 
   const isolatedDocsToolingRetirement = paths.length > 0 &&
@@ -100,7 +101,7 @@ export function createSemanticImpact(paths, options = {}) {
     paths.some(file => !repositoryFileExists(file));
   for (const filePath of paths) classifyPath(state, discovery, filePath, isolatedDocsToolingRetirement);
   selectReferencedPatternEvidence(state, discovery, paths);
-  return finishImpact(paths, mode, discovery, state);
+  return finishImpact(paths, mode, discovery, state, options.modifiedPaths);
 }
 
 const reactTypeWitness = /^packages\/react\/test\/components\/(?:[\w-]+\/)*api\.types\.ts$/;
@@ -526,7 +527,7 @@ const buildIndependentDocsTests = new Set([
   'apps/docs/src/react/features/developer-studio/state/configuration.test.mjs',
 ]);
 
-function finishImpact(paths, mode, discovery, state) {
+function finishImpact(paths, mode, discovery, state, modifiedPaths) {
   // Independent leaf evidence can compose across documentation and product
   // owners without becoming a runtime change. Helpers and unknown paths do not
   // qualify. Deletions retain broad collection and never authorize promotion.
@@ -574,9 +575,17 @@ function finishImpact(paths, mode, discovery, state) {
   // Source/helper changes may affect multiple tooling owners; run the one
   // complete tooling project rather than a collection of overlapping jobs.
   // Otherwise preserve the impact sentinel and add only selected evidence.
+  const packageTestFiles = isolatedPackageTestFiles(paths, state);
+  const independentLeafProfile = selectIndependentLeafProfile({
+    paths, modifiedPaths, packageTestFiles, repositoryWide: state.repositoryWide, mode,
+    fileExists: repositoryFileExists,
+    readJson: file => JSON.parse(readFileSync(new URL('../../' + file, import.meta.url), 'utf8')),
+  });
+  if (independentLeafProfile) addReason(state.reasons, 'evidence:architecture',
+    'Git-proven independent leaf retains repository contracts; unrelated planner regression is not applicable');
   const toolingSourceChanged = paths.some((file) => file.startsWith('tooling/') && !toolingTestPattern.test(file));
   const toolingTestMissing = paths.some(file => toolingTestPattern.test(file) && !repositoryFileExists(file));
-  const toolingTestFiles = state.repositoryWide || toolingSourceChanged || toolingTestMissing || paths.includes('.github/workflows/ci.yml') ? null : [...new Set([
+  const toolingTestFiles = state.repositoryWide || toolingSourceChanged || toolingTestMissing || paths.includes('.github/workflows/ci.yml') ? null : independentLeafProfile ? [] : [...new Set([
     'tooling/impact/',
     ...paths.filter((file) => toolingTestPattern.test(file)),
     ...(docsRequired ? ['tooling/docs/framework-documentation.test.mjs'] : []),
@@ -602,7 +611,8 @@ function finishImpact(paths, mode, discovery, state) {
     browserSpecFiles,
     ssrOnlyPackages: state.ssrOnlyPackages,
     typeOnlyProjects: state.typeOnlyProjects,
-    packageTestFiles: isolatedPackageTestFiles(paths, state),
+    packageTestFiles,
+    independentLeafProfile,
     docsBrowserFiles,
     docsSourceTestFiles,
     packageArtifactPackages,
