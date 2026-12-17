@@ -92,7 +92,7 @@ test('isolated package test reuse requires a matching receipt and complete produ
     f => { f.plan.changedPaths.push(f.plan.changedPaths[0]); },
     f => { f.plan.packageTestFiles.react = ['packages/vue/test/button.test.mjs']; },
     f => { f.plan.changedPaths.push('packages/react/test/helper.mjs'); },
-    f => { f.plan.componentLintOnly = true; },
+    f => { f.plan.selectors.componentLintOnly = true; },
     f => { f.plan.ssrOnlyPackages = ['react']; },
     f => { f.receipt.compilerEnvironment = null; },
     f => { f.environment = { ...f.environment, node: 'v25.0.0' }; },

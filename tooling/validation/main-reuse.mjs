@@ -14,7 +14,7 @@ import { changedPathsFromGit, modifiedPathsFromGit } from '../impact/git-changes
 // repository-wide inputs, or the cumulative recovery interval. Product
 // and docs code may be reused only through exact full tree equivalence.
 export function isolatedPackageEvidence(plan) {
-  if (plan.componentLintOnly || plan.ssrOnlyPackages || plan.typeOnlyProjects) return false;
+  if (plan.selectors.componentLintOnly || plan.ssrOnlyPackages || plan.typeOnlyProjects) return false;
   const scope = plan.packageTestFiles;
   if (!scope || typeof scope !== 'object' || Array.isArray(scope)) return false;
   const entries = Object.entries(scope);
