@@ -155,3 +155,40 @@ test('ColorPicker reset restores native color, clears invalid draft, and reconci
   await expect(color).toHaveValue('#aabbcc');
   if (managed) await expect(body).toHaveAttribute('data-color-value-count', '2');
 });
+
+test('ColorPicker keeps hexadecimal editing LTR in an RTL layout without changing the value', async ({ page }, testInfo) => {
+  await page.goto(`/components/color-picker/${port}.html`);
+  if (port !== 'web') await expect(page.locator('body')).toHaveAttribute('data-color-ready', 'true');
+  const root = page.locator('#root');
+  const text = page.locator('#text');
+  const color = page.locator('#color');
+  const swatch = page.locator('#swatch');
+  await page.locator('html').evaluate((element) => {
+    element.dir = 'rtl';
+    element.dataset.vfTheme = 'dark';
+    element.dataset.vfDensity = 'compact';
+  });
+  await expect(root).toHaveCSS('direction', 'rtl');
+  await expect(text).toHaveCSS('direction', 'ltr');
+  await text.fill('#abcdef');
+  await expect(color).toHaveValue('#abcdef');
+  await expect(swatch).toHaveCSS('background-color', 'rgb(171, 205, 239)');
+  await text.press('Home');
+  await expect(text).toHaveJSProperty('selectionStart', 0);
+  await text.press('ArrowRight');
+  await expect(text).toHaveJSProperty('selectionStart', 1);
+  await text.press('End');
+  await expect(text).toHaveJSProperty('selectionStart', 7);
+  await root.screenshot({ path: testInfo.outputPath('color-picker-rtl-hex.png'), animations: 'disabled' });
+  await text.fill('#ab');
+  await text.blur();
+  await expect(text).toHaveValue('#ab');
+  await expect(color).toHaveValue('#abcdef');
+  await expect(swatch).toHaveCSS('background-color', 'rgb(171, 205, 239)');
+  // Explicit native direction is an author override, not a state owned by the widget.
+  await text.evaluate((element) => element.setAttribute('dir', 'rtl'));
+  await expect(text).toHaveCSS('direction', 'rtl');
+  await text.evaluate((element) => element.removeAttribute('dir'));
+  await expect(text).toHaveCSS('direction', 'ltr');
+  await expect(root).toHaveCSS('direction', 'rtl');
+});
