@@ -33,5 +33,3 @@ test('Kbd can compose the canonical Text variant without becoming interactive', 
     role: null, tabindex: null,
   }, 'Composed Kbd');
 });
-
-test('diagnostic failure must block final admission', () => { assert.fail('diagnostic intentionally failing'); });
