@@ -18,3 +18,21 @@ export function coLocateDocsEvidence(plan) {
     s.docsBrowserRequired === false && s.docsDeployRequired === false && Array.isArray(plan.docsSourceTestFiles) &&
     ['componentsRequired', 'packageArtifactsRequired', 'browserRequired', 'releaseRequired'].every(key => s[key] === false);
 }
+
+// The plan runner can finish the summary only when every required lane is
+// already executed there. Independent admission still recomputes the plan.
+export function coLocatePrSummary(plan) {
+  if (!['pr', 'merge-group'].includes(plan.mode) || plan.repositoryWide !== false) return false;
+  const s = plan.selectors;
+  if (['packageArtifactsRequired', 'browserRequired', 'releaseRequired', 'docsBuildRequired',
+    'docsBrowserRequired', 'docsDeployRequired'].some(key => s[key] !== false)) return false;
+  if (coLocateDocsEvidence(plan)) return true;
+  if (s.docsRequired !== false || plan.ssrOnlyPackages !== null || s.componentLintOnly !== false) return false;
+  if (s.componentsRequired === false) return plan.typeOnlyProjects === null && plan.packageTestFiles === null;
+  if (s.componentsRequired !== true) return false;
+  const compiler = Array.isArray(plan.typeOnlyProjects) && plan.typeOnlyProjects.length > 0 && plan.packageTestFiles === null;
+  const tests = plan.typeOnlyProjects === null && plan.packageTestFiles !== null &&
+    typeof plan.packageTestFiles === 'object' && !Array.isArray(plan.packageTestFiles) &&
+    Object.keys(plan.packageTestFiles).length > 0;
+  return compiler || tests;
+}

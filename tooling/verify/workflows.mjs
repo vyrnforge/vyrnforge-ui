@@ -73,7 +73,14 @@ requireText(sources.pr, 'github.sha', 'PR validation must provide a head SHA');
 // Single admission verifies policy, selected evidence and candidate identity.
 // Only pr-admission remains required; legacy status jobs are forbidden.
 verifyPrAdmissionWorkflow(sources.pr);
-requireText(sources.targeted, 'summary_artifact_id: ${{ steps.upload-summary.outputs.artifact-id }}', 'admission must consume the immutable summary artifact');
+requireText(sources.targeted, 'summary_artifact_id: ${{ steps.upload-summary.outputs.artifact-id }}', 'parallel admission must consume the immutable summary artifact');
+requireText(sources.targeted, 'summary_artifact_id: ${{ steps.upload-colocated-summary.outputs.artifact-id }}', 'runner-local admission must consume the immutable summary artifact');
+requireText(sources.targeted, 'value: ${{ jobs.plan.outputs.summary_artifact_id || jobs.selected-evidence.outputs.summary_artifact_id }}', 'admission must consume the producing summary ID');
+requireText(sources.targeted, "if: always() && !(needs.plan.result == 'success' && needs.plan.outputs.summary_colocated == 'true' && needs.plan.outputs.summary_artifact_id != '')", 'parallel summary can be skipped only after successful runner-local summary upload');
+requireText(sources.targeted, "VF_RESULT_REPOSITORY: ${{ steps.repository-result.outputs.result || 'failure' }}", 'runner-local repository proof must fail closed');
+requireText(sources.targeted, "steps.compiler-result.outputs.result || 'failure'", 'runner-local compiler proof must fail closed');
+requireText(sources.targeted, "steps.package-result.outputs.result || 'failure'", 'runner-local package proof must fail closed');
+requireText(sources.targeted, "steps.docs-result.outputs.result || 'failure'", 'runner-local documentation proof must fail closed');
 
 requireText(sources.main, 'push:', 'Main validation must run on push');
 requireText(sources.main, 'branches: [main]', 'Main validation must target the main branch');
