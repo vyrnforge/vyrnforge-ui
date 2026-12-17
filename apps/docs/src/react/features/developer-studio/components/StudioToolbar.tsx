@@ -46,9 +46,9 @@ function EnvironmentControls({ adapter, developerStudio, omitQuick = false }: { 
       onChange={event => legacyDirection ? update('direction', event.currentTarget.value) : env.setPreviewDirection(event.currentTarget.value as PreviewDirection)}>
       {!legacyDirection && <option value="inherit">Page direction</option>}<option value="ltr">Left to right</option><option value="rtl">Right to left</option>
     </NativeSelect>}
-    {developerStudio && <NativeSelect aria-label="Preview density" value={env.previewDensity} disabled={!env.ready} onChange={event => env.setPreviewDensity(event.currentTarget.value as PreviewDensity)}>
+    <NativeSelect aria-label="Preview density" value={env.previewDensity} disabled={!env.ready} onChange={event => env.setPreviewDensity(event.currentTarget.value as PreviewDensity)}>
       <option value="inherit">Page density</option><option value="comfortable">Comfortable</option><option value="compact">Compact</option>
-    </NativeSelect>}
+    </NativeSelect>
   </Flow>;
 }
 

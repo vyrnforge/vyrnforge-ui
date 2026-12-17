@@ -156,7 +156,7 @@ test('ColorPicker reset restores native color, clears invalid draft, and reconci
   if (managed) await expect(body).toHaveAttribute('data-color-value-count', '2');
 });
 
-test('ColorPicker keeps hexadecimal editing LTR in an RTL layout without changing the value', async ({ page }, testInfo) => {
+test('ColorPicker keeps hex editing LTR in RTL without changing the value', async ({ page }, testInfo) => {
   await page.goto(`/components/color-picker/${port}.html`);
   if (port !== 'web') await expect(page.locator('body')).toHaveAttribute('data-color-ready', 'true');
   const root = page.locator('#root');
