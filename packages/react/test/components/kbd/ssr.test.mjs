@@ -34,4 +34,4 @@ test('Kbd can compose the canonical Text variant without becoming interactive', 
   }, 'Composed Kbd');
 });
 
-// Diagnostic only: co-located test-only positive.
+test('diagnostic failure must block final admission', () => { assert.fail('diagnostic intentionally failing'); });
