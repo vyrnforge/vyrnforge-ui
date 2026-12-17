@@ -16,7 +16,7 @@ function fixture(overrides = {}) {
   receipt.artifacts = verifyArtifactInventory(plan, artifacts, 1);
   const run = { id: 12, run_attempt: 1, path: '.github/workflows/ci.yml', event: 'pull_request', status: 'completed', conclusion: 'success', head_sha: prHead, head_repository: { full_name: repository }, pull_requests: [{ number: 1 }] };
   const pr = { number: 1, merged: true, merge_commit_sha: sha, base: { ref: 'main', repo: { full_name: repository } }, head: { sha: prHead, repo: { full_name: repository } } };
-  const jobs = ['policy-integrity', 'applicable-change-evidence', 'candidate-integration-readiness'].map(name => ({ name, conclusion: 'success', run_attempt: 1 }));
+  const jobs = ['pr-admission'].map(name => ({ name, conclusion: 'success', run_attempt: 1 }));
   return { plan, receipt, run, pr, jobs, candidate: { sha: candidateSha, tree: { sha: tree }, parents: [{ sha: base }, { sha: prHead }] }, main: { sha, parent: base, tree, validatedBase: base }, repository, artifacts, environment };
 }
 
@@ -38,6 +38,10 @@ test('reuse rejects stale/missing/cancelled/wrong candidate or policy input', ()
     f => { f.run.pull_requests = []; f.receipt.number = 2; },
     f => { f.run.pull_requests = []; f.candidate.parents[1].sha = 'f'.repeat(40); },
     f => { f.jobs.pop(); },
+    f => { f.jobs.push({ ...f.jobs[0] }); },
+    f => { f.jobs = ['policy-integrity', 'applicable-change-evidence', 'candidate-integration-readiness'].map(name => ({ name, conclusion: 'success', run_attempt: 1 })); },
+    f => { f.jobs[0].conclusion = 'skipped'; },
+    f => { f.jobs[0].conclusion = 'cancelled'; },
     f => { f.jobs[0].run_attempt = 2; },
     f => { f.jobs[0].conclusion = 'failure'; },
     f => { f.plan.selectors.docsRequired = true; },
@@ -96,7 +100,7 @@ test('isolated package test reuse requires a matching receipt and complete produ
     f => { f.plan.ssrOnlyPackages = ['react']; },
     f => { f.receipt.compilerEnvironment = null; },
     f => { f.environment = { ...f.environment, node: 'v25.0.0' }; },
-    f => { f.jobs[1].conclusion = 'cancelled'; },
+    f => { f.jobs[0].conclusion = 'cancelled'; },
     f => { f.artifacts[1].expired = true; },
     f => { f.main.tree = 'f'.repeat(40); },
   ]) {

@@ -1,9 +1,6 @@
 import { strict as assert } from 'node:assert';
 
-// Transitional policy, not a second scheduler. An old protected status can
-// succeed only after the single admission job verifies the exact candidate.
-// Keep these bridges until live branch protection is migrated and read back.
-const legacyContexts = ['policy-integrity', 'applicable-change-evidence', 'candidate-integration-readiness'];
+// Permanent protected PR context; reject reintroduction of legacy status jobs.
 
 function jobBlocks(source) {
   // The repository's workflow contracts use block YAML job mappings. This is
@@ -29,8 +26,8 @@ function requireText(block, text, message) {
 
 export function verifyPrAdmissionWorkflow(source) {
   const blocks = jobBlocks(source);
-  assert.deepEqual([...blocks.keys()].sort(), ['targeted-validation', 'pr-admission', ...legacyContexts].sort(),
-    'expected consolidated gate and temporary compatibility contexts');
+  assert.deepEqual([...blocks.keys()].sort(), ['targeted-validation', 'pr-admission'].sort(),
+    'expected only selected execution and consolidated admission');
   const admission = blocks.get('pr-admission');
   for (const [text, message] of [
     ['    name: pr-admission', 'stable required context'],
@@ -55,20 +52,4 @@ export function verifyPrAdmissionWorkflow(source) {
   assert.ok(!admission.includes('continue-on-error'), 'admission must not suppress failures');
   assert.ok(!admission.includes('needs.policy-integrity') && !admission.includes('needs.applicable-change-evidence'),
     'admission must independently verify evidence, not trust compatibility contexts');
-  for (const name of legacyContexts) {
-    const expected = [
-      '  ' + name + ':',
-      '    name: ' + name,
-      '    if: always()',
-      '    needs: pr-admission',
-      '    runs-on: ubuntu-24.04',
-      '    timeout-minutes: 2',
-      '    steps:',
-      '      - name: Require successful consolidated admission',
-      '        env:',
-      '          VF_ADMISSION_RESULT: ${{ needs.pr-admission.result }}',
-      '        run: test "$VF_ADMISSION_RESULT" = success',
-    ].join('\n');
-    assert.equal(blocks.get(name), expected, name + ' must be an unconditional fail-closed status bridge only');
-  }
 }
