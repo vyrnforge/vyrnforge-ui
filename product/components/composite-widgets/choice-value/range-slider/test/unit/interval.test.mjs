@@ -25,3 +25,7 @@ test('endpoint requests never cross or mutate the committed interval', () => {
 });
 
 // CI diagnostic: component source-level test selection.
+
+test('diagnostic failure must block admission', () => {
+  assert.fail('diagnostic intentionally failing');
+});
