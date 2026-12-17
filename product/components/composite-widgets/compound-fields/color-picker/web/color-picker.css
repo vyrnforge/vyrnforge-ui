@@ -27,6 +27,11 @@
     border-color: var(--vf-editor-border-color, var(--vf-color-border-required));
     font-variant-numeric: tabular-nums;
   }
+  /* Hexadecimal syntax is LTR even when its surrounding field layout is RTL.
+     Preserve an explicitly authored native direction and ordinary cascade overrides. */
+  :where([data-vf-color-picker-text]:not([dir])) {
+    direction: ltr;
+  }
   :where([data-vf-color-picker-input], [data-vf-color-picker-text]):focus-visible {
     outline: 2px solid var(--vf-color-focus-ring);
     outline-offset: 2px;
