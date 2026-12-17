@@ -33,6 +33,3 @@ test('Kbd can compose the canonical Text variant without becoming interactive', 
     role: null, tabindex: null,
   }, 'Composed Kbd');
 });
-
-// Negative diagnostic; never merge.
-test('intentional single prepared runner rejection', () => assert.fail('diagnostic failure'));
