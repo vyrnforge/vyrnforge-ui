@@ -71,12 +71,12 @@ export function verifyReusable({ plan, receipt, run, pr, jobs, candidate, main, 
   assert.deepEqual(candidate.parents.map(parent => parent.sha), [main.parent, pr.head.sha]);
   assert.equal(receipt.planFingerprint, planFingerprint(plan));
   assert.deepEqual(receipt.artifacts, verifyArtifactInventory(plan, artifacts, run.run_attempt), 'retained artifact provenance mismatch');
-  for (const name of ['policy-integrity', 'applicable-change-evidence', 'candidate-integration-readiness']) {
-    const match = jobs.filter(job => job.name === name);
-    assert.equal(match.length, 1, 'missing or ambiguous admission check: ' + name);
-    assert.equal(match[0].conclusion, 'success', 'failed admission: ' + name);
-    assert.equal(match[0].run_attempt, run.run_attempt, 'stale admission attempt');
-  }
+  // Schema-1 receipts from earlier runs remain reusable only if the actual
+  // consolidated admission already ran. Legacy-only runs recover independently.
+  const admission = jobs.filter(job => job.name === 'pr-admission');
+  assert.equal(admission.length, 1, 'missing or ambiguous pr-admission');
+  assert.equal(admission[0].conclusion, 'success', 'failed pr-admission');
+  assert.equal(admission[0].run_attempt, run.run_attempt, 'stale admission attempt');
   return true;
 }
 if (fileURLToPath(import.meta.url) === process.argv[1]) {

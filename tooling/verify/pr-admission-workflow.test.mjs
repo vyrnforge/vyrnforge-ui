@@ -5,7 +5,7 @@ import { verifyPrAdmissionWorkflow } from './pr-admission-workflow.mjs';
 
 const workflow = readFileSync(new URL('../../.github/workflows/ci.yml', import.meta.url), 'utf8');
 
-test('single PR admission preserves all three temporary protected contexts', () => {
+test('single PR admission has no legacy protected contexts', () => {
   assert.doesNotThrow(() => verifyPrAdmissionWorkflow(workflow));
 });
 
@@ -22,17 +22,10 @@ test('missing candidate evidence, stale-plan protection or receipt fails the pol
   }
 });
 
-test('legacy status bridges reject omitted admission dependency, skipped or synthetic success', () => {
-  for (const text of [
-    '    needs: pr-admission',
-    '    if: always()\n    needs: pr-admission',
-    '        run: test "$VF_ADMISSION_RESULT" = success',
-    '          VF_ADMISSION_RESULT: ${{ needs.pr-admission.result }}',
-  ]) {
-    assert.ok(workflow.includes(text));
-    assert.throws(() => verifyPrAdmissionWorkflow(workflow.replace(text, '        run: echo success')));
+test('legacy or extra gate jobs cannot be reintroduced', () => {
+  for (const name of ['policy-integrity', 'applicable-change-evidence', 'candidate-integration-readiness', 'alternate-gate']) {
+    assert.throws(() => verifyPrAdmissionWorkflow(workflow + '\n  ' + name + ':\n    needs: pr-admission\n'));
   }
-  assert.throws(() => verifyPrAdmissionWorkflow(workflow.replace('  policy-integrity:\n', '  removed-policy:\n')));
 });
 
 test('admission cannot suppress failures or rely on bridge outcomes', () => {

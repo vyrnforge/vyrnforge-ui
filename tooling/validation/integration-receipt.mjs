@@ -72,9 +72,9 @@ export function makeReceipt({ plan, report, candidate, tree, parents, currentBas
   assert.equal(report.result, 'pass');
   return { schema: 1, repository, number: Number(number), runId: String(runId), attempt: Number(attempt), candidate, tree, base: currentBase, prHead, planFingerprint: planFingerprint(plan), compilerEnvironment: report.validation?.compilerEnvironment ?? null };
 }
-// Readiness can run alongside the two required checks. It independently proves
-// the same policy/evidence obligations before issuing a receipt. Main still
-// requires all three actual successful check jobs from the same run/attempt.
+// Consolidated admission independently proves policy and selected evidence
+// before issuing a receipt. Main verifies the successful pr-admission job
+// from the same run/attempt.
 export function verifyReadinessEvidence(plan, report, recomputed, context) {
   verifyPolicy(plan, report, recomputed, context);
   verifyEvidence(plan, report, context);

@@ -71,7 +71,7 @@ requireText(sources.pr, "mode: ${{ github.event_name == 'merge_group' && 'merge-
 requireText(sources.pr, 'github.event.pull_request.base.sha', 'PR validation must provide a base SHA');
 requireText(sources.pr, 'github.sha', 'PR validation must provide a head SHA');
 // Single admission verifies policy, selected evidence and candidate identity.
-// Existing protected names are fail-closed status bridges until cutover.
+// Only pr-admission remains required; legacy status jobs are forbidden.
 verifyPrAdmissionWorkflow(sources.pr);
 requireText(sources.targeted, 'summary_artifact_id: ${{ steps.upload-summary.outputs.artifact-id }}', 'admission must consume the immutable summary artifact');
 
