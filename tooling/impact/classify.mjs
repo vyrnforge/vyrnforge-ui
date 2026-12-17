@@ -576,7 +576,7 @@ function finishImpact(paths, mode, discovery, state) {
   // Otherwise preserve the impact sentinel and add only selected evidence.
   const toolingSourceChanged = paths.some((file) => file.startsWith('tooling/') && !toolingTestPattern.test(file));
   const toolingTestMissing = paths.some(file => toolingTestPattern.test(file) && !repositoryFileExists(file));
-  const toolingTestFiles = state.repositoryWide || toolingSourceChanged || toolingTestMissing ? null : [...new Set([
+  const toolingTestFiles = state.repositoryWide || toolingSourceChanged || toolingTestMissing || paths.includes('.github/workflows/ci.yml') ? null : [...new Set([
     'tooling/impact/',
     ...paths.filter((file) => toolingTestPattern.test(file)),
     ...(docsRequired ? ['tooling/docs/framework-documentation.test.mjs'] : []),

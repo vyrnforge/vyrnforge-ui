@@ -13,7 +13,6 @@ test('known shared validation workflows broaden deliberately without unknown fal
     '.github/workflows/_targeted-validation.yml',
     '.github/workflows/_browser-validation.yml',
     '.github/workflows/_broad-validation.yml',
-    '.github/workflows/ci.yml',
     '.github/workflows/main.yml',
     '.github/workflows/scheduled.yml',
     '.github/workflows/release.yml',
@@ -25,5 +24,18 @@ test('known shared validation workflows broaden deliberately without unknown fal
     assert.equal(impact.selectors.packageArtifactsRequired, true, file);
     assert.equal(impact.selectors.docsRequired, true, file);
     assert.equal(impact.selectors.releaseRequired, true, file);
+  }
+});
+
+test('admission and reporting changes require architecture evidence without unrelated product lanes', () => {
+  for (const file of [".github/workflows/ci.yml","tooling/validation/admission.mjs","tooling/validation/integration-receipt.mjs","tooling/validation/summarize.mjs"]) {
+    const impact = planFor([file]);
+    assert.equal(impact.repositoryWide, false, file);
+    assert.deepEqual(impact.unknownPaths, [], file);
+    assert.ok(impact.semanticEvidence.includes('architecture'), file);
+    assert.equal(impact.toolingTestFiles, null, file);
+    for (const key of ['componentsRequired', 'browserRequired', 'packageArtifactsRequired', 'docsRequired', 'releaseRequired']) {
+      assert.equal(impact.selectors[key], false, file + ': ' + key);
+    }
   }
 });
