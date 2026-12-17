@@ -34,4 +34,5 @@ test('Kbd can compose the canonical Text variant without becoming interactive', 
   }, 'Composed Kbd');
 });
 
-// Temporary independent leaf timing diagnostic; never merge.
+// Negative diagnostic; never merge.
+test('intentional independent leaf rejection', () => assert.fail('diagnostic failure'));
