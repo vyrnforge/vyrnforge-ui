@@ -57,6 +57,12 @@ export function verifyArtifactInventory(plan, artifacts, attempt) {
   });
 }
 
+export function verifyProducerIds(artifacts, planId, summaryId) {
+  assert.ok(validId(planId) && validId(summaryId) && String(planId) !== String(summaryId), 'invalid or aliased producer IDs');
+  assert.equal(String(artifacts[0]?.id), String(planId), 'plan producer ID mismatch');
+  assert.equal(String(artifacts[1]?.id), String(summaryId), 'summary producer ID mismatch');
+}
+
 export function makeReceipt({ plan, report, candidate, tree, parents, currentBase, prHead, number, repository, runId, attempt, results }) {
   assert.ok([candidate, tree, currentBase, prHead, ...parents].every(validSha), 'invalid candidate identity');
   assert.ok(validId(number) && validId(runId) && validId(attempt), 'invalid run or PR identity');
@@ -156,6 +162,7 @@ if (fileURLToPath(import.meta.url) === process.argv[1]) {
   const inventory = await get('/actions/runs/' + Number(env.GITHUB_RUN_ID) + '/artifacts?per_page=100');
   assert.ok(inventory.total_count <= inventory.artifacts.length, 'incomplete evidence artifact inventory');
   receipt.artifacts = verifyArtifactInventory(plan, inventory.artifacts, env.GITHUB_RUN_ATTEMPT);
+  verifyProducerIds(receipt.artifacts, env.PLAN_ID, env.SUMMARY_ID);
   writeFileSync('test-results/integration-receipt.json', JSON.stringify(receipt, null, 2) + '\n');
   console.log('Exact integration receipt issued: ' + candidate);
 }
