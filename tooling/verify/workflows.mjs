@@ -138,7 +138,10 @@ requireText(sources.targeted, "needs.plan.outputs.type_only_projects == 'null'",
 requireText(sources.targeted, 'VF_TYPE_PROJECTS: ${{ steps.plan.outputs.type_only_projects }}', 'type-only executor must consume the planned project scope');
 requireText(sources.targeted, 'pnpm exec nx run-many -t lint,typecheck --projects="$projects" --skip-nx-cache', 'type witnesses must execute real owning compilers and their build prerequisites');
 requireText(sources.targeted, "needs.plan.outputs.package_test_files == 'null'", 'generic affected execution must not duplicate isolated package evidence');
-requireText(sources.targeted, 'VF_PACKAGE_TEST_FILES: ${{ needs.plan.outputs.package_test_files }}', 'isolated package executor must consume the planned test scope');
+requireText(sources.targeted, 'VF_PACKAGE_TEST_FILES: ${{ steps.plan.outputs.package_test_files }}', 'isolated package executor must consume the planned test scope');
+requireText(sources.targeted, 'package_result: ${{ steps.package-result.outputs.result }}', 'colocated package evidence must expose explicit completion');
+requireText(sources.targeted, "needs.plan.outputs.package_result || 'failure'", 'missing colocated package evidence must fail closed');
+requireText(sources.targeted, 'package_environment: ${{ steps.package-environment.outputs.identity }}', 'colocated package evidence must retain actual producer environment');
 requireText(sources.targeted, 'pnpm exec nx run-many -t lint,typecheck,build --projects="$projects"', 'isolated package tests retain owning package prerequisites');
 requireText(sources.targeted, 'pnpm exec vitest run --project "$owner" "${files[@]}"', 'isolated package tests must execute selected files');
 requireText(sources.targeted, "needs.plan.outputs.component_lint_only == 'true'", 'browser-spec-only lint must follow its explicit impact selector');
