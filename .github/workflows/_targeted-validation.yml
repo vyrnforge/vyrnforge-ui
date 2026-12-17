@@ -197,6 +197,8 @@ jobs:
     if: needs.plan.outputs.components_required == 'true' && needs.plan.outputs.type_only_projects == 'null' && !inputs.reuse_admitted_evidence
     runs-on: ubuntu-24.04
     timeout-minutes: 40
+    outputs:
+      compiler_environment: ${{ steps.package-environment.outputs.identity }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -231,6 +233,12 @@ jobs:
             mapfile -t files <<< "$filters"
             pnpm exec vitest run --project "$owner" "${files[@]}"
           done <<< "$owners"
+      - name: Record actual isolated package test environment
+        id: package-environment
+        if: needs.plan.outputs.repository_wide != 'true' && needs.plan.outputs.component_lint_only != 'true' && needs.plan.outputs.ssr_only_packages == 'null' && needs.plan.outputs.package_test_files != 'null'
+        run: |
+          identity=$(node tooling/validation/compiler-environment.mjs --actual)
+          echo "identity=$identity" >> "$GITHUB_OUTPUT"
       - name: Run Nx affected component and library validation, excluding Pages
         if: needs.plan.outputs.repository_wide != 'true' && needs.plan.outputs.component_lint_only != 'true' && needs.plan.outputs.ssr_only_packages == 'null' && needs.plan.outputs.package_test_files == 'null' && needs.plan.outputs.type_only_projects == 'null'
         env:
@@ -531,7 +539,7 @@ jobs:
           VF_RECEIPT_RUN: ${{ inputs.receipt_run }}
           VF_RESULT_REPOSITORY: ${{ needs.plan.outputs.repository_result || 'failure' }}
           VF_RESULT_COMPONENTS: ${{ (needs.plan.outputs.type_only_projects != '' && needs.plan.outputs.type_only_projects != 'null' && !inputs.reuse_admitted_evidence) && (needs.plan.outputs.compiler_result || 'failure') || needs.components.result }}
-          VF_COMPILER_ENVIRONMENT: ${{ needs.plan.outputs.compiler_environment }}
+          VF_COMPILER_ENVIRONMENT: ${{ needs.plan.outputs.compiler_environment || needs.components.outputs.compiler_environment }}
           VF_RESULT_PACKAGES: ${{ needs.package-artifacts.result }}
           VF_RESULT_RELEASE: ${{ needs.release-intent.result }}
           VF_RESULT_DOCS: ${{ needs.plan.outputs.docs_colocated == 'true' && (needs.plan.outputs.docs_result || 'failure') || needs.pages.result }}
