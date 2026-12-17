@@ -1146,3 +1146,21 @@ test('modified compiler-owned React and product type witnesses compose without r
   }
   assert.equal(planFor(files, { mode: 'main', modifiedPaths: files, forceBroad: true }).repositoryWide, true);
 });
+
+test('independent existing leaves omit unrelated planner regression only with Git modification proof', () => {
+  const react = 'packages/react/test/components/chip/ssr.test.mjs';
+  const web = 'packages/web/test/foundation/visually-hidden.test.mjs';
+  for (const file of ['README.md', react, web]) {
+    const plan = planFor([file], { modifiedPaths: [file] });
+    assert.deepEqual(plan.toolingTestFiles, []);
+    assert.equal(plan.independentLeafProfile.kind, file === 'README.md' ? 'repository-markdown' : 'package-js');
+    assert.ok(planFor([file]).toolingTestFiles.includes('tooling/impact/'));
+    assert.equal(planFor([file], { modifiedPaths: [] }).independentLeafProfile, null);
+  }
+  const packagePlan = planFor([react, web], { modifiedPaths: [react, web] });
+  assert.deepEqual(packagePlan.independentLeafProfile.buildProjects, ['@vyrnforge/icons', '@vyrnforge/react', '@vyrnforge/web']);
+  for (const other of ['AGENTS.md', 'tooling/impact/plan.test.mjs', 'packages/react/package.json', 'unknown/file.txt']) {
+    assert.equal(planFor([react, other], { modifiedPaths: [react, other] }).independentLeafProfile, null);
+  }
+  assert.equal(planFor([react], { mode: 'main', modifiedPaths: [react], forceBroad: true }).independentLeafProfile, null);
+});

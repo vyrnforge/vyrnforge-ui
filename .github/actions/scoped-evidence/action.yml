@@ -204,9 +204,13 @@ runs:
       if: steps.plan.outputs.repository_wide != 'true'
       env:
         VF_TOOLING_TEST_FILES: ${{ steps.plan.outputs.tooling_test_files }}
+        VF_INDEPENDENT_LEAF_PROFILE: ${{ steps.plan.outputs.independent_leaf_profile }}
       shell: bash
       run: |
-        if [ "$VF_TOOLING_TEST_FILES" = null ]; then
+        if [ "$VF_TOOLING_TEST_FILES" = '[]' ]; then
+          jq -e 'type == "object" and (.kind == "repository-markdown" or .kind == "package-js")' <<< "$VF_INDEPENDENT_LEAF_PROFILE" >/dev/null
+          echo "No tooling regression selected; repository contracts passed."
+        elif [ "$VF_TOOLING_TEST_FILES" = null ]; then
           pnpm exec nx run repository-tooling:test
         else
           filters=$(jq -er 'if type == "array" and length > 0 then .[] | strings else error("invalid tooling test scope") end' <<< "$VF_TOOLING_TEST_FILES")
@@ -241,10 +245,19 @@ runs:
       if: steps.plan.outputs.repository_wide != 'true' && steps.plan.outputs.component_lint_only != 'true' && steps.plan.outputs.ssr_only_packages == 'null' && steps.plan.outputs.package_test_files != 'null' && inputs.reuse_admitted_evidence != 'true'
       env:
         VF_PACKAGE_TEST_FILES: ${{ steps.plan.outputs.package_test_files }}
+        VF_INDEPENDENT_LEAF_PROFILE: ${{ steps.plan.outputs.independent_leaf_profile }}
       shell: bash
       run: |
         projects=$(jq -er 'if type == "object" and length > 0 and all(to_entries[]; .key as $owner | ($owner | test("^[a-z][a-z-]*$")) and (.value | type == "array" and length > 0 and all(.[]; type == "string" and startswith("packages/" + $owner + "/test/") and endswith(".test.mjs"))) ) then keys | map("@vyrnforge/" + .) | join(",") else error("invalid package unit test scope") end' <<< "$VF_PACKAGE_TEST_FILES")
-        pnpm exec nx run-many -t lint,typecheck,build --projects="$projects"
+        if [ "$VF_INDEPENDENT_LEAF_PROFILE" = null ]; then
+          pnpm exec nx run-many -t lint,typecheck,build --projects="$projects"
+        else
+          builds=$(jq -er 'if .kind == "package-js" and (.buildProjects | type == "array" and length > 0 and all(.[]; type == "string" and test("^@vyrnforge/[a-z-]+$"))) then .buildProjects | join(",") else error("invalid independent leaf profile") end' <<< "$VF_INDEPENDENT_LEAF_PROFILE")
+          selected=$(jq -er 'to_entries | map(.value[]) | .[]' <<< "$VF_PACKAGE_TEST_FILES")
+          mapfile -t changed_tests <<< "$selected"
+          pnpm exec eslint "${changed_tests[@]}" --max-warnings=0
+          pnpm exec nx run-many -t build --projects="$builds"
+        fi
         owners=$(jq -er 'keys[]' <<< "$VF_PACKAGE_TEST_FILES")
         while IFS= read -r owner; do
           filters=$(jq -er --arg owner "$owner" '.[$owner][]' <<< "$VF_PACKAGE_TEST_FILES")

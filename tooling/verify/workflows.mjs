@@ -153,7 +153,11 @@ requireText(targetedEvidence, 'VF_PACKAGE_TEST_FILES: ${{ steps.plan.outputs.pac
 requireText(targetedEvidence, 'value: ${{ steps.package-result.outputs.result }}', 'colocated package evidence must expose explicit completion');
 requireText(targetedEvidence, "needs.plan.outputs.package_result || 'failure'", 'missing colocated package evidence must fail closed');
 requireText(targetedEvidence, 'value: ${{ steps.package-environment.outputs.identity }}', 'colocated package evidence must retain actual producer environment');
-requireText(targetedEvidence, 'pnpm exec nx run-many -t lint,typecheck,build --projects="$projects"', 'isolated package tests retain owning package prerequisites');
+requireText(targetedEvidence, 'pnpm exec nx run-many -t lint,typecheck,build --projects="$projects"', 'unproven package test leaves retain owning package prerequisites');
+requireText(targetedEvidence, 'VF_INDEPENDENT_LEAF_PROFILE: ${{ steps.plan.outputs.independent_leaf_profile }}', 'independent evidence must use the exact planned profile');
+requireText(targetedEvidence, 'pnpm exec eslint "${changed_tests[@]}" --max-warnings=0', 'independent JavaScript leaves must lint selected tests');
+requireText(targetedEvidence, 'pnpm exec nx run-many -t build --projects="$builds"', 'independent tests must build declared prerequisites');
+requireText(targetedEvidence, 'No tooling regression selected; repository contracts passed.', 'empty tooling evidence must be deliberate and reported');
 requireText(targetedEvidence, 'pnpm exec vitest run --project "$owner" "${files[@]}"', 'isolated package tests must execute selected files');
 requireText(targetedEvidence, "needs.plan.outputs.component_lint_only == 'true'", 'browser-spec-only lint must follow its explicit impact selector');
 requireText(targetedEvidence, "needs.plan.outputs.component_lint_only != 'true'", 'generic component tasks must not duplicate browser-spec-only execution');
