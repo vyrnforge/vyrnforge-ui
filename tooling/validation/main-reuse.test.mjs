@@ -69,3 +69,13 @@ test('closed PR association inventory may be empty only with exact merged PR and
   f.pr.merge_commit_sha = 'f'.repeat(40);
   assert.throws(() => verifyReusable(f));
 });
+
+test('isolated package test evidence is eligible only for exact test leaves', () => {
+  const f = fixture();
+  f.plan.typeOnlyProjects = null;
+  f.plan.changedPaths = ['packages/react/test/button.test.mjs'];
+  f.plan.packageTestFiles = { react: [...f.plan.changedPaths] };
+  assert.equal(reuseEligible(f.plan, f.main.parent, f.main.validatedBase), true);
+  f.plan.changedPaths.push('packages/react/src/index.ts');
+  assert.equal(reuseEligible(f.plan, f.main.parent, f.main.validatedBase), false);
+});
