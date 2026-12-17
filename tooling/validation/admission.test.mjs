@@ -190,3 +190,13 @@ test('receipt inventory binds exact distinct producer IDs for local and parallel
     assert.throws(() => verifyProducerIds(artifacts, plan, summary));
   }
 });
+
+test('admission rejects missing or changed independent leaf build-root proof', () => {
+  const { plan, report } = fixture();
+  plan.independentLeafProfile = { kind: 'package-js', buildProjects: ['@vyrnforge/icons', '@vyrnforge/react'] };
+  assert.throws(() => verifyPolicy(plan, report, structuredClone(plan), context), /independentLeafProfile/);
+  report.productImpact.independentLeafProfile = structuredClone(plan.independentLeafProfile);
+  verifyPolicy(plan, report, structuredClone(plan), context);
+  report.productImpact.independentLeafProfile.buildProjects.pop();
+  assert.throws(() => verifyPolicy(plan, report, structuredClone(plan), context), /independentLeafProfile/);
+});
