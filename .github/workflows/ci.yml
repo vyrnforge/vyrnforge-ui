@@ -14,7 +14,39 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  route:
+    name: impact-route
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      local: ${{ steps.route.outputs.summary_colocated }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version-file: .node-version
+          package-manager-cache: false
+      - name: Determine execution topology from exact candidate
+        id: route
+        env:
+          BASE_SHA: ${{ github.event.merge_group.base_sha || github.event.pull_request.base.sha }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          case "$GITHUB_EVENT_NAME" in
+            pull_request) mode=pr; args=(--pr-head "$PR_HEAD_SHA") ;;
+            merge_group) mode=merge-group; args=() ;;
+            *) exit 1 ;;
+          esac
+          mkdir -p test-results
+          node tooling/impact/plan.mjs --mode "$mode" --base "$BASE_SHA" --head "$GITHUB_SHA" "${args[@]}" --output test-results/route.json --github-output "$GITHUB_OUTPUT"
+
   targeted-validation:
+    needs: route
+    if: needs.route.outputs.local == 'false'
     uses: ./.github/workflows/_targeted-validation.yml
     with:
       mode: ${{ github.event_name == 'merge_group' && 'merge-group' || 'pr' }}
@@ -27,37 +59,70 @@ jobs:
   pr-admission:
     name: pr-admission
     if: always()
-    needs: targeted-validation
+    needs: [route, targeted-validation]
     permissions:
       contents: read
       actions: read
       pull-requests: read
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 40
     steps:
+      - name: Require proven routing and producer disposition
+        env:
+          ROUTE_RESULT: ${{ needs.route.result }}
+          LOCAL: ${{ needs.route.outputs.local }}
+          TARGETED: ${{ needs.targeted-validation.result }}
+        run: |
+          test "$ROUTE_RESULT" = success
+          case "$LOCAL:$TARGETED" in
+            true:skipped|false:success) ;;
+            *) exit 1 ;;
+          esac
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           ref: ${{ github.sha }}
           fetch-depth: 0
           persist-credentials: false
+      - uses: ./.github/actions/scoped-evidence
+        id: local-evidence
+        if: needs.route.outputs.local == 'true'
+        with:
+          mode: ${{ github.event_name == 'merge_group' && 'merge-group' || 'pr' }}
+          base_sha: ${{ github.event.merge_group.base_sha || github.event.pull_request.base.sha }}
+          head_sha: ${{ github.sha }}
+          force_broad: 'false'
+          artifact_suffix: ${{ github.event_name == 'merge_group' && 'merge-group' || 'pr' }}
+          retention_days: '7'
+          reuse_admitted_evidence: 'false'
+          receipt_run: ''
+          require_local: 'true'
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        if: needs.route.outputs.local == 'false'
         with:
           node-version-file: .node-version
           package-manager-cache: false
       - name: Require immutable producer IDs
         env:
-          PLAN_ID: ${{ needs.targeted-validation.outputs.plan_artifact_id }}
-          SUMMARY_ID: ${{ needs.targeted-validation.outputs.summary_artifact_id }}
+          PLAN_ID: ${{ needs.route.outputs.local == 'true' && steps.local-evidence.outputs.plan_artifact_id || needs.targeted-validation.outputs.plan_artifact_id }}
+          SUMMARY_ID: ${{ needs.route.outputs.local == 'true' && steps.local-evidence.outputs.summary_artifact_id || needs.targeted-validation.outputs.summary_artifact_id }}
         run: |
           [[ "$PLAN_ID" =~ ^[1-9][0-9]*$ && "$SUMMARY_ID" =~ ^[1-9][0-9]*$ && "$PLAN_ID" != "$SUMMARY_ID" ]]
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: needs.route.outputs.local == 'false'
         with:
           artifact-ids: ${{ needs.targeted-validation.outputs.plan_artifact_id }}
           path: test-results/admission-plan
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: needs.route.outputs.local == 'false'
         with:
           artifact-ids: ${{ needs.targeted-validation.outputs.summary_artifact_id }}
           path: test-results/admission-summary
+      - name: Use exact runner-local producer files
+        if: needs.route.outputs.local == 'true'
+        run: |
+          mkdir -p test-results/admission-plan test-results/admission-summary
+          cp test-results/semantic-impact.json test-results/admission-plan/semantic-impact.json
+          cp test-results/validation-summary/validation-summary.json test-results/admission-summary/validation-summary.json
       - name: Require current integration candidate and issue evidence receipt
         env:
           GH_TOKEN: ${{ github.token }}
@@ -65,7 +130,9 @@ jobs:
           PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
           BASE_SHA: ${{ github.event.merge_group.base_sha || github.event.pull_request.base.sha }}
-          TARGETED_RESULT: ${{ needs.targeted-validation.result }}
+          TARGETED_RESULT: ${{ needs.route.outputs.local == 'true' && steps.local-evidence.outcome || needs.targeted-validation.result }}
+          PLAN_ID: ${{ needs.route.outputs.local == 'true' && steps.local-evidence.outputs.plan_artifact_id || needs.targeted-validation.outputs.plan_artifact_id }}
+          SUMMARY_ID: ${{ needs.route.outputs.local == 'true' && steps.local-evidence.outputs.summary_artifact_id || needs.targeted-validation.outputs.summary_artifact_id }}
         run: |
           case "$GITHUB_EVENT_NAME" in
             pull_request) mode=pr; args=(--pr-head "$PR_HEAD_SHA") ;;
