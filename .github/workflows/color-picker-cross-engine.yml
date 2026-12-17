@@ -13,7 +13,7 @@ jobs:
   color-picker:
     uses: ./.github/workflows/_browser-validation.yml
     with:
-      scopes_json: '[{"port":"web","components":["color-picker"]},{"port":"react","components":["color-picker"]},{"port":"angular","components":["color-picker"]},{"port":"vue","components":["color-picker"]},{"port":"elements","components":["color-picker"]}]'
+      scopes_json: '[{"port":"web","components":"color-picker","files":null},{"port":"react","components":"color-picker","files":null},{"port":"angular","components":"color-picker","files":null},{"port":"vue","components":"color-picker","files":null},{"port":"elements","components":"color-picker","files":null}]'
       revision: ${{ github.sha }}
       browser_profile: cross
       browsers: chromium firefox webkit

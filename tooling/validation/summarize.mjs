@@ -1,3 +1,4 @@
+import { isolatedPackageEvidence } from './main-reuse.mjs';
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fullDocsShards, collectDocsEvidence } from './docs-shards.mjs';
@@ -59,7 +60,7 @@ const receiptRun = process.env.VF_RECEIPT_RUN ?? '';
 if (reuse && (plan.mode !== 'main' || plan.repositoryWide || !/^[1-9][0-9]*$/.test(receiptRun))) {
   throw new Error('invalid Main admission reuse context');
 }
-const canReuse = (entry) => reuse && entry.id === 'components' && Array.isArray(plan.typeOnlyProjects) && plan.typeOnlyProjects.length > 0 && entry.required && entry.result === 'skipped';
+const canReuse = (entry) => reuse && entry.id === 'components' && (Array.isArray(plan.typeOnlyProjects) && plan.typeOnlyProjects.length > 0 || isolatedPackageEvidence(plan)) && entry.required && entry.result === 'skipped';
 const normalized = evidence.map((entry) => ({
   ...entry,
   disposition: canReuse(entry) ? 'reused' : entry.required
