@@ -34,6 +34,70 @@ const modalNames = {
   'alert-dialog': ['AlertDialogRoot', 'AlertDialogHeader', 'AlertDialogBody', 'AlertDialogFooter', 'AlertDialogTitle', 'AlertDialogDescription', 'AlertDialogCancel', 'AlertDialogAction'],
   drawer: ['DrawerRoot', 'DrawerHeader', 'DrawerBody', 'DrawerFooter', 'DrawerTitle', 'DrawerDescription', 'DrawerClose'],
 } as const;
+// Authored example content is shared by the live specimen and generated usage.
+type ModalSection = { title: string; details: readonly (readonly [string, string])[] };
+const workspaceSections: readonly ModalSection[] = [
+  { title: 'Workspace access', details: [
+    ['Overview', 'Review the workspace configuration before continuing.'],
+    ['Membership', 'Current members retain access to the shared workspace.'],
+    ['Permissions', 'Existing roles and approval policies stay in effect.'],
+    ['Invitations', 'Pending invitations can be reviewed separately.'],
+  ] },
+  { title: 'Communication', details: [
+    ['Notifications', 'Updates follow the workspace notification preferences.'],
+    ['Activity', 'Recent activity remains available to authorized members.'],
+    ['Review reminders', 'Reminders are handled by the consuming application.'],
+    ['Delivery', 'Notification channels can be changed in workspace settings.'],
+  ] },
+  { title: 'Data handling', details: [
+    ['Retention', 'Existing records remain subject to the retention policy.'],
+    ['Exports', 'Exports require the appropriate workspace permissions.'],
+    ['History', 'Historical records remain available according to policy.'],
+    ['Recovery', 'Review the application recovery options before making changes.'],
+  ] },
+];
+function modalSections(id: keyof typeof modalParts, longContent: boolean): readonly ModalSection[] {
+  if (longContent) return workspaceSections;
+  if (id === 'alert-dialog') return [{ title: 'Before confirming', details: [
+    ['Decision', 'Confirm to acknowledge this example, or cancel without confirming.'],
+  ] }];
+  if (id === 'drawer') return [{ title: 'Workspace details', details: [
+    ['Access', 'Members retain their existing roles and permissions.'],
+    ['Notifications', 'Updates follow the workspace notification preferences.'],
+    ['Retention', 'Existing records remain subject to the retention policy.'],
+  ] }];
+  return [{ title: 'Workspace details', details: [
+    ['Access', 'Review the current settings before continuing.'],
+  ] }];
+}
+function ModalExampleBody({ sections }: { sections: readonly ModalSection[] }) {
+  return <Flow gap="sm">{sections.map(section => (
+    <Flow key={section.title} gap="sm">
+      <Text as="strong" variant="title-sm"><bdi>{section.title}</bdi></Text>
+      {section.details.map(([heading, detail]) => <Flow key={heading} gap="xs">
+        <Text as="strong" variant="label-lg"><bdi>{heading}</bdi></Text>
+        <Text as="p"><bdi>{detail}</bdi></Text>
+      </Flow>)}
+    </Flow>
+  ))}</Flow>;
+}
+function modalBodySource(sections: readonly ModalSection[], depth: number): string[] {
+  return [
+    '<Flow gap="sm">',
+    ...sections.flatMap(section => [
+      '  <Flow gap="sm">',
+      '    <Text as="strong" variant="title-sm"><bdi>' + content(section.title) + '</bdi></Text>',
+      ...section.details.flatMap(([heading, detail]) => [
+        '    <Flow gap="xs">',
+        '      <Text as="strong" variant="label-lg"><bdi>' + content(heading) + '</bdi></Text>',
+        '      <Text as="p"><bdi>' + content(detail) + '</bdi></Text>',
+        '    </Flow>',
+      ]),
+      '  </Flow>',
+    ]),
+    '</Flow>',
+  ].map(line => ' '.repeat(depth) + line);
+}
 function modalAdapter(id: keyof typeof modalParts, definition: Parameters<typeof resolveStudioConfiguration>[0]): StudioAdapter {
   const required = id === 'alert-dialog';
   const edge = id === 'drawer';
@@ -51,11 +115,11 @@ function modalAdapter(id: keyof typeof modalParts, definition: Parameters<typeof
         if (!required && config.preventIncidentalDismissal && request.reason !== 'close-control') request.preventDefault();
         report?.('onDismissRequest', { reason: request.reason, defaultPrevented: request.defaultPrevented });
       } };
-    const title = <Title>{config.title || 'Details'}</Title>;
-    const description = <Description id={descriptionId}>{config.message || 'Review this information.'}</Description>;
+    const title = <Title><bdi>{config.title || 'Details'}</bdi></Title>;
+    const description = <Description id={descriptionId}><bdi>{config.message || 'Review this information.'}</bdi></Description>;
     const close = <Close autoFocus={required || undefined} data-vf-button="" data-vf-variant="secondary">{required ? 'Cancel' : 'Close'}</Close>;
     const action = required && Action ? <Action data-vf-button="">Confirm example</Action> : null;
-    const bodyContent = config.longContent ? <Flow gap="sm">{Array.from({ length: 3 }, (_, index) => <Flow key={index} gap="sm"><Text as="strong">Section {index + 1}</Text><Flow gap="sm">{[["Overview","Review the workspace configuration before continuing."],["Access","Members retain their existing roles and permissions."],["Notifications","Updates follow the workspace notification preferences."],["Retention","Existing records remain subject to the retention policy."]].map(([heading, detail]) => <Flow key={heading} gap="xs"><Text as="strong">{heading}</Text><Text as="p">{detail}</Text></Flow>)}</Flow></Flow>)}</Flow> : <Flow gap="xs"><Text as="strong">Workspace details</Text><Text as="p">Review the current settings before continuing.</Text></Flow>;
+    const bodyContent = <ModalExampleBody sections={modalSections(id, config.longContent)} />;
     const children = <>
       {config.header ? <Header divider={config.dividers}>{title}{description}</Header> : title}
       {config.header ? null : description}
@@ -92,12 +156,12 @@ function modalAdapter(id: keyof typeof modalParts, definition: Parameters<typeof
           (!required && config.preventIncidentalDismissal ? " onDismissRequest={request => { if (request.reason !== 'close-control') request.preventDefault(); }}" : '') +
           (edge && config.placement !== 'end' ? ' placement=' + quoted(config.placement) : '') + '>',
         ...(config.header ? ['        <' + headerName + (config.dividers ? ' divider' : '') + '>'] : []),
-        (config.header ? '          <' : '        <') + titleName + '>' + content(config.title || 'Details') + '</' + titleName + '>',
-        (config.header ? '          <' : '        <') + descriptionName + ' id={descriptionId}>' + content(config.message || 'Review this information.') + '</' + descriptionName + '>',
+        (config.header ? '          <' : '        <') + titleName + '><bdi>' + content(config.title || 'Details') + '</bdi></' + titleName + '>',
+        (config.header ? '          <' : '        <') + descriptionName + ' id={descriptionId}><bdi>' + content(config.message || 'Review this information.') + '</bdi></' + descriptionName + '>',
         ...(config.header ? ['        </' + headerName + '>'] : []),
         '        <' + bodyName + (config.longContent ? ' tabIndex={0} role="region" aria-label="Details"' : '') + '>',
         ...(focusContent ? ['          <Flow ref={contentRef} tabIndex={-1} role="group" aria-label="Task content">'] : []),
-        (focusContent ? '            ' : '          ') + (config.longContent ? "<Flow gap=\"sm\">{Array.from({ length: 3 }, (_, index) => <Flow key={index} gap=\"sm\"><Text as=\"strong\">Section {index + 1}</Text><Flow gap=\"sm\">{[[\"Overview\",\"Review the workspace configuration before continuing.\"],[\"Access\",\"Members retain their existing roles and permissions.\"],[\"Notifications\",\"Updates follow the workspace notification preferences.\"],[\"Retention\",\"Existing records remain subject to the retention policy.\"]].map(([heading, detail]) => <Flow key={heading} gap=\"xs\"><Text as=\"strong\">{heading}</Text><Text as=\"p\">{detail}</Text></Flow>)}</Flow></Flow>)}</Flow>" : "<Flow gap=\"xs\"><Text as=\"strong\">Workspace details</Text><Text as=\"p\">Review the current settings before continuing.</Text></Flow>"),
+        ...modalBodySource(modalSections(id, config.longContent), focusContent ? 12 : 10),
         ...(focusContent ? ['          </Flow>'] : []),
         '        </' + bodyName + '>',
         ...(config.footer ? ['        <' + footerName + (config.dividers ? ' divider' : '') + '>'] : []),

@@ -1315,6 +1315,8 @@ test('Modal family shares the compact workspace on every focused route', async (
       const modal = studio.locator('[data-vf-' + id + '-root]');
       await expect(modal).toBeVisible();
       await expect(modal).toHaveCSS('direction', 'rtl');
+      await expect(modal.locator('bdi').first()).toHaveCSS('direction', 'ltr');
+      await expect(modal.locator('bdi').nth(1)).toHaveCSS('direction', 'ltr');
       await page.screenshot({ path: testInfo.outputPath('modal-family-' + id + '-open-mobile-dark-rtl.png'), animations: 'disabled' });
       await modal.getByRole('button', { name: id === 'alert-dialog' ? 'Cancel' : 'Close', exact: true }).click();
       await expect(modal).toBeHidden();
@@ -1328,7 +1330,8 @@ test('Modal family shares the compact workspace on every focused route', async (
       await expect(modal).toBeVisible();
       const details = modal.getByRole('region', { name: 'Details' });
       const dismiss = modal.getByRole('button', { name: id === 'alert-dialog' ? 'Cancel' : 'Close', exact: true });
-      await expect(details).toContainText('Section 3');
+      await expect(details).toContainText('Data handling');
+      await expect(details.locator('bdi').first()).toHaveCSS('direction', 'ltr');
       await expect.poll(() => details.evaluate(el => el.scrollHeight - el.clientHeight)).toBeGreaterThan(0);
       await expect(dismiss).toBeInViewport();
       await page.screenshot({ path: testInfo.outputPath('modal-family-' + id + '-scroll-top-mobile-dark-rtl.png'), animations: 'disabled' });
