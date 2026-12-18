@@ -3,7 +3,7 @@ import { catalogIcon } from './_shared.js';
 export const addIcon = /* @__PURE__ */ catalogIcon(
   'add',
   [
-  "M12 5v13",
+  "M12 5v14",
   "M5 12h14"
 ],
   [

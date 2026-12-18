@@ -121,7 +121,7 @@ export function plan(repository, changed = [], { admission = false, model = grap
     // Lint the authored owner source, not just its package shell. Vue SFCs
     // remain covered by the native Vue compiler and owner evidence.
     const authored = paths.filter(file => /^product\/components\/.*\/(?:react|angular|vue|elements|web|core)\/.*\.(?:ts|tsx)$/.test(file) && existsSync(inside(repository.root, file)));
-    if (authored.length) commands.push(['exec','eslint','--max-warnings=0','--',...authored]);
+    if (authored.length) commands.push(['exec','eslint','--config','tooling/admission/eslint.owner.config.mjs','--max-warnings=0','--',...authored]);
   }
   if (routine) reasons.push('Leaf implementation admission: docs compatibility deferred to main and full assurance');
   if (full) commands.push(nx([]));

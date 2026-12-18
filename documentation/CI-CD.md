@@ -40,7 +40,9 @@ commands, then independent built-evidence lanes: library port browsers remain
 serial (shared fixture directory); product tests, export checks, packed
 consumer and documentation browsers run in the other lane. Docs uses a separate
 server port. All launched commands settle, and any failure fails admission.
-No required dependency build is omitted. This does not yet implement compiler-
+No required dependency build is omitted. Authored TS lint uses an explicit
+owner-only config, so existing repository-wide legacy lint remains stable;
+changed implementation files must satisfy the stronger rules. This does not yet implement compiler-
 level partial emission; Nx still reuses complete native package artifacts.
 
 `pr-admission` records the selected lane, affected owners/packages, fallback
