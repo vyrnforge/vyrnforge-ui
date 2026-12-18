@@ -71,3 +71,17 @@ test('failure settles concurrent evidence and blocks subsequent stages', async (
   assert.deepEqual(calls.sort(), ['fail','other']);
   assert.deepEqual(report.map(row=>row.status).sort(), ['failed','passed']);
 });
+
+test('dependency audit detects changed declarations but not manifest formatting or metadata', () => {
+  const before = JSON.stringify({name:'icons', dependencies:{a:'1',b:'2'}});
+  const after = JSON.stringify({name:'icons', version:'1.0.1', dependencies:{b:'2',a:'1'}}, null, 2);
+  assert.equal(requiresDependencyAudit('packages/icons/package.json', {before,after}), false);
+  assert.equal(requiresDependencyAudit('package.json', {before, after:after.replace('"2"', '"3"')}), true);
+  assert.equal(requiresDependencyAudit('apps/docs/package.json', {before,after:undefined}), true);
+  assert.equal(requiresDependencyAudit('pnpm-workspace.yaml'), true);
+  assert.equal(requiresDependencyAudit('README.md'), false);
+});
+test('packed consumer finishes before parallel browser evidence', () => {
+  const pack = ['run','test:consumer'], browser = ['exec','node','tooling/testing/run-browser-matrix.mjs','--chromium','web'];
+  assert.deepEqual(validationStages([pack,browser],[],{parallel:true}).map(s=>s.name), ['packed-consumer','built-evidence']);
+});

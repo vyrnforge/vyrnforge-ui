@@ -12,6 +12,17 @@ env:
   VF_DOCS_MEASUREMENT_REVISION: ${{ github.sha }}
   NX_NO_CLOUD: "true"
 jobs:
+  dependency-audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/validation-dependencies
+        with:
+          nx-cache: 'false'
+      - run: pnpm audit --audit-level high
   validation:
     runs-on: ubuntu-24.04
     timeout-minutes: 25
