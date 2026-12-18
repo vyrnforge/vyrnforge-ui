@@ -7,7 +7,7 @@ export interface StatusIndicatorProps extends Omit<ComponentPropsWithoutRef<'spa
   severity?: FeedbackSeverity;
 }
 
-/** Compact inline status with a visible label and a decorative dot; not a live region. */
+/** Compact inline status indicator with a visible label and a decorative dot; not a live region. */
 export const StatusIndicator = forwardRef<HTMLSpanElement, StatusIndicatorProps>(function StatusIndicator(
   { children, severity, ...props }, ref,
 ) {
