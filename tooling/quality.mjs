@@ -3,15 +3,17 @@ import { inside } from './repository.mjs';
 import { graph } from './graph.mjs';
 import { browserPortNames } from './policy.mjs';
 import { browserSpecPort } from './testing/browser-spec-scope.mjs';
+import { lightweightMarkdown, iconArtworkOnly, requiresPackedConsumer, requiresDependencyAudit } from './admission/policy.mjs';
+import { validationStages } from './admission/execution.mjs';
 
 const targets = 'lint,typecheck,test,build';
 const nx = projects => ['exec', 'nx', 'run-many', '-t', targets, ...(projects.length ? ['--projects=' + projects.join(',')] : [])];
 
 /** A conservative command plan, not a merge admission system. */
-export function plan(repository, changed = [], { admission = false } = {}) {
+export function plan(repository, changed = [], { admission = false, model = graph(repository), readBase } = {}) {
   if (!Array.isArray(changed) || changed.some(file => typeof file !== 'string')) throw new Error('Changed files must be a JSON string array');
-  const model = graph(repository);
   const paths = [...new Set(changed)].sort();
+  const artwork = admission && model.complete && iconArtworkOnly(repository.root, paths, readBase);
   const seeds = new Set();
   let full = !paths.length || !model.complete;
   const reasons = [];
@@ -25,7 +27,10 @@ export function plan(repository, changed = [], { admission = false } = {}) {
   for (const file of paths) {
     const absolute = inside(repository.root, file);
     if (!existsSync(absolute) || !lstatSync(absolute).isFile()) {
-      full = true; reasons.push('Removed or unknown path: ' + file); continue;
+      full = true; reasons.push('Removed or unknown path: ' + file);
+      const previousOwner = model.ownerOf(file);
+      if (previousOwner) owners.push({ id: previousOwner.id, port: previousOwner.surfaces.find(surface => file.startsWith(surface.path + '/'))?.package });
+      continue;
     }
     const app = repository.apps.find(item => file.startsWith(item.path + '/'));
     if (/\.md$/i.test(file)) {
@@ -34,6 +39,8 @@ export function plan(repository, changed = [], { admission = false } = {}) {
       // Documentation changes may alter docs application output.
       if (file.startsWith('product/') || file.startsWith('documentation/') || app) {
         for (const item of repository.apps) appProjects.add(item.project);
+      } else if (admission && !lightweightMarkdown(file)) {
+        full = true; reasons.push('Non-allowlisted Markdown may define policy: ' + file);
       }
       continue;
     }
@@ -77,6 +84,8 @@ export function plan(repository, changed = [], { admission = false } = {}) {
     }
   }
   const commands = [];
+  const packed = admission && paths.some(requiresPackedConsumer);
+  if (packed) { full = true; reasons.push('Public package/ownership or packaging input requires packed consumer evidence'); }
   const exactBrowserScope = !full && paths.length > 0 && paths.every(file =>
     /\/test\/browser\/tests\/.+\.spec\.mjs$/.test(file) && model.ownerOf(file)
   );
@@ -89,7 +98,7 @@ export function plan(repository, changed = [], { admission = false } = {}) {
   })) : null;
   // Admission targets owner-local browser evidence, not every published
   // component in every browser. Full assurance keeps the complete matrix.
-  if (admission && !exactBrowserScope && !full && !packageInput && owners.length) {
+  if (admission && !artwork && !exactBrowserScope && owners.length) {
     const ids = new Set(owners.flatMap(({id, port}) => [id, ...model.dependentsOf(id,{port,transitive:true})]));
     const ports = new Set(owners.flatMap(({id,port}) => model.affectedSurfaces(id,port)));
     browserSpecFiles = Object.fromEntries(browserPortNames.filter(port => ports.has(port)).flatMap(port => {
@@ -101,20 +110,26 @@ export function plan(repository, changed = [], { admission = false } = {}) {
     }));
   }
   if (markdown.length) commands.push(['exec', 'prettier', '--check', '--', ...markdown]);
-  const affected = full ? repository.packages.map(pkg => pkg.id) : model.affectedPackages([...seeds]);
+  const affected = artwork ? ['icons'] : full ? repository.packages.map(pkg => pkg.id) : model.affectedPackages([...seeds]);
   // A single affected framework package with unchanged metadata is the routine
   // admission lane. The app is validated separately on main/scheduled/release.
   // All affected package tasks and scoped browser witnesses still gate the PR.
   const routine = admission && !full && surfaceOnly && owners.length > 0 &&
     affected.length === 1 && appProjects.size === 0 &&
     owners.every(({port}) => port === affected[0]);
+  if (admission) {
+    // Lint the authored owner source, not just its package shell. Vue SFCs
+    // remain covered by the native Vue compiler and owner evidence.
+    const authored = paths.filter(file => /^product\/components\/.*\/(?:react|angular|vue|elements|web|core)\/.*\.(?:ts|tsx)$/.test(file) && existsSync(inside(repository.root, file)));
+    if (authored.length) commands.push(['exec','eslint','--max-warnings=0','--',...authored]);
+  }
   if (routine) reasons.push('Leaf implementation admission: docs compatibility deferred to main and full assurance');
   if (full) commands.push(nx([]));
   else {
     // Without an authoritative app import graph, validate all apps for any
     // affected library package instead of silently assuming independence.
     for (const item of repository.apps) {
-      if (!routine && affected.some(id => !item.uses || item.uses.includes(id))) appProjects.add(item.project);
+      if (!routine && !artwork && affected.some(id => !item.uses || item.uses.includes(id))) appProjects.add(item.project);
     }
     const projects = [...affected.map(id => model.packages.get(id).project), ...appProjects];
     if (routine && affected[0] === 'elements' && model.packages.has('icons')) {
@@ -127,7 +142,10 @@ export function plan(repository, changed = [], { admission = false } = {}) {
   // Owner-local and shared test-support suites are not Nx package projects.
   // Run them after the native builds, not just the package-local Vitest suites.
   if ((full || affected.length || appProjects.size) && existsSync(inside(repository.root, 'vitest.config.mjs'))) {
-    if (routine) {
+    if (artwork) {
+      // The native icons test target executes the catalog contract. Shared
+      // renderer and token inputs are unchanged in a proven literal-only edit.
+    } else if (routine) {
       // Preserve all product-level invariants, without rerunning tests of the
       // repository's unchanged browser-fixture infrastructure.
       commands.push(['exec','vitest','run','--project','product']);
@@ -137,24 +155,45 @@ export function plan(repository, changed = [], { admission = false } = {}) {
     if (full) commands.push(['run','verify:packages']);
     else for (const id of affected) commands.push(['exec','node','tooling/cli.mjs','verify-exports','--package',id]);
   }
+  if (packed) commands.push(['run','test:consumer']);
+  if (admission && paths.some(requiresDependencyAudit)) commands.push(['audit','--audit-level','high']);
+  const browserFallbackPorts = [];
   // Browser evidence uses the selected admission or complete local policy.
   if (['playwright.config.mjs','playwright.config.ts','playwright.config.js','playwright.config.cjs','playwright.config.mts'].some(file => existsSync(inside(repository.root, file)))) {
     const ports = browserPortNames.filter(port => affected.includes(port));
-    if (admission && browserSpecFiles === null) {
+    if (admission && !artwork && (full || packageInput || browserSpecFiles === null)) {
       // Repository-wide and package-level edits use one cross-port smoke owner.
       // Release and scheduled workflows exercise all owners and engines.
-      browserSpecFiles = Object.fromEntries(ports.flatMap(port => {
+      const smoke = Object.fromEntries(ports.flatMap(port => {
         const button = repository.units.find(unit => unit.id === (port === 'elements' ? 'component:tabs' : 'component:button'));
         const files = button?.surfaces.some(surface => surface.package === port && surface.published)
           ? button.tests.filter(file => /\/test\/browser\/tests\/.+\.spec\.mjs$/.test(file) &&
             (!browserSpecPort(file) || browserSpecPort(file) === port)) : [];
         return files.length ? [[port, files]] : [];
       }));
+      browserSpecFiles = Object.fromEntries(ports.flatMap(port => {
+        const files = [...new Set([...(browserSpecFiles?.[port] ?? []), ...(smoke[port] ?? [])])];
+        return files.length ? [[port, files]] : [];
+      }));
     }
+    if (artwork) browserSpecFiles = {};
     if (browserSpecFiles === null) {
       if (ports.length) commands.push(['exec', 'node', 'tooling/testing/run-browser-matrix.mjs', '--chromium', ...ports]);
     } else {
-      for (const [port, files] of Object.entries(browserSpecFiles)) {
+      for (const port of ports) {
+        const files = browserSpecFiles[port] ?? [];
+        const missingWitness = !exactBrowserScope && owners.some(({id,port: changedPort}) => {
+          const unit = model.units.get(id);
+          return (!changedPort || changedPort === port) && unit?.surfaces.some(surface => surface.published && surface.package === port) &&
+            !files.some(file => file.startsWith(unit.path + '/test/browser/tests/'));
+        });
+        if (!files.length || missingWitness) {
+          if (!artwork && (!exactBrowserScope || files.length)) {
+            browserFallbackPorts.push(port);
+            commands.push(['exec','node','tooling/testing/run-browser-matrix.mjs','--chromium',port]);
+          }
+          continue;
+        }
         commands.push(['exec', 'node', 'tooling/testing/run-browser-matrix.mjs', '--chromium', port, ...files.flatMap(file => ['--spec', file])]);
       }
     }
@@ -172,5 +211,15 @@ export function plan(repository, changed = [], { admission = false } = {}) {
     }
   }
 
-  return { admission, routine, mode: full ? 'full' : affected.length || appProjects.size ? 'affected-projects' : 'markdown', changed: paths, affectedPackages: affected, affectedApps: full ? repository.apps.map(app => app.project) : [...appProjects].sort(), graphComplete: model.complete, issues: model.issues, unresolved: model.unresolved, browserSpecFiles, reasons, commands };
+  const mode = full ? 'full' : affected.length || appProjects.size ? 'affected-projects' : 'markdown';
+  const lane = admission && mode === 'markdown' ? 'lightweight' : artwork ? 'targeted' : routine && !browserFallbackPorts.length ? 'targeted' : 'extended';
+  if (artwork) reasons.push('Existing literal-only icon artwork: native catalog and export evidence; manual visual acceptance still applies');
+  if (browserFallbackPorts.length) reasons.push('No exact browser witness for: ' + browserFallbackPorts.join(', ') + '; running complete affected port');
+  const baseline = lane === 'extended' ? [['run','verify:tokens'], ['run','test:tooling']] : [];
+  const stages = validationStages(commands, baseline, { parallel: admission });
+  return { admission, routine, lane, mode, artwork, packed, changed: paths, affectedPackages: affected,
+    affectedApps: full ? repository.apps.map(app => app.project) : [...appProjects].sort(),
+    graphComplete: model.complete, issues: model.issues, unresolved: model.unresolved,
+    browserSpecFiles, browserFallbackPorts, reasons, commands, baseline, stages };
+
 }

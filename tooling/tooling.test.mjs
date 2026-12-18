@@ -405,3 +405,36 @@ test('routine lane does not hide downstream distribution dependency', t => {
   assert.ok(result.affectedPackages.includes('vue'));
   assert.ok(result.affectedApps.includes('docs'));
 });
+
+test('v2 admission distinguishes root guidance, structural changes and proven catalog artwork', t => {
+  const {root,write,icons,button}=fixture(t);
+  write('README.md','# Readme');
+  write('AGENTS.md','# Policy');
+  const icon=icons+'/icons/arrow-left.ts';
+  const source="import { catalogIcon } from './_shared.js'; export const arrowLeftIcon = catalogIcon('arrow-left', ['M0 0L1 1'], ['M0 0L1 1Z']);";
+  write(icons+'/icons/_shared.ts','export function catalogIcon() {}');
+  write(icon,source);
+  const repo=discover(root);
+  assert.equal(plan(repo,['README.md'],{admission:true}).lane,'lightweight');
+  assert.equal(plan(repo,['AGENTS.md'],{admission:true}).lane,'extended');
+  const art=plan(repo,[icon],{admission:true,readBase:()=>source});
+  assert.equal(art.artwork,true);
+  assert.deepEqual(art.affectedPackages,['icons']);
+  assert.deepEqual(art.affectedApps,[]);
+  assert.ok(art.commands.some(args=>args.includes('--projects=@vyrnforge/icons')));
+  assert.ok(art.commands.some(args=>args.includes('verify-exports')));
+  assert.equal(plan(repo,[icon],{admission:true}).artwork,false);
+  const structural=plan(repo,[button+'/component.json'],{admission:true});
+  assert.equal(structural.packed,true);
+  assert.equal(structural.mode,'full');
+  assert.ok(structural.commands.some(args=>args.includes('test:consumer')));
+});
+
+test('owner without a browser witness falls back to the whole affected port', t => {
+  const {root,button,write}=fixture(t);
+  write('playwright.config.mjs','export default {};');
+  const result=plan(discover(root),[button+'/react/index.ts'],{admission:true});
+  assert.deepEqual(result.browserFallbackPorts,['react']);
+  assert.equal(result.lane,'extended');
+  assert.ok(result.commands.some(args=>args.join(' ')==='exec node tooling/testing/run-browser-matrix.mjs --chromium react'));
+});

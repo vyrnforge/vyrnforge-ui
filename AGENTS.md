@@ -8,4 +8,4 @@ Respect the package dependency policy. Core is DOM-free, Web owns native behavio
 
 For new components or material component migrations, follow the [component delivery skill](.agents/skills/vyrnforge-component-delivery/SKILL.md) for contract and evidence gates. Apply this repository's v1.0 ownership and tooling commands when older excerpts differ. Require actual-size evidence and explicit visual acceptance before merging a redesign.
 
-Use pnpm with the frozen workspace lockfile, Nx for scheduling, native compilers, Vitest and Playwright. Inspect the affected plan, run the appropriate evidence and report failures or unavailable checks explicitly.
+Use pnpm with the frozen workspace lockfile, Nx for scheduling, native compilers, Vitest and Playwright. Inspect the affected plan, run the appropriate evidence and report failures or unavailable checks explicitly. Follow the [CI/CD operating standard v2.0](documentation/CI-CD.md); never weaken admission or manual acceptance to meet a timing target.

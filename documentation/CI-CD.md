@@ -1,65 +1,98 @@
-# CI/CD operating standard
+# CI/CD operating standard v2.0
 
-PR admission is a stable required check (`pr-admission`). It checks architecture,
-tokens, tooling, affected native builds/tests and built exports. Its Chromium
-selection follows changed owners and reverse dependencies; package/global
-changes use representative Button/Tabs smoke, not the entire browser matrix.
-Documentation has a small route smoke and explicitly changed specs; broad/docs
-changes also exercise the measured Insights regression. Pure Markdown changes
-outside the product/docs trees have no browser run.
+VyrnForge uses one required check, `pr-admission`. The product ownership and
+reverse dependency graph determine validation; unrecognized, deleted, or
+incompletely analyzed inputs never enter a fast lane. GitHub Actions orchestrates
+the plan; `tooling/quality.mjs` and `tooling/admission/` own the execution policy.
 
-Main builds the validated documentation artifact, then the existing Pages
-workflow deploys only the artifact for the still-current main revision. It does
-not wait for cross-browser assurance.
+## Admission rules
 
-Scheduled and release readiness run the complete static and packed-consumer
-checks once. All five implementation ports and documentation run the full
-three-engine browser suites independently from the same build artifact.
-Release readiness retains the Changesets status check.
+- **Lightweight (5–15s target):** existing root README/CHANGELOG only; graph,
+  publication/evidence integrity, Prettier and relative inline references.
+- **Targeted artwork (10–30s target):** existing literal-only icon artwork;
+  graph, icon package build/lint/catalog tests and built export verification.
+- **Targeted component (15–30s target):** published leaf framework implementation
+  with one affected port; architecture, authored TS lint, native build/lint/typecheck/test,
+  product invariants, built exports and owner/dependent Chromium specs.
+- **Extended (30–180s or longer):** shared contracts, Web/CSS, tokens, docs app,
+  package-level, policy, mixed or unknown changes; baseline token/tooling checks,
+  affected native projects, shared evidence, exports and applicable browsers.
 
-The pnpm store, Nx local task cache and Playwright browser binaries are cached;
-no Nx Cloud usage is required. Cache keys include the frozen dependency lock
-and platform. Cache misses still install and build normally. Never treat a
-cache hit as evidence that an unselected test ran.
+Icon artwork uses a conservative literal factory recognizer in both the base and
+head; shared helpers, new assets, dynamic code, renames or missing base evidence
+use the regular impact graph. Artwork-only admission never grants visual
+acceptance. Non-allowlisted Markdown that may govern the repository is extended.
+Documentation app content runs the docs build and selected route smoke/direct
+specs; there is not yet an authoritative docs route dependency graph.
 
-## Routine admission (target: under 30 seconds)
+Package manifests, owner manifests, lockfiles, and packaging/projection inputs
+escalate to full native build and packed-consumer evidence. Dependency changes
+also run a high-severity advisory audit. Missing exact browser witnesses fall
+back to the complete affected port; mixed global/owner edits retain known owner
+witnesses in addition to representative cross-port smoke.
 
-A published component's implementation-only TypeScript/Vue change can enter
-the routine lane when the dependency graph resolves to exactly one framework
-distribution (React, Angular, Vue or Elements). No product manifest, shared
-contract, native/core source, app content, test or unknown input may change.
+## Execution and evidence
 
-Routine admission retains architecture verification, the affected package's
-native build, typecheck, lint and tests, product invariants, export verification and affected owner/dependent Chromium specs.
-Unchanged tooling fixture tests, token generation checks, repository
-browser-tooling tests and the docs app rebuild are not repeated in this lane. Main still builds docs, and scheduled/release assurance
-still covers the complete repository.
+Architecture/export-plan verification and scope selection use the same graph
+within each CLI invocation. The workflow checks preflight before restoring Nx
+or browser caches. The CLI executes baseline checks, native build and lint
+commands, then independent built-evidence lanes: library port browsers remain
+serial (shared fixture directory); product tests, export checks, packed
+consumer and documentation browsers run in the other lane. Docs uses a separate
+server port. All launched commands settle, and any failure fails admission.
+No required dependency build is omitted. This does not yet implement compiler-
+level partial emission; Nx still reuses complete native package artifacts.
 
-Pure Markdown outside the product/docs trees retains graph validation and
-Prettier checks but does not run unrelated token or tooling tests, restore
-Nx artifacts or install browsers. Other changes retain the complete baseline.
+`pr-admission` records the selected lane, affected owners/packages, fallback
+ports and per-command outcome and elapsed time in the Actions summary. Timings
+are validation execution excluding runner setup/cleanup; compare with total
+hosted job elapsed for SLO assessment. Never report cache restoration alone as
+test success.
 
-The exact pinned Node binary and Corepack manager cache are restored before
-dependency setup. Both versions are verified on every run. A dedicated,
-non-required main-branch runtime-cache workflow warms Node, pnpm and Chromium
-on dependency changes and weekly; it does not block Pages or run regression
-tests. Nx admission cache restoration happens only when the plan contains Nx.
+The exact pinned runtime, pnpm store, indexed Nx tasks and browser binaries are
+cached. Main runtime warming does not block deployment. Assurance browser jobs
+consume the single validated build artifact and do not restore unused Nx caches.
 
-Chromium setup probes launch before installing system packages. Nx uses a
-pinned local cache directory and stable database name so the GitHub archive
-includes both artifacts and their index. Unrecognized artifacts never count
-as hits. A missing cache executes the original tasks.
+## Compliance and assurance
 
-The service-level target is under 30 seconds for most routine warm-runner
-changes. Broad changes, cold installs, slow affected browser suites and full
-assurance are not subject to that promise. Record actual Actions elapsed time,
-including setup and cleanup; never skip required checks to meet the target.
+The gates retain native semantics, keyboard/focus, accessible labeling,
+applicable WAI-ARIA and WCAG 2.2 AA owner evidence, SSR/hydration where supported,
+theme/RTL and responsive behavior as required by the product contract. Actual-
+size visual acceptance and manual accessibility evidence remain mandatory for
+material changes where applicable; automated tests alone are not certification.
 
-Run `pnpm impact:plan --admission --base main --head HEAD` to inspect CI scope,
-`pnpm check:changed --admission --base main --head HEAD` for the stronger local
-baseline plus the same scoped native/browser evidence,
-and `pnpm validate:full` for all evidence. The latter needs browser binaries;
-set `VF_DOCS_MEASURE=1` on a clean committed checkout for actual docs preview
-measurements. Preview scope is component-owned code and selected Button/Tabs/Dialog
-bundles; it is not a packed-release or private-history benchmark. Missing
-scenarios are never inferred. Full library measurement is independent of CI.
+PRs use applicable Chromium evidence; large package/global changes use cross-
+port representative smoke plus any known changed owner witnesses. Scheduled and
+release readiness independently run the full native, packed-consumer and
+Chromium/Firefox/WebKit matrix, including documentation. Release readiness also
+checks Changesets. Built export checks confirm targets exist, not complete
+source-signature compatibility; breaking API changes still require explicit
+review.
+
+Main validates and builds the current documentation artifact, and Pages deploys
+only the still-current main revision. Deployment does not wait for scheduled
+assurance. Keep rebuilding on main until the revision-aware deployment guard
+can safely handle commits that do not change app content.
+
+## Operating targets
+
+Assess 95% of eligible warm lightweight changes at 15s or less, and 90% of
+eligible warm routine component changes at 30s or less. Shared-capability
+changes target 60s when the impact is narrow. Cold caches, slow browser suites,
+large dependency changes and extended assurance have no such guarantee. These
+are goals, not measured compliance. More representative baseline samples and
+compiler-level incrementality are required before making an SLO claim.
+
+## Local reproduction
+
+- `pnpm impact:plan --admission --base main --head HEAD`: selected plan.
+- `pnpm check:changed --admission --base main --head HEAD`: same admission
+  policy and execution locally, with `--evidence path.json` for records.
+- `pnpm check:changed`: stronger local baseline and complete affected browsers.
+- `pnpm validate:full`: complete standalone evidence; install all browser
+  engines and set `VF_DOCS_MEASURE=1` on a clean committed checkout for actual
+  documentation-preview measurements.
+
+Preview Insights covers component-owned code and representative Button, Tabs
+and Dialog bundles; it is not a packed-release or historical benchmark. Missing
+scenarios are never inferred.

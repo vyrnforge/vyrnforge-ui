@@ -25,7 +25,7 @@
     "verify:architecture": "node tooling/cli.mjs verify",
     "verify:packages": "node tooling/cli.mjs verify-exports",
     "check": "pnpm verify:architecture && pnpm verify:tokens && pnpm test:tooling && nx run-many -t lint,typecheck,test,build && pnpm test:shared && pnpm verify:packages",
-    "check:changed": "pnpm verify:architecture && pnpm verify:tokens && pnpm test:tooling && node tooling/cli.mjs check",
+    "check:changed": "node tooling/cli.mjs check",
     "impact:plan": "node tooling/cli.mjs plan",
     "validate:full": "pnpm check && pnpm test:consumer && pnpm test:browser:all-ports && node apps/docs/run-browser.mjs all",
     "changeset": "changeset",

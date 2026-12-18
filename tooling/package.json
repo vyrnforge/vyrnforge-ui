@@ -6,7 +6,7 @@
     "node": ">=22"
   },
   "scripts": {
-    "test": "node --test tooling.test.mjs"
+    "test": "node --test tooling.test.mjs admission/admission.test.mjs"
   },
   "devDependencies": {
     "typescript": "6.0.3",

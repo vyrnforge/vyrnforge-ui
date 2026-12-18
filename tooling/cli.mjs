@@ -1,12 +1,14 @@
 #!/usr/bin/env node
-import { existsSync, readFileSync } from 'node:fs';
-import { spawnSync } from 'node:child_process';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { spawn, spawnSync } from 'node:child_process';
 import { discover, defaultRoot, inside } from './repository.mjs';
 import { graph } from './graph.mjs';
 import { projection, stage, cleanStage, verifyExports, syncExports } from './packaging.mjs';
 import { entries, exportPlan, documentation, evidence } from './product.mjs';
 import { generateThemeTokens, generateTokens } from './tokens.mjs';
 import { plan } from './quality.mjs';
+import { checkMarkdownReferences } from './admission/policy.mjs';
+import { executeStages } from './admission/execution.mjs';
 import { inventory } from './insights.mjs';
 
 const help = `VyrnForge tooling
@@ -23,7 +25,7 @@ const help = `VyrnForge tooling
   verify-exports [--package react]
   tokens [--check] [--source product/foundations/design-tokens/tokens.json] [--output .tooling/generated]
   plan [--admission] [--changed changes.json | --base REF [--head REF]]
-  check [--admission] [--changed changes.json | --base REF [--head REF]]
+  check [--admission] [--changed changes.json | --base REF [--head REF]] [--evidence FILE]
   build [--package react]
   insights
   All commands accept --root <directory>.
@@ -36,7 +38,7 @@ function parse(args) {
   for (let i = 0; i < rest.length; i++) {
     const key = rest[i];
     if (['--check','--drafts','--allow-breaking','--admission'].includes(key)) { options[key.slice(2)] = true; continue; }
-    if (!['--root', '--package', '--unit', '--port', '--source', '--output', '--changed', '--base', '--head'].includes(key) || !rest[i + 1] || rest[i + 1].startsWith('--')) {
+    if (!['--root', '--package', '--unit', '--port', '--source', '--output', '--changed', '--base', '--head', '--evidence'].includes(key) || !rest[i + 1] || rest[i + 1].startsWith('--')) {
       throw new Error('Invalid argument: ' + key);
     }
     if (Object.hasOwn(options, key.slice(2))) throw new Error('Duplicate argument: ' + key);
@@ -58,7 +60,7 @@ function changedPaths(root, options) {
   }
   return (changes.stdout + untracked.stdout).split('\0').filter(Boolean);
 }
-function run(root, args) {
+function run(root, args, {env = {}} = {}) {
   // Prefer invoking the real pnpm JavaScript entrypoint when called by pnpm.
   const launcher = process.env.npm_execpath;
   let command = 'pnpm', commandArgs = args;
@@ -69,10 +71,30 @@ function run(root, args) {
     if (args.some(arg => !/^[a-zA-Z0-9_@./,:=+-]+$/.test(arg))) throw new Error('Unsafe Windows command argument; use pnpm exec or run the JSON plan manually');
     command = 'cmd.exe'; commandArgs = ['/d', '/c', 'pnpm.cmd', ...args];
   }
-  const child = spawnSync(command, commandArgs, { stdio: 'inherit', cwd: root, shell: false });
-  if (child.error) throw child.error;
-  if (child.status !== 0) throw new Error('Validation command failed: pnpm ' + args.join(' '));
+  return new Promise((resolve, reject) => {
+    const child = spawn(command, commandArgs, { stdio: 'inherit', cwd: root, shell: false, env: {...process.env, ...env} });
+    child.on('error', reject);
+    child.on('close', (code, signal) => {
+      if (code === 0) resolve();
+      else reject(new Error('Validation command failed (' + (signal ?? code) + '): pnpm ' + args.join(' ')));
+    });
+  });
 }
+function verifyRepository(repository, model) {
+  const publicEntries = entries(repository);
+  const exports = repository.packages.map(pkg => exportPlan(repository, pkg.id, publicEntries));
+  const missingEvidence = evidence(repository).filter(unit => unit.warnings.length);
+  const drift = exports.filter(item => item.added.length || item.removed.length || item.modified.length);
+  return { issues: model.issues, unresolved: model.unresolved, exportDrift: drift, missingEvidence,
+    complete: model.complete && !drift.length && !missingEvidence.length };
+}
+
+function readBaseFile(root, options, file) {
+  if (!options.base || options.changed) return undefined;
+  const result = spawnSync('git', ['show', options.base + ':' + file], { cwd: root, encoding: 'utf8' });
+  return result.status === 0 ? result.stdout : undefined;
+}
+
 async function main() {
   const { command, options } = parse(process.argv.slice(2));
   if (command === 'help' || command === '--help') { console.log(help); return; }
@@ -102,11 +124,7 @@ async function main() {
     }
     case 'verify': {
       const model = graph(repository);
-      const publicEntries = entries(repository);
-      const exports = repository.packages.map(pkg => exportPlan(repository, pkg.id, publicEntries));
-      const missingEvidence = evidence(repository).filter(unit => unit.warnings.length);
-      const drift = exports.filter(item => item.added.length || item.removed.length || item.modified.length);
-      result = { issues: model.issues, unresolved: model.unresolved, exportDrift: drift, missingEvidence, complete: model.complete && !drift.length && !missingEvidence.length };
+      result = verifyRepository(repository, model);
       if (!result.complete) process.exitCode = 1;
       break;
     }
@@ -122,18 +140,41 @@ async function main() {
       result = Object.fromEntries(selected.map(packageId => [packageId, verifyExports(repository, packageId)]));
       break;
     }
-    case 'plan': result = plan(repository, changed(), { admission: Boolean(options.admission) }); break;
+    case 'plan':
     case 'check': {
-      result = plan(repository, changed(), { admission: Boolean(options.admission) });
-      if (result.issues.length) throw new Error('Architectural violations: ' + JSON.stringify(result.issues));
-      for (const args of result.commands) run(repository.root, args);
+      const started = performance.now();
+      const model = graph(repository);
+      result = plan(repository, changed(), {
+        admission: Boolean(options.admission), model,
+        readBase: file => readBaseFile(repository.root, options, file),
+      });
+      result.verification = verifyRepository(repository, model);
+      result.references = result.lane === 'lightweight' ? checkMarkdownReferences(repository.root, result.changed) : [];
+      if (command === 'check') {
+        const report = [];
+        let conclusion = 'failed';
+        try {
+          if (!result.verification.complete || result.references.length) {
+            throw new Error('Preflight failed: ' + JSON.stringify({verification: result.verification, references: result.references}));
+          }
+          await executeStages(result.stages, (args, runtime) => run(repository.root, args, runtime), { report });
+          conclusion = 'passed';
+        } finally {
+          if (options.evidence) writeFileSync(options.evidence, JSON.stringify({
+            schemaVersion: 1, base: options.base ?? null, head: options.head ?? null, lane: result.lane, mode: result.mode, changed: result.changed,
+            affectedPackages: result.affectedPackages, affectedApps: result.affectedApps,
+            browserFallbackPorts: result.browserFallbackPorts, conclusion, commands: report,
+            durationMs: Math.round(performance.now() - started),
+          }, null, 2) + '\n');
+        }
+      }
       break;
     }
     case 'build': {
       const selected = options.package ? repository.packages.find(item => item.id === options.package) : null;
       if (options.package && !selected) throw new Error('Unknown package: ' + options.package);
       const args = selected ? ['exec', 'nx', 'run', selected.project + ':build'] : ['exec', 'nx', 'run-many', '-t', 'build'];
-      run(repository.root, args);
+      await run(repository.root, args);
       result = { built: selected?.id ?? 'all' };
       break;
     }

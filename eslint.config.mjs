@@ -100,7 +100,7 @@ export default defineConfig(
   },
   {
     // Product units own the source; their projections are checked separately by package TypeScript builds.
-    files: ['product/components/composite-widgets/**/*.{ts,tsx,mts,cts}'],
+    files: ['product/components/**/*.{ts,tsx,mts,cts}'],
     extends: [tseslint.configs.recommended],
     languageOptions: {
       parserOptions: {
