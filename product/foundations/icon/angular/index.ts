@@ -1,5 +1,6 @@
 import { Component, computed, input } from '@angular/core';
 import {
+  resolveIconAccessibility,
   resolveIconGlyph,
   type IconDefinition,
   type IconShape,
@@ -21,9 +22,9 @@ export type { IconDefinition, IconShape, IconSize, IconVariant } from '@vyrnforg
       [attr.data-vf-shape]="shape()"
       [attr.data-vf-size]="size()"
       [attr.viewBox]="icon().viewBox"
-      [attr.role]="label() ? 'img' : null"
-      [attr.aria-label]="label() ?? null"
-      [attr.aria-hidden]="label() ? null : 'true'"
+      [attr.role]="accessibleLabel() ? 'img' : null"
+      [attr.aria-label]="accessibleLabel() ?? null"
+      [attr.aria-hidden]="accessibleLabel() ? null : 'true'"
       focusable="false"
     >
       @for (path of glyph().paths; track $index) {
@@ -34,6 +35,14 @@ export type { IconDefinition, IconShape, IconSize, IconVariant } from '@vyrnforg
           [attr.stroke-width]="path.strokeWidth ?? null"
           [attr.stroke-linecap]="path.strokeLinecap ?? null"
           [attr.stroke-linejoin]="path.strokeLinejoin ?? null"
+          [attr.opacity]="path.opacity ?? null"
+          [attr.stroke-dashoffset]="path.strokeDashoffset ?? null"
+          [attr.stroke-dasharray]="path.strokeDasharray ?? null"
+          [attr.stroke-miterlimit]="path.strokeMiterlimit ?? null"
+          [attr.stroke-opacity]="path.strokeOpacity ?? null"
+          [attr.fill-opacity]="path.fillOpacity ?? null"
+          [attr.fill-rule]="path.fillRule ?? null"
+          [attr.transform]="path.transform ?? null"
         />
       }
     </svg>
@@ -45,5 +54,6 @@ export class VfIconComponent {
   readonly shape = input<IconShape>('rounded');
   readonly size = input<IconSize>('md');
   readonly label = input<string | undefined>(undefined);
+  protected readonly accessibleLabel = computed(() => resolveIconAccessibility(this.label()).label);
   readonly glyph = computed(() => resolveIconGlyph(this.icon(), this.variant(), this.shape()));
 }

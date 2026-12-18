@@ -1,6 +1,7 @@
 import { defineComponent, h } from 'vue';
 import type { PropType } from 'vue';
 import {
+  resolveIconAccessibility,
   resolveIconGlyph,
   type IconDefinition,
   type IconShape,
@@ -23,8 +24,11 @@ export const Icon = defineComponent({
   setup(props, { attrs }) {
     return () => {
       const glyph = resolveIconGlyph(props.icon, props.variant, props.shape);
+      const { label } = resolveIconAccessibility(props.label);
       const safeAttrs = { ...attrs };
       delete safeAttrs.role;
+      delete safeAttrs.tabIndex;
+      delete safeAttrs.tabindex;
       delete safeAttrs['aria-label'];
       delete safeAttrs['aria-hidden'];
       delete safeAttrs.viewBox;
@@ -32,9 +36,9 @@ export const Icon = defineComponent({
         ...safeAttrs,
         viewBox: props.icon.viewBox,
         focusable: 'false',
-        role: props.label ? 'img' : undefined,
-        'aria-label': props.label,
-        'aria-hidden': props.label ? undefined : 'true',
+        role: label ? 'img' : undefined,
+        'aria-label': label,
+        'aria-hidden': label ? undefined : 'true',
         'data-vf-icon': '',
         'data-vf-icon-name': props.icon.name,
         'data-vf-variant': props.variant,
@@ -47,6 +51,14 @@ export const Icon = defineComponent({
         'stroke-width': path.strokeWidth,
         'stroke-linecap': path.strokeLinecap,
         'stroke-linejoin': path.strokeLinejoin,
+        'opacity': path.opacity,
+        'stroke-dashoffset': path.strokeDashoffset,
+        'stroke-dasharray': path.strokeDasharray,
+        'stroke-miterlimit': path.strokeMiterlimit,
+        'stroke-opacity': path.strokeOpacity,
+        'fill-opacity': path.fillOpacity,
+        'fill-rule': path.fillRule,
+        'transform': path.transform,
       })));
     };
   }

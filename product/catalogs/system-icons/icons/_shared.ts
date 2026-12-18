@@ -1,36 +1,50 @@
 import { defineIcon, type IconDefinition, type IconGlyphDefinition } from '@vyrnforge/core/icon';
 
-function outlined(paths: readonly string[], sharp = false): IconGlyphDefinition {
+function stroked(paths: readonly string[], sharp = false, strokeWidth = 1.75): IconGlyphDefinition {
   return {
     paths: paths.map((d) => ({
       d,
       fill: 'none',
       stroke: 'currentColor',
-      strokeWidth: 1.75,
+      strokeWidth,
       strokeLinecap: sharp ? 'butt' : 'round',
       strokeLinejoin: sharp ? 'miter' : 'round',
     })),
   };
 }
 
-function filled(paths: readonly string[]): IconGlyphDefinition {
-  return { paths: paths.map((d) => ({ d, fill: 'currentColor' })) };
+// Line symbols keep the same centerline and gain weight in the filled treatment.
+export function lineIcon(name: string, paths: readonly string[], weight = 2.75): IconDefinition {
+  return defineIcon({
+    name,
+    outlined: stroked(paths),
+    filled: stroked(paths, false, weight),
+    sharp: {
+      outlined: stroked(paths, true),
+      filled: stroked(paths, true, weight),
+    },
+  });
 }
 
 export function catalogIcon(
   name: string,
   outlinePaths: readonly string[],
   filledPaths: readonly string[],
-  sharpOutlinePaths: readonly string[] = outlinePaths,
-  sharpFilledPaths: readonly string[] = filledPaths,
+  options: { sharpFilled?: readonly string[]; fillRule?: 'evenodd' | 'nonzero' } = {},
 ): IconDefinition {
+  function filled(paths: readonly string[]): IconGlyphDefinition {
+    return {
+      paths: paths.map((d) => ({ d, fill: 'currentColor', ...(options.fillRule && { fillRule: options.fillRule }) })),
+    };
+  }
+
   return defineIcon({
     name,
-    outlined: outlined(outlinePaths),
+    outlined: stroked(outlinePaths),
     filled: filled(filledPaths),
     sharp: {
-      outlined: outlined(sharpOutlinePaths, true),
-      filled: filled(sharpFilledPaths),
+      outlined: stroked(outlinePaths, true),
+      filled: filled(options.sharpFilled ?? filledPaths),
     },
   });
 }

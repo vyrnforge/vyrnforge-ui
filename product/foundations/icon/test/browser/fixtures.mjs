@@ -11,6 +11,14 @@ function customIconDefinition(defineIcon) {
         fill: 'none',
         stroke: 'currentColor',
         strokeWidth: 1.75,
+        transform: 'translate(0 0)',
+        fillRule: 'evenodd',
+        fillOpacity: 0,
+        strokeOpacity: 0.9,
+        strokeMiterlimit: 4,
+        strokeDasharray: '40 2',
+        strokeDashoffset: 0,
+        opacity: 0.8,
         strokeLinecap: 'round',
         strokeLinejoin: 'round',
       }],
@@ -49,10 +57,21 @@ export const browserFixture = {
       const { bookmarkIcon } = await import('@vyrnforge/icons/bookmark');
       const { defineIcon } = await import('@vyrnforge/web/icon');
       const customIcon = customIconDefinition(defineIcon);
+      const { checkCircleIcon } = await import('@vyrnforge/icons/check-circle');
+      const { settingsIcon } = await import('@vyrnforge/icons/settings');
+      const samples = [];
+      for (const icon of [checkCircleIcon, settingsIcon]) {
+        for (const shape of ['rounded', 'sharp']) {
+          for (const size of ['sm', 'md', 'lg']) {
+            samples.push(createElement(Icon, { icon, shape, size, variant: 'filled' }));
+          }
+        }
+      }
       const markup = renderToString(createElement('div', null,
-        createElement(Icon, { id: 'custom', icon: customIcon }),
+        createElement('div', { id: 'samples' }, ...samples),
+        createElement(Icon, { id: 'custom', icon: customIcon, label: '   ', tabIndex: 0 }),
         createElement(Icon, { id: 'decorative', icon: bookmarkIcon }),
-        createElement(Icon, { id: 'meaningful', icon: bookmarkIcon, variant: 'filled', shape: 'sharp', size: 'lg', label: 'Bookmark' })
+        createElement(Icon, { id: 'meaningful', icon: bookmarkIcon, variant: 'filled', shape: 'sharp', size: 'lg', label: '  Bookmark  ' })
       ));
       await writeFile(path.join(outDir, 'react.html'), page(`<div id="root">${markup}</div>`));
     }
@@ -66,9 +85,9 @@ export const browserFixture = {
       const customIcon = customIconDefinition(defineIcon);
       const markup = await renderToString(createSSRApp({
         render: () => h('div', null, [
-          h(Icon, { id: 'custom', icon: customIcon }),
+          h(Icon, { id: 'custom', icon: customIcon, label: '   ', tabIndex: 0 }),
           h(Icon, { id: 'decorative', icon: bookmarkIcon }),
-          h(Icon, { id: 'meaningful', icon: bookmarkIcon, variant: 'filled', shape: 'sharp', size: 'lg', label: 'Bookmark' }),
+          h(Icon, { id: 'meaningful', icon: bookmarkIcon, variant: 'filled', shape: 'sharp', size: 'lg', label: '  Bookmark  ' }),
         ]),
       }));
       await writeFile(path.join(outDir, 'vue.html'), page(markup));
@@ -93,7 +112,7 @@ export const browserFixture = {
         selector: 'vf-icon-test',
         standalone: true,
         imports: [VfIconComponent],
-        template: '<main><h1>Icon fixture</h1><vf-icon id="custom" [icon]="custom"/><vf-icon id="decorative" [icon]="bookmark"/><vf-icon id="meaningful" [icon]="bookmark" variant="filled" shape="sharp" size="lg" label="Bookmark"/></main>',
+        template: '<main><h1>Icon fixture</h1><vf-icon id="custom" label="   " [icon]="custom"/><vf-icon id="decorative" [icon]="bookmark"/><vf-icon id="meaningful" [icon]="bookmark" variant="filled" shape="sharp" size="lg" label="  Bookmark  "/></main>',
       })(App);
 
       const html = await renderApplication(
@@ -107,7 +126,7 @@ export const browserFixture = {
       await writeFile(
         path.join(outDir, 'elements.html'),
         page(
-          '<vf-icon id="custom"></vf-icon><vf-icon id="decorative"></vf-icon><vf-icon id="meaningful" variant="filled" shape="sharp" size="lg" label="Bookmark"></vf-icon>',
+          '<vf-icon id="custom" label="   "></vf-icon><vf-icon id="decorative"></vf-icon><vf-icon id="meaningful" variant="filled" shape="sharp" size="lg" label="  Bookmark  "></vf-icon>',
           '<script type="module" src="./elements.js"></script>'
         )
       );
@@ -120,11 +139,7 @@ export const browserFixture = {
 import { bookmarkIcon } from '@vyrnforge/icons/bookmark';
 import { defineIcon } from '@vyrnforge/web/icon';
 
-const custom = defineIcon({
-  name: 'custom-diamond',
-  outlined: { paths: [{ d: 'M12 4 20 12 12 20 4 12 12 4Z', fill: 'none', stroke: 'currentColor', strokeWidth: 1.75, strokeLinecap: 'round', strokeLinejoin: 'round' }] },
-  filled: { paths: [{ d: 'M12 3 21 12 12 21 3 12 12 3Z', fill: 'currentColor' }] },
-});
+const custom = (${customIconDefinition.toString()})(defineIcon);
 
 defineIconElement();
 document.querySelector('#custom').icon = custom;
