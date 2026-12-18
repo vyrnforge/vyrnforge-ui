@@ -36,7 +36,24 @@ export function iconArtworkOnly(root, files, readBase) {
 export const requiresPackedConsumer = file => /^(?:pnpm-lock\.yaml|pnpm-workspace\.yaml|packages\/[^/]+\/(?:package\.json|project\.json)|tooling\/(?:packaging|product|build)\.mjs)$/.test(file)
   || /^product\/.*\/(?:component|pattern|unit)\.json$/.test(file);
 
-export const requiresDependencyAudit = file => /^(?:pnpm-lock\.yaml|pnpm-workspace\.yaml|packages\/[^/]+\/package\.json)$/.test(file);
+const dependencyKeys = ['dependencies', 'devDependencies', 'peerDependencies', 'optionalDependencies',
+  'peerDependenciesMeta', 'overrides', 'resolutions', 'pnpm', 'packageManager', 'engines',
+  'bundleDependencies', 'bundledDependencies', 'os', 'cpu', 'libc', 'volta'];
+const canonical = value => Array.isArray(value) ? value.map(canonical)
+  : value && typeof value === 'object' ? Object.fromEntries(Object.keys(value).sort().map(key => [key, canonical(value[key])])) : value;
+
+export function requiresDependencyAudit(file, { before, after } = {}) {
+  if (/^(?:pnpm-lock\.yaml|pnpm-workspace\.yaml|\.npmrc|\.pnpmfile\.cjs|pnpmfile\.cjs)$/.test(file) || /^patches\//.test(file)) return true;
+  if (!/(?:^|\/)package\.json$/.test(file)) return false;
+  try {
+    const declarations = source => {
+      const manifest = JSON.parse(source);
+      if (!manifest || typeof manifest !== 'object' || Array.isArray(manifest)) throw new Error('Invalid manifest');
+      return JSON.stringify(canonical(Object.fromEntries(dependencyKeys.map(key => [key, manifest[key]]))));
+    };
+    return declarations(before) !== declarations(after);
+  } catch { return true; }
+}
 
 // A bounded local-reference check for ordinary root documentation. Ignore
 // generated site routes, external URLs, fragments and fenced code examples.

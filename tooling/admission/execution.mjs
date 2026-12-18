@@ -15,9 +15,11 @@ export function validationStages(commands, baseline = [], { parallel = false } =
     return stages;
   }
   const build = commands.filter(args => !isPostBuild(args));
+  const consumer = commands.filter(args => args.includes('test:consumer'));
   const library = commands.filter(isLibraryBrowser);
-  const other = commands.filter(args => isPostBuild(args) && !isLibraryBrowser(args));
+  const other = commands.filter(args => isPostBuild(args) && !isLibraryBrowser(args) && !args.includes('test:consumer'));
   if (build.length) stages.push({name: 'native-and-static', lanes: [build]});
+  if (consumer.length) stages.push({name: 'packed-consumer', lanes: [consumer]});
   // The library ports still run sequentially (fixture tree is shared). The
   // documentation server uses a distinct port and reads a different artifact.
   const lanes = [library, other].filter(lane => lane.length);

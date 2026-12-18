@@ -1,4 +1,4 @@
-import { existsSync, lstatSync } from 'node:fs';
+import { existsSync, lstatSync, readFileSync } from 'node:fs';
 import { inside } from './repository.mjs';
 import { graph } from './graph.mjs';
 import { browserPortNames } from './policy.mjs';
@@ -13,7 +13,7 @@ const nx = projects => ['exec', 'nx', 'run-many', '-t', targets, ...(projects.le
 export function plan(repository, changed = [], { admission = false, model = graph(repository), readBase } = {}) {
   if (!Array.isArray(changed) || changed.some(file => typeof file !== 'string')) throw new Error('Changed files must be a JSON string array');
   const paths = [...new Set(changed)].sort();
-  const artwork = admission && model.complete && iconArtworkOnly(repository.root, paths, readBase);
+  const artwork = admission && model.complete && paths.every(file => model.ownerOf(file)?.id === 'catalog:system-icons' && model.ownerOf(file).surfaces.some(surface => surface.package === 'icons' && surface.published)) && iconArtworkOnly(repository.root, paths, readBase);
   const seeds = new Set();
   let full = !paths.length || !model.complete;
   const reasons = [];
@@ -84,7 +84,15 @@ export function plan(repository, changed = [], { admission = false, model = grap
     }
   }
   const commands = [];
-  const packed = admission && paths.some(requiresPackedConsumer);
+  const audit = admission && paths.some(file => {
+    if (!/(?:^|\/)package\.json$/.test(file)) return requiresDependencyAudit(file);
+    const absolute = inside(repository.root, file);
+    return requiresDependencyAudit(file, {
+      before: readBase?.(file),
+      after: existsSync(absolute) && lstatSync(absolute).isFile() ? readFileSync(absolute, 'utf8') : undefined,
+    });
+  });
+  const packed = admission && (audit || paths.some(requiresPackedConsumer));
   if (packed) { full = true; reasons.push('Public package/ownership or packaging input requires packed consumer evidence'); }
   const exactBrowserScope = !full && paths.length > 0 && paths.every(file =>
     /\/test\/browser\/tests\/.+\.spec\.mjs$/.test(file) && model.ownerOf(file)
@@ -156,7 +164,6 @@ export function plan(repository, changed = [], { admission = false, model = grap
     else for (const id of affected) commands.push(['exec','node','tooling/cli.mjs','verify-exports','--package',id]);
   }
   if (packed) commands.push(['run','test:consumer']);
-  if (admission && paths.some(requiresDependencyAudit)) commands.push(['audit','--audit-level','high']);
   const browserFallbackPorts = [];
   // Browser evidence uses the selected admission or complete local policy.
   if (['playwright.config.mjs','playwright.config.ts','playwright.config.js','playwright.config.cjs','playwright.config.mts'].some(file => existsSync(inside(repository.root, file)))) {
@@ -216,8 +223,9 @@ export function plan(repository, changed = [], { admission = false, model = grap
   if (artwork) reasons.push('Existing literal-only icon artwork: native catalog and export evidence; manual visual acceptance still applies');
   if (browserFallbackPorts.length) reasons.push('No exact browser witness for: ' + browserFallbackPorts.join(', ') + '; running complete affected port');
   const baseline = lane === 'extended' ? [['run','verify:tokens'], ['run','test:tooling']] : [];
+  if (audit) baseline.unshift(['audit','--audit-level','high']);
   const stages = validationStages(commands, baseline, { parallel: admission });
-  return { admission, routine, lane, mode, artwork, packed, changed: paths, affectedPackages: affected,
+  return { admission, routine, lane, mode, artwork, packed, audit, changed: paths, affectedPackages: affected,
     affectedApps: full ? repository.apps.map(app => app.project) : [...appProjects].sort(),
     graphComplete: model.complete, issues: model.issues, unresolved: model.unresolved,
     browserSpecFiles, browserFallbackPorts, reasons, commands, baseline, stages };

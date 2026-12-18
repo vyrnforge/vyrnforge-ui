@@ -27,7 +27,11 @@ specs; there is not yet an authoritative docs route dependency graph.
 
 Package manifests, owner manifests, lockfiles, and packaging/projection inputs
 escalate to full native build and packed-consumer evidence. Dependency changes
-also run a high-severity advisory audit. Missing exact browser witnesses fall
+also run a high-severity advisory audit before native checks. Manifest formatting
+and metadata-only package edits retain packed consumer evidence; changed
+dependency declarations, lockfiles, workspace configuration and patches trigger
+the audit. An unreadable or missing manifest revision escalates. Missing exact
+browser witnesses fall
 back to the complete affected port; mixed global/owner edits retain known owner
 witnesses in addition to representative cross-port smoke.
 
@@ -36,9 +40,10 @@ witnesses in addition to representative cross-port smoke.
 Architecture/export-plan verification and scope selection use the same graph
 within each CLI invocation. The workflow checks preflight before restoring Nx
 or browser caches. The CLI executes baseline checks, native build and lint
-commands, then independent built-evidence lanes: library port browsers remain
-serial (shared fixture directory); product tests, export checks, packed
-consumer and documentation browsers run in the other lane. Docs uses a separate
+commands, then any packed-consumer check in isolation, then independent built-
+evidence lanes: library port browsers remain serial (shared fixture directory);
+product tests, export checks and documentation browsers run in the other lane.
+Docs uses a separate
 server port. All launched commands settle, and any failure fails admission.
 No required dependency build is omitted. Authored TS lint uses an explicit
 owner-only config, so existing repository-wide legacy lint remains stable;
@@ -67,7 +72,9 @@ PRs use applicable Chromium evidence; large package/global changes use cross-
 port representative smoke plus any known changed owner witnesses. Scheduled and
 release readiness independently run the full native, packed-consumer and
 Chromium/Firefox/WebKit matrix, including documentation. Release readiness also
-checks Changesets. Built export checks confirm targets exist, not complete
+checks Changesets. Scheduled and release assurance also run a separate advisory
+audit at the high-severity threshold, so new advisories are detected without
+preventing browser evidence collection. Built export checks confirm targets exist, not complete
 source-signature compatibility; breaking API changes still require explicit
 review.
 

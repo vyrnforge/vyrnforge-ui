@@ -438,3 +438,19 @@ test('owner without a browser witness falls back to the whole affected port', t 
   assert.equal(result.lane,'extended');
   assert.ok(result.commands.some(args=>args.join(' ')==='exec node tooling/testing/run-browser-matrix.mjs --chromium react'));
 });
+
+test('manifest dependency deltas trigger early audit; formatting retains packed evidence', t => {
+  const {root,write}=fixture(t);
+  const file='packages/icons/package.json';
+  const before=readFileSync(path.join(root,file),'utf8');
+  const same=JSON.stringify(JSON.parse(before),null,2);
+  write(file,same);
+  const cosmetic=plan(discover(root),[file],{admission:true,readBase:()=>before});
+  assert.equal(cosmetic.packed,true);
+  assert.equal(cosmetic.audit,false);
+  write(file,{...JSON.parse(before),dependencies:{...JSON.parse(before).dependencies,extra:'1.0.0'}});
+  const changed=plan(discover(root),[file],{admission:true,readBase:()=>before});
+  assert.equal(changed.audit,true);
+  assert.deepEqual(changed.baseline[0],['audit','--audit-level','high']);
+  assert.equal(changed.packed,true);
+});
