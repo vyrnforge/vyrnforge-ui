@@ -1,0 +1,34 @@
+name: PR Runtime Cache
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.node-version'
+      - 'package.json'
+      - 'pnpm-lock.yaml'
+      - '.github/actions/validation-dependencies/action.yml'
+      - '.github/actions/browser-dependencies/action.yml'
+      - '.github/workflows/pr-runtime-cache.yml'
+  schedule:
+    - cron: '17 3 * * 1'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: pr-runtime-cache
+  cancel-in-progress: true
+jobs:
+  warm:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/validation-dependencies
+        with:
+          nx-cache: 'false'
+      - uses: ./.github/actions/browser-dependencies
+        with:
+          browser: chromium
