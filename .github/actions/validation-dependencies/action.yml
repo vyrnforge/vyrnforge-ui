@@ -1,14 +1,40 @@
 name: Validation dependencies
 description: Restore the locked pnpm download store and install an isolated workspace
+inputs:
+  nx-cache:
+    description: Restore Nx cache immediately; PR admission determines scope first
+    required: false
+    default: 'true'
 runs:
   using: composite
   steps:
+    - name: Resolve pinned runtime cache
+      id: runtime
+      shell: bash
+      run: |
+        version=$(tr -d '\r\n' < .node-version)
+        manager=$(jq -er '.packageManager' package.json)
+        [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+        [[ "$manager" =~ ^pnpm@[0-9]+\.[0-9]+\.[0-9]+$ ]]
+        echo "version=$version" >> "$GITHUB_OUTPUT"
+        echo "manager=$manager" >> "$GITHUB_OUTPUT"
+        echo "COREPACK_HOME=$RUNNER_TEMP/vf-corepack" >> "$GITHUB_ENV"
+    - name: Restore exact Node and Corepack runtime
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+      with:
+        path: |
+          ${{ runner.tool_cache }}/node/${{ steps.runtime.outputs.version }}
+          ${{ runner.temp }}/vf-corepack
+        key: vf-runtime-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.runtime.outputs.version }}-${{ steps.runtime.outputs.manager }}
     - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
       with:
         node-version-file: .node-version
         package-manager-cache: false
     - shell: bash
-      run: corepack enable
+      run: |
+        corepack enable
+        test "$(node -v)" = "v${{ steps.runtime.outputs.version }}"
+        test "pnpm@$(pnpm --version)" = "${{ steps.runtime.outputs.manager }}"
     - name: Locate pinned pnpm store
       id: store
       shell: bash
@@ -21,20 +47,5 @@ runs:
     - name: Install frozen workspace
       shell: bash
       run: pnpm install --frozen-lockfile --ignore-scripts
-    - name: Pin Nx local cache and database locations
-      shell: bash
-      run: |
-        echo "NX_CACHE_DIRECTORY=$GITHUB_WORKSPACE/.nx/cache" >> "$GITHUB_ENV"
-        echo "NX_WORKSPACE_DATA_DIRECTORY=$GITHUB_WORKSPACE/.nx/workspace-data" >> "$GITHUB_ENV"
-        echo "NX_DB_NAME=vyrnforge-ci-v2" >> "$GITHUB_ENV"
-    - name: Restore Nx task cache
-      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
-      with:
-        path: |
-          .nx/cache
-          .nx/workspace-data/vyrnforge-ci-v2-*.db
-          .nx/workspace-data/vyrnforge-ci-v2-*.db-wal
-          .nx/workspace-data/vyrnforge-ci-v2-*.db-shm
-        key: vf-nx-v2-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('.node-version', 'pnpm-lock.yaml') }}-${{ github.sha }}
-        restore-keys: |
-          vf-nx-v2-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('.node-version', 'pnpm-lock.yaml') }}-
+    - if: inputs.nx-cache == 'true'
+      uses: ./.github/actions/nx-cache

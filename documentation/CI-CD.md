@@ -29,12 +29,21 @@ the routine lane when the dependency graph resolves to exactly one framework
 distribution (React, Angular, Vue or Elements). No product manifest, shared
 contract, native/core source, app content, test or unknown input may change.
 
-Routine admission retains architecture and token verification, tooling tests,
-the affected package's native build, typecheck, lint and tests, product
-invariants, export verification and affected owner/dependent Chromium specs.
-Unchanged repository browser-tooling tests and the docs app rebuild are not
-repeated in this lane. Main still builds docs, and scheduled/release assurance
+Routine admission retains architecture verification, the affected package's
+native build, typecheck, lint and tests, product invariants, export verification and affected owner/dependent Chromium specs.
+Unchanged tooling fixture tests, token generation checks, repository
+browser-tooling tests and the docs app rebuild are not repeated in this lane. Main still builds docs, and scheduled/release assurance
 still covers the complete repository.
+
+Pure Markdown outside the product/docs trees retains graph validation and
+Prettier checks but does not run unrelated token or tooling tests, restore
+Nx artifacts or install browsers. Other changes retain the complete baseline.
+
+The exact pinned Node binary and Corepack manager cache are restored before
+dependency setup. Both versions are verified on every run. A dedicated,
+non-required main-branch runtime-cache workflow warms Node, pnpm and Chromium
+on dependency changes and weekly; it does not block Pages or run regression
+tests. Nx admission cache restoration happens only when the plan contains Nx.
 
 Chromium setup probes launch before installing system packages. Nx uses a
 pinned local cache directory and stable database name so the GitHub archive
@@ -47,7 +56,8 @@ assurance are not subject to that promise. Record actual Actions elapsed time,
 including setup and cleanup; never skip required checks to meet the target.
 
 Run `pnpm impact:plan --admission --base main --head HEAD` to inspect CI scope,
-`pnpm check:changed --admission --base main --head HEAD` to reproduce admission,
+`pnpm check:changed --admission --base main --head HEAD` for the stronger local
+baseline plus the same scoped native/browser evidence,
 and `pnpm validate:full` for all evidence. The latter needs browser binaries;
 set `VF_DOCS_MEASURE=1` on a clean committed checkout for actual docs preview
 measurements. Preview scope is component-owned code and selected Button/Tabs/Dialog
