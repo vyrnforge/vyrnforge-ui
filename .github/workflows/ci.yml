@@ -28,17 +28,20 @@ jobs:
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}
         run: |
           node tooling/cli.mjs plan --admission --base "$BASE_SHA" --head "$GITHUB_SHA" > "$RUNNER_TEMP/vf-plan.json"
-          jq '{mode,routine,affectedPackages,affectedApps,reasons,commands}' "$RUNNER_TEMP/vf-plan.json"
+          jq '{lane,mode,routine,affectedPackages,affectedApps,browserFallbackPorts,reasons,stages}' "$RUNNER_TEMP/vf-plan.json"
           {
             echo "### Validation scope"
+            echo "- Lane: $(jq -r '.lane' "$RUNNER_TEMP/vf-plan.json")"
             echo "- Mode: $(jq -r '.mode' "$RUNNER_TEMP/vf-plan.json")"
             echo "- Routine lane: $(jq -r '.routine' "$RUNNER_TEMP/vf-plan.json")"
             echo "- Affected packages: $(jq -r '.affectedPackages | join(", ")' "$RUNNER_TEMP/vf-plan.json")"
             echo "- Affected apps: $(jq -r '.affectedApps | join(", ")' "$RUNNER_TEMP/vf-plan.json")"
           } >> "$GITHUB_STEP_SUMMARY"
-          echo "mode=$(jq -r '.mode' "$RUNNER_TEMP/vf-plan.json")" >> "$GITHUB_OUTPUT"
-          echo "routine=$(jq -r '.routine' "$RUNNER_TEMP/vf-plan.json")" >> "$GITHUB_OUTPUT"
           echo "nx=$(jq -r 'any(.commands[]; .[0] == "exec" and .[1] == "nx")' "$RUNNER_TEMP/vf-plan.json")" >> "$GITHUB_OUTPUT"
+          if ! jq -e '.verification.complete and ((.references | length) == 0)' "$RUNNER_TEMP/vf-plan.json" >/dev/null; then
+            jq '{verification,references}' "$RUNNER_TEMP/vf-plan.json"
+            exit 1
+          fi
           browser=$(jq -r 'any(.commands[]; any(.[]; . == "tooling/testing/run-browser-matrix.mjs" or . == "apps/docs/run-browser.mjs"))' "$RUNNER_TEMP/vf-plan.json")
           echo "browser=$browser" >> "$GITHUB_OUTPUT"
           measure=$(jq -r 'any(.commands[]; any(.[]; . == "apps/docs/test/browser/component-insights.spec.mjs" or . == "apps/docs/test/browser/public-insights.spec.mjs"))' "$RUNNER_TEMP/vf-plan.json")
@@ -52,28 +55,13 @@ jobs:
       - name: Validate affected scope
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}
-          PLAN_MODE: ${{ steps.scope.outputs.mode }}
-          ROUTINE: ${{ steps.scope.outputs.routine }}
           VF_DOCS_MEASURE: ${{ steps.scope.outputs.measure == 'true' && '1' || '0' }}
           VF_DOCS_MEASUREMENT_REVISION: ${{ steps.scope.outputs.measure == 'true' && github.sha || '' }}
         run: |
-          started=$SECONDS
-          status=0
-          case "$PLAN_MODE:$ROUTINE" in
-            markdown:false)
-              # The planner verified that only existing Markdown outside
-              # runtime/app inputs changed. Retain graph and formatting checks.
-              node tooling/cli.mjs check --admission --base "$BASE_SHA" --head "$GITHUB_SHA" || status=$?
-              ;;
-            affected-projects:true)
-              # Tooling fixture tests and token generation inputs are unchanged.
-              # Architecture, native package tasks, product/export and browser
-              # witnesses still run; all other paths retain baseline checks.
-              (pnpm verify:architecture && node tooling/cli.mjs check --admission --base "$BASE_SHA" --head "$GITHUB_SHA") || status=$?
-              ;;
-            *)
-              pnpm check:changed --admission --base "$BASE_SHA" --head "$GITHUB_SHA" || status=$?
-              ;;
-          esac
-          echo "- Validation execution: $((SECONDS-started))s (excluding setup and post-job cache save)" >> "$GITHUB_STEP_SUMMARY"
-          exit "$status"
+          pnpm check:changed --admission --base "$BASE_SHA" --head "$GITHUB_SHA" --evidence "$RUNNER_TEMP/vf-evidence.json"
+      - name: Summarize scoped evidence
+        if: always()
+        run: |
+          if test -f "$RUNNER_TEMP/vf-evidence.json"; then
+            jq -r '"- Validation execution: \(.durationMs / 1000)s (excludes setup and cleanup)\n- Conclusion: \(.conclusion)\n\n| Stage | Command | Result | Seconds |\n|---|---|---|---:|", (.commands[] | "| \(.stage) | \(.command | join(" ") | gsub("\\|"; "/")) | \(.status) | \(.durationMs / 1000) |")' "$RUNNER_TEMP/vf-evidence.json" >> "$GITHUB_STEP_SUMMARY"
+          fi
