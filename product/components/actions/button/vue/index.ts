@@ -136,15 +136,10 @@ export const Button = defineComponent({
     return () => {
       const state = resolved.value;
 
-      const {
-        onClick: _consumerClick,
-        ...nativeAttrs
-      } = attrs;
-
       return h(
         'button',
         {
-          ...nativeAttrs,
+          ...attrs,
 
           type: state.type,
 
@@ -155,7 +150,7 @@ export const Button = defineComponent({
           'aria-busy':
             state.loading
               ? 'true'
-              : nativeAttrs['aria-busy'],
+              : attrs['aria-busy'],
 
           'data-vf-action': '',
 
