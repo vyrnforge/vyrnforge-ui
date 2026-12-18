@@ -49,6 +49,20 @@ describe('@vyrnforge/icons catalog', () => {
     }
   });
 
+  test('keeps search and link geometry aligned while varying weight and terminals', () => {
+    for (const icon of [catalog.searchIcon, catalog.linkIcon]) {
+      for (const shape of ['rounded', 'sharp']) {
+        const outline = icon.variants.outlined[shape].paths;
+        const filled = icon.variants.filled[shape].paths;
+        expect(filled.map(path => path.d)).toEqual(outline.map(path => path.d));
+        for (const path of filled) {
+          expect(path.strokeWidth).toBeGreaterThan(outline[0].strokeWidth);
+          expect(path.strokeLinecap).toBe(shape === 'rounded' ? 'round' : 'butt');
+        }
+      }
+    }
+  });
+
   test('preserves the corrected cardinal arrowhead artwork in rounded and sharp variants', () => {
     const arrowheads = [
       [arrowDownIcon, 'M6 13l6 6 6-6'],

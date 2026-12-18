@@ -1,4 +1,5 @@
 import {
+  resolveIconAccessibility,
   resolveIconGlyph,
   type IconDefinition,
   type IconShape,
@@ -53,9 +54,10 @@ export class VfIconElement extends HTMLElementBase {
     svg.setAttribute('data-vf-size', this.size);
     svg.setAttribute('viewBox', icon.viewBox);
     svg.setAttribute('focusable', 'false');
-    if (this.label) {
+    const { label } = resolveIconAccessibility(this.label);
+    if (label) {
       svg.setAttribute('role', 'img');
-      svg.setAttribute('aria-label', this.label);
+      svg.setAttribute('aria-label', label);
     } else {
       svg.setAttribute('aria-hidden', 'true');
     }
@@ -67,6 +69,14 @@ export class VfIconElement extends HTMLElementBase {
       if (path.strokeWidth !== undefined) node.setAttribute('stroke-width', String(path.strokeWidth));
       if (path.strokeLinecap) node.setAttribute('stroke-linecap', path.strokeLinecap);
       if (path.strokeLinejoin) node.setAttribute('stroke-linejoin', path.strokeLinejoin);
+      if (path.opacity !== undefined) node.setAttribute('opacity', String(path.opacity));
+      if (path.strokeDashoffset !== undefined) node.setAttribute('stroke-dashoffset', String(path.strokeDashoffset));
+      if (path.strokeDasharray !== undefined) node.setAttribute('stroke-dasharray', String(path.strokeDasharray));
+      if (path.strokeMiterlimit !== undefined) node.setAttribute('stroke-miterlimit', String(path.strokeMiterlimit));
+      if (path.strokeOpacity !== undefined) node.setAttribute('stroke-opacity', String(path.strokeOpacity));
+      if (path.fillOpacity !== undefined) node.setAttribute('fill-opacity', String(path.fillOpacity));
+      if (path.fillRule !== undefined) node.setAttribute('fill-rule', String(path.fillRule));
+      if (path.transform !== undefined) node.setAttribute('transform', String(path.transform));
       svg.append(node);
     }
     this.replaceChildren(svg);

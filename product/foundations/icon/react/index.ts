@@ -3,6 +3,7 @@ import type { ForwardRefExoticComponent, ReactNode, RefAttributes, SVGAttributes
 import { toneStyle } from '#internal/theme.js';
 import type { TextTone } from '#internal/theme.js';
 import {
+  resolveIconAccessibility,
   resolveIconGlyph,
   type IconDefinition,
   type IconShape,
@@ -65,6 +66,14 @@ export const Icon = forwardRef<SVGSVGElement, IconProps>(function Icon(
       strokeWidth: path.strokeWidth,
       strokeLinecap: path.strokeLinecap,
       strokeLinejoin: path.strokeLinejoin,
+      opacity: path.opacity,
+      strokeDashoffset: path.strokeDashoffset,
+      strokeDasharray: path.strokeDasharray,
+      strokeMiterlimit: path.strokeMiterlimit,
+      strokeOpacity: path.strokeOpacity,
+      fillOpacity: path.fillOpacity,
+      fillRule: path.fillRule,
+      transform: path.transform,
     }))
   );
 });
@@ -109,9 +118,11 @@ export function createSvgIcon(content: ReactNode): ForwardRefExoticComponent<
 }
 
 /** Shared React mapping of the canonical Icon accessibility contract. */
-function iconAccessibility(label?: string) {
+function iconAccessibility(input?: string) {
+  const { label } = resolveIconAccessibility(input);
   return {
     focusable: false,
+    tabIndex: undefined,
     role: label ? 'img' : undefined,
     'aria-label': label,
     'aria-hidden': label ? undefined : true,
