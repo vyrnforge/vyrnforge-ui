@@ -7,7 +7,9 @@ React Kbd displays a keyboard key name inside native `kbd`; it does not register
 ```tsx
 import { Kbd } from '@vyrnforge/react/kbd';
 
-<p>Press <Kbd>Ctrl</Kbd> + <Kbd>K</Kbd> to search.</p>
+<p>
+  Press <Kbd>Ctrl</Kbd> + <Kbd>K</Kbd> to search.
+</p>;
 ```
 
 Application code owns the actual search shortcut and its discoverable non-shortcut alternative. Shared Kbd guidance covers semantics, accessibility and localization.
