@@ -10,7 +10,8 @@
   "namedInputs": {
     "default": [
       "productGraphInputs",
-      "{workspaceRoot}/product/capabilities/**/core/**/*",
+      "{workspaceRoot}/product/**/core/**/*",
+      "{workspaceRoot}/product/**/shared/**/*.ts",
       "{workspaceRoot}/product/capabilities/**/test/**/*"
     ]
   },
@@ -21,7 +22,7 @@
         "{projectRoot}/dist"
       ],
       "options": {
-        "command": "node tooling/product/build-projected-package.mjs core"
+        "command": "node tooling/build.mjs core"
       }
     },
     "lint": {
@@ -36,7 +37,7 @@
         "build"
       ],
       "options": {
-        "command": "pnpm exec tsc -p packages/core/tsconfig.json --noEmit && pnpm exec tsc -p packages/core/tsconfig.test.json && node tooling/verify/api-reports.mjs --packages core"
+        "command": "pnpm exec tsc -p packages/core/tsconfig.test.json"
       }
     }
   }

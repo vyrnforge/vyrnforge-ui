@@ -9,7 +9,7 @@ export const bar=(label,n,max,unit='bytes',series=null)=>{
   const text=unit==='bytes'?exactBytes(n):number(n)+' '+unit;
   return '<div class="vf-docs-insight-bar"'+(series?' data-vf-insight-series="'+escape(series)+'"':'')+'><span>'+escape(label)+'</span><meter aria-label="'+escape(label)+'" aria-valuetext="'+escape(text)+'" min="0" max="'+Math.max(1,max)+'" value="'+n+'"></meter><span>'+escape(text)+'</span></div>';
 };
-export const provenance=stamp=>'<p class="vf-docs-insight-note">'+(stamp.basis==='documentation-build'?'Documentation-build preview (not a packed release benchmark)':stamp.basis==='committed-source'?'Committed public source':'Reviewed public snapshot')+' · <time datetime="'+escape(stamp.measuredAt)+'">'+escape(stamp.measuredAt.slice(0,10))+' UTC</time> · revision <a data-vf-link href="https://github.com/vyrnforge/vyrnforge-ui/commit/'+escape(stamp.revision)+'"><code>'+escape(stamp.revision.slice(0,12))+'</code></a>.</p>';
+export const provenance=stamp=>'<p class="vf-docs-insight-note">'+(stamp.basis==='documentation-build'?'Documentation-build preview (not a packed release benchmark)':stamp.basis==='committed-source'?'Committed component implementation source':'Reviewed public snapshot')+' · <time datetime="'+escape(stamp.measuredAt)+'">'+escape(stamp.measuredAt.slice(0,10))+' UTC</time> · revision <a data-vf-link href="https://github.com/vyrnforge/vyrnforge-ui/commit/'+escape(stamp.revision)+'"><code>'+escape(stamp.revision.slice(0,12))+'</code></a>.</p>';
 const option=(value,label,selected)=>'<option value="'+escape(value)+'"'+(selected?' selected':'')+'>'+escape(label)+'</option>';
 export function scenarioOptions(rows,surface,row) {
   const candidates=rows.filter(item=>item.surface===surface);

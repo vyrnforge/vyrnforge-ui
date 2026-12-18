@@ -1,3 +1,9 @@
 {
-  "documentation": { "group": "form-controls" }
+  "id": "checkbox",
+  "publish": [
+    "web",
+    "react",
+    "angular",
+    "vue"
+  ]
 }

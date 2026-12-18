@@ -1,4 +1,4 @@
-import { VfMenuElement } from '../menu/index.js';
+import { VfMenuElement } from '@vyrnforge/elements/menu';
 
 const ownerSelector = '[data-vf-menu-root],vf-menu,vf-split-button,[data-vf-split-button-root]';
 

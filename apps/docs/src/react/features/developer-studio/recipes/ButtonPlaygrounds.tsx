@@ -8,7 +8,7 @@ import { Icon } from '@vyrnforge/react/icon';
 import { Flow, Float, type FloatProps } from '@vyrnforge/react/layout';
 import { Text } from '@vyrnforge/react/text';
 import { bindStudioConfiguration } from '../../../../../playground-config.mjs';
-import { resolveStudioConfiguration } from '../../../../../../../tooling/docs/studio-configuration.mjs';
+import { resolveStudioConfiguration } from '../../../../../build-support/studio-configuration.mjs';
 import buttonStudio from '../../../../../../../product/components/interactive-controls/button/docs/studio.json' with { type: 'json' };
 import buttonGroupStudio from '../../../../../../../product/patterns/button-group/docs/studio.json' with { type: 'json' };
 import { importLine, label, flag, attribute, content, markup, snippet, iconImports, measurementSpecimen, nativeActionForm, nativeActionSource } from './helpers.tsx';

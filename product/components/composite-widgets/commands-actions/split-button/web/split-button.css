@@ -1,4 +1,4 @@
-@import '../../styles/command-menu.css';
+@import '#styles/command-menu.css';
 
 @layer vyrnforge.components {
   [data-vf-split-button-root] {

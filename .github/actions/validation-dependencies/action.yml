@@ -1,14 +1,40 @@
 name: Validation dependencies
 description: Restore the locked pnpm download store and install an isolated workspace
+inputs:
+  nx-cache:
+    description: Restore Nx cache immediately; PR admission determines scope first
+    required: false
+    default: 'true'
 runs:
   using: composite
   steps:
+    - name: Resolve pinned runtime cache
+      id: runtime
+      shell: bash
+      run: |
+        version=$(tr -d '\r\n' < .node-version)
+        manager=$(jq -er '.packageManager' package.json)
+        [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+        [[ "$manager" =~ ^pnpm@[0-9]+\.[0-9]+\.[0-9]+$ ]]
+        echo "version=$version" >> "$GITHUB_OUTPUT"
+        echo "manager=$manager" >> "$GITHUB_OUTPUT"
+        echo "COREPACK_HOME=$RUNNER_TEMP/vf-corepack" >> "$GITHUB_ENV"
+    - name: Restore exact Node and Corepack runtime
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+      with:
+        path: |
+          ${{ runner.tool_cache }}/node/${{ steps.runtime.outputs.version }}
+          ${{ runner.temp }}/vf-corepack
+        key: vf-runtime-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.runtime.outputs.version }}-${{ steps.runtime.outputs.manager }}
     - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
       with:
         node-version-file: .node-version
         package-manager-cache: false
     - shell: bash
-      run: corepack enable
+      run: |
+        corepack enable
+        test "$(node -v)" = "v${{ steps.runtime.outputs.version }}"
+        test "pnpm@$(pnpm --version)" = "${{ steps.runtime.outputs.manager }}"
     - name: Locate pinned pnpm store
       id: store
       shell: bash
@@ -21,3 +47,5 @@ runs:
     - name: Install frozen workspace
       shell: bash
       run: pnpm install --frozen-lockfile --ignore-scripts
+    - if: inputs.nx-cache == 'true'
+      uses: ./.github/actions/nx-cache

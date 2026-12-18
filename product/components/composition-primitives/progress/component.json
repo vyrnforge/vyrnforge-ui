@@ -1,7 +1,8 @@
 {
   "id": "progress",
-  "name": "Progress",
-  "documentation": {
-    "group": "feedback-status"
-  }
+  "publish": [
+    "web",
+    "react"
+  ],
+  "title": "Progress"
 }

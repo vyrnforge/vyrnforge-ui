@@ -1,8 +1,8 @@
 @layer vyrnforge.reset, vyrnforge.tokens, vyrnforge.themes, vyrnforge.foundation, vyrnforge.components;
-@import "../../styles/tokens.css";
-@import "../toggle-button/toggle-button.css";
-@import "../link/link.css";
-@import "../icon/icon.css";
+@import "@vyrnforge/web/styles/tokens.css";
+@import "@vyrnforge/web/styles/toggle-button.css";
+@import "@vyrnforge/web/styles/link.css";
+@import "@vyrnforge/web/styles/icon.css";
 
 @layer vyrnforge.components {
   :where([data-vf-chip]) {

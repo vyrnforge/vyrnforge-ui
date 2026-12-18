@@ -3,6 +3,8 @@ import { stat } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import path from 'node:path';
 
+if (process.argv.includes('--prepare')) await import('./prepare-browser-fixtures.mjs');
+
 const root = path.resolve(process.env.VF_BROWSER_FIXTURE_ROOT || 'dist/browser-fixtures');
 const host = '127.0.0.1';
 const port = Number(process.env.VF_BROWSER_FIXTURE_PORT || 4173);

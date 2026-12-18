@@ -1,6 +1,8 @@
 {
-  "documentation": {
-    "group": "layout-structure"
-  },
-  "name": "Layout"
+  "id": "layout",
+  "publish": [
+    "web",
+    "react"
+  ],
+  "title": "Layout"
 }

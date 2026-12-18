@@ -1,6 +1,6 @@
 import { createElement, forwardRef, type ComponentPropsWithoutRef } from 'react';
-import type { FeedbackSeverity } from '../../internal/feedback.js';
-export type { FeedbackSeverity } from '../../internal/feedback.js';
+import type { FeedbackSeverity } from '#internal/feedback.js';
+export type { FeedbackSeverity } from '#internal/feedback.js';
 
 export interface StatusIndicatorProps extends Omit<ComponentPropsWithoutRef<'span'>, 'children' | 'role' | 'aria-live' | 'tabIndex'> {
   children: string;

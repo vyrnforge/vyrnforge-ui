@@ -11,7 +11,7 @@ import { userIcon } from '@vyrnforge/icons/user';
 import { Flow } from '@vyrnforge/react/layout';
 import { Text } from '@vyrnforge/react/text';
 import { bindStudioConfiguration } from '../../../../../playground-config.mjs';
-import { resolveStudioConfiguration } from '../../../../../../../tooling/docs/studio-configuration.mjs';
+import { resolveStudioConfiguration } from '../../../../../build-support/studio-configuration.mjs';
 import avatarStudio from '../../../../../../../product/components/composition-primitives/avatar/docs/studio.json' with { type: 'json' };
 import badgeStudio from '../../../../../../../product/components/composition-primitives/badge/docs/studio.json' with { type: 'json' };
 import chipStudio from '../../../../../../../product/components/composition-primitives/chip/docs/studio.json' with { type: 'json' };

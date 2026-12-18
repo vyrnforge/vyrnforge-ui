@@ -1,8 +1,8 @@
 @layer vyrnforge.reset, vyrnforge.tokens, vyrnforge.themes, vyrnforge.foundation, vyrnforge.components;
 
-@import "../../styles/tokens.css";
-@import "../../styles/loading-motion.css";
-@import "../../styles/internal/control-size.css";
+@import "@vyrnforge/web/styles/tokens.css";
+@import "#styles/loading-motion.css";
+@import "#styles/internal/control-size.css";
 
 @layer vyrnforge.components {
   :where([data-vf-button]) {

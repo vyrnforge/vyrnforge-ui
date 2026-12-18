@@ -1,7 +1,4 @@
 {
   "id": "button-group",
-  "name": "Button Group",
-  "documentation": {
-    "group": "actions"
-  }
+  "title": "Button Group"
 }

@@ -10,8 +10,8 @@ import {
   type DialogDismissReason,
   type DialogDismissRequest,
   type DialogRootProps,
-} from '../dialog/index.js';
-import { dialogRootProps, dialogOpenEmits, forwardDialogProps } from '../dialog/root-contract.js';
+} from '@vyrnforge/vue/dialog';
+import { dialogRootProps, dialogOpenEmits, forwardDialogProps } from '@vyrnforge/vue/dialog';
 const { backdropDismiss, ...alertDialogRootProps } = dialogRootProps;
 void backdropDismiss;
 export type AlertDialogDismissReason = Exclude<DialogDismissReason, 'backdrop'>;

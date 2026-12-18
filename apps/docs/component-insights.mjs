@@ -2,7 +2,7 @@
 // has already been validated; graph metadata describes declarations only.
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
-import { documentationFrameworks } from '../../tooling/docs/framework-documentation.mjs';
+import { documentationFrameworks } from './build-support/framework-documentation.mjs';
 import { emptyPublicMeasurements, validatePublicMeasurements } from './public-insights-data.mjs';
 
 export async function readPublicMeasurements(root) {

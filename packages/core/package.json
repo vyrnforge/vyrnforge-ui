@@ -25,9 +25,28 @@
       "types": "./dist/capabilities/typeahead-matching/index.d.ts",
       "import": "./dist/capabilities/typeahead-matching/index.js",
       "default": "./dist/capabilities/typeahead-matching/index.js"
+    },
+    "./icon": {
+      "types": "./dist/foundations/icon/index.d.ts",
+      "import": "./dist/foundations/icon/index.js",
+      "default": "./dist/foundations/icon/index.js"
     }
   },
   "scripts": {
-    "build": "tsc -p tsconfig.json"
+    "build": "node ../../tooling/build.mjs core"
+  },
+  "vyrnforge": {
+    "role": "shared-runtime",
+    "capabilities": {
+      "browser": false,
+      "ssr": false
+    }
+  },
+  "tooling": {
+    "conditions": {
+      "types": "types",
+      "import": "js",
+      "default": "js"
+    }
   }
 }

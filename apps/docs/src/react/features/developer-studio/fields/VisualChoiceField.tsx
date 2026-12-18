@@ -5,7 +5,7 @@ import { Icon } from '@vyrnforge/react/icon';
 import { bookmarkIcon } from '@vyrnforge/icons/bookmark';
 import { SegmentedControlRoot, SegmentedControlItem } from '@vyrnforge/react/segmented-control';
 import { TooltipRoot, TooltipTrigger, TooltipContent } from '@vyrnforge/react/tooltip';
-import { studioSizePresentation } from '../../../../../../../tooling/docs/studio-configuration.mjs';
+import { studioSizePresentation } from '../../../../../build-support/studio-configuration.mjs';
 import type { EditorProps } from './types.ts';
 import { ChoiceGlyph } from './ChoiceGlyph.tsx';
 import type { VisualChoiceKind } from './ChoiceGlyph.tsx';

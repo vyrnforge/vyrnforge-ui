@@ -2,6 +2,7 @@ import { defineConfig, devices } from '@playwright/test';
 import { docsBrowserFilters } from './run-browser.mjs';
 
 const filters = docsBrowserFilters(JSON.parse(process.env.VF_DOCS_BROWSER_FILES ?? 'null'));
+const baseURL = 'http://127.0.0.1:' + (process.env.VYRNFORGE_DOCS_PORT || 4173);
 // Configure the actual collection boundary; positional CLI arguments can be
 // swallowed by the variadic project parser or by npx's argument forwarding.
 
@@ -24,13 +25,13 @@ export default defineConfig({
       ]
     : 'line',
   use: {
-    baseURL: 'http://127.0.0.1:4173',
+    baseURL,
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
   },
   webServer: {
     command: 'node serve.mjs',
-    url: 'http://127.0.0.1:4173/next/native-web/',
+    url: baseURL + '/next/native-web/',
     reuseExistingServer: !process.env.CI && process.env.VF_BROWSER_FRESH_SERVER !== 'true',
     timeout: 15_000,
   },

@@ -265,6 +265,30 @@
     "vue": ">=3.5.0 <3.6.0"
   },
   "scripts": {
-    "build": "tsc -p tsconfig.json"
+    "build": "node ../../tooling/build.mjs vue"
+  },
+  "vyrnforge": {
+    "role": "framework-port",
+    "capabilities": {
+      "browser": true,
+      "ssr": true
+    }
+  },
+  "tooling": {
+    "conditions": {
+      "types": "types",
+      "import": "js",
+      "default": "js"
+    },
+    "projection": {
+      "foundation": "src/components/{id}"
+    },
+    "output": {
+      "js": "dist/components/{id}/{asset}.js",
+      "types": "dist/components/{id}/{asset}.d.ts"
+    }
+  },
+  "imports": {
+    "#internal/*": "./dist/internal/*"
   }
 }

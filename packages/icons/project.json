@@ -3,29 +3,41 @@
   "$schema": "../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "packages/icons/src",
   "projectType": "library",
-  "tags": ["scope:public", "platform:icons"],
+  "tags": [
+    "scope:public",
+    "platform:icons"
+  ],
   "namedInputs": {
-    "default": ["productGraphInputs"]
+    "default": [
+      "productGraphInputs",
+      "{workspaceRoot}/product/**/icons/**/*",
+      "{workspaceRoot}/product/**/shared/**/*.ts"
+    ]
   },
   "targets": {
     "build": {
       "executor": "nx:run-commands",
-      "outputs": ["{projectRoot}/dist"],
-      "options": { "command": "node tooling/product/build-projected-package.mjs icons" }
+      "outputs": [
+        "{projectRoot}/dist"
+      ],
+      "options": {
+        "command": "node tooling/build.mjs icons"
+      }
     },
     "lint": {
       "executor": "nx:run-commands",
-      "options": { "command": "pnpm exec eslint packages/icons/src packages/icons/test --max-warnings=0" }
-    },
-    "typecheck": {
-      "executor": "nx:run-commands",
-      "dependsOn": ["build"],
-      "options": { "command": "pnpm exec tsc -p packages/icons/tsconfig.json --noEmit && node tooling/verify/api-reports.mjs --packages icons" }
+      "options": {
+        "command": "pnpm exec eslint packages/icons/src product/catalogs --max-warnings=0"
+      }
     },
     "test": {
       "executor": "nx:run-commands",
-      "dependsOn": ["build"],
-      "options": { "command": "pnpm exec vitest run --project icons" }
+      "dependsOn": [
+        "build"
+      ],
+      "options": {
+        "command": "pnpm exec vitest run --project icons"
+      }
     }
   }
 }

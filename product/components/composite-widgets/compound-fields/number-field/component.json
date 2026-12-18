@@ -1,8 +1,10 @@
 {
-  "documentation": {
-    "group": "specialized-fields"
-  },
-  "styling": {
-    "dependencies": ["input", "text-field", "button", "icon"]
-  }
+  "id": "number-field",
+  "publish": [
+    "web",
+    "elements",
+    "react",
+    "angular",
+    "vue"
+  ]
 }

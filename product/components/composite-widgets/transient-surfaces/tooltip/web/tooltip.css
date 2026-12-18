@@ -1,6 +1,6 @@
-@import '../../styles/tokens.css';
-@import '../../styles/internal/anchored-placement.css';
-@import '../../styles/motion.css';
+@import '@vyrnforge/web/styles/tokens.css';
+@import '#styles/internal/anchored-placement.css';
+@import '#styles/motion.css';
 @layer vyrnforge.components {
   :where([data-vf-tooltip-content]) {
     --_vf-tooltip-size-font: var(--vf-font-size-sm);

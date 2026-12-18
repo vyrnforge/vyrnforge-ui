@@ -12,7 +12,7 @@ import {
 } from 'react';
 import { navigationIntentForArrow, resolveNavigationIndex } from '@vyrnforge/core/collection-navigation';
 import { findTypeaheadMatch } from '@vyrnforge/core/typeahead-matching';
-import { matchingLocale } from '../../internal/matching-locale.js';
+import { matchingLocale } from '#internal/matching-locale.js';
 import { type AnchorPlacement } from '@vyrnforge/web';
 
 function adjacentMenubarTrigger(

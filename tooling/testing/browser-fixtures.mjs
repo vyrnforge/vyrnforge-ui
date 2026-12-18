@@ -2,7 +2,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { build } from 'esbuild';
-import { frameworkPortNames } from '../package-model.mjs';
+import { frameworkPortNames } from '../policy.mjs';
 
 function moduleSpecifier(root, fixturePath) {
   const relative = path.relative(root, fixturePath).replaceAll(path.sep, '/');

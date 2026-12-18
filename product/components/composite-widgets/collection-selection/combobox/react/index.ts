@@ -18,11 +18,11 @@ import {
 import { resolveNavigationIndex, type CollectionNavigationIntent } from '@vyrnforge/core/collection-navigation';
 
 import type { AnchorPlacement } from '@vyrnforge/web';
-import { TextField, type TextFieldAppearanceProps } from '../text-field/index.js';
-import { SvgIcon } from '../icon/index.js';
-import { Chip } from '../chip/index.js';
-import { TagGroupRoot, TagGroupItem } from '../tag-group/index.js';
-import { Loading, LoadingIndicator } from '../loading/index.js';
+import { TextField, type TextFieldAppearanceProps } from '@vyrnforge/react/text-field';
+import { SvgIcon } from '@vyrnforge/react/icon';
+import { Chip } from '@vyrnforge/react/chip';
+import { TagGroupRoot, TagGroupItem } from '@vyrnforge/react/tag-group';
+import { Loading, LoadingIndicator } from '@vyrnforge/react/loading';
 
 type Choice = { kind: 'option' | 'custom'; key: string; label: string; resolved?: boolean };
 

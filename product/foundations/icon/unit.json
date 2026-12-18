@@ -1,0 +1,5 @@
+{
+  "id": "icon",
+  "title": "Icon",
+  "publish": ["core", "web", "elements", "react", "angular", "vue"]
+}

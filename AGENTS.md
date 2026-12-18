@@ -1,25 +1,11 @@
 # VyrnForge repository guidance
 
-Canonical VyrnForge architecture and standards live in the connected Google Drive documentation, not in retired repository implementations.
+Use [VyrnForge UI Architecture Standard v1.0](VyrnForge-UI-Architecture-Standard-v1.0.md) for repository and package architecture. The connected product contracts still guide component behavior, accessibility and design within that architecture. See [Architecture](documentation/ARCHITECTURE.md), [Development](documentation/DEVELOPMENT.md) and [Quality](documentation/QUALITY.md).
 
-The repository is being rebuilt from zero conceptually. Retired implementations in Git history are historical reference only.
+Author runtime implementations, contracts, examples, documentation and owner-level tests in the owning product unit. Use `component.json`, `pattern.json` or `unit.json` with a stable ID and explicit per-surface publication. Grouping directories are optional. Keep package metadata, native compiler configuration, distribution entrypoints and installed-consumer evidence in the package.
 
-Public package direction:
+Respect the package dependency policy. Core is DOM-free, Web owns native behavior and CSS, and each framework port uses its own runtime. Use package entrypoints between owners. Keep the icon catalog optional. Preserve consumer exports and review any breaking change before export synchronization.
 
-- `@vyrnforge/core`
-- `@vyrnforge/web`
-- `@vyrnforge/icons`
-- `@vyrnforge/react`
-- `@vyrnforge/angular`
-- `@vyrnforge/vue`
-- `@vyrnforge/elements`
+For new components or material component migrations, follow the [component delivery skill](.agents/skills/vyrnforge-component-delivery/SKILL.md) for contract and evidence gates. Apply this repository's v1.0 ownership and tooling commands when older excerpts differ. Require actual-size evidence and explicit visual acceptance before merging a redesign.
 
-Repository implementation roots are intentionally limited to `packages/`, `product/`, `apps/`, `documentation/`, and `tooling/`. Shared component authoring lives under the approved responsibility-based product-unit hierarchy `product/components/<responsibility>/<optional-family>/<id>/`. Product-owned framework/Web implementation sources are projected into stable public package paths; package shells, package-wide metadata, and package verification remain package-owned.
-
-Repository tooling is private, organized by durable function, and need-driven rather than a fixed directory checklist. Each top-level tooling capability owns a local `README.md`, and `tooling/README.md` defines the placement rules. Do not create random top-level tooling buckets, catch-all `scripts`/`utils` areas, or placeholder roots. Quality-specific reusable validation infrastructure belongs beneath `tooling/testing/` when that is the correct recurring owner.
-
-Do not introduce sibling-port dependencies, a universal component runtime, framework-specific shared contracts, or application business architecture.
-
-Before substantial work, inspect the relevant canonical documentation and current repository state.
-
-For new component implementations, existing-component migrations, new framework ports, or material component behavior/API/visual changes, follow the repository skill at `.agents/skills/vyrnforge-component-delivery/SKILL.md`. Classify NEW vs MIGRATE and complete the contract, ownership, implementation, evidence and approval gates. Canonical Drive standards remain authoritative; the skill is an operational procedure, not another component contract. Do not auto-merge a user-facing visual redesign without actual-size evidence and explicit visual acceptance.
+Use pnpm with the frozen workspace lockfile, Nx for scheduling, native compilers, Vitest and Playwright. Inspect the affected plan, run the appropriate evidence and report failures or unavailable checks explicitly.

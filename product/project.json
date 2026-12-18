@@ -17,7 +17,19 @@
       "executor": "nx:run-commands",
       "options": {
         "command": "pnpm exec vitest run --project product"
-      }
+      },
+      "dependsOn": [
+        {
+          "projects": [
+            "@vyrnforge/react",
+            "@vyrnforge/angular",
+            "@vyrnforge/vue",
+            "@vyrnforge/elements",
+            "@vyrnforge/icons"
+          ],
+          "target": "build"
+        }
+      ]
     },
     "browser": {
       "executor": "nx:run-commands",

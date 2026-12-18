@@ -12,7 +12,7 @@ import {
   type PropType,
   type Ref,
 } from 'vue';
-import { Icon } from '../icon/index.js';
+import { Icon } from '@vyrnforge/vue/icon';
 import type { IconDefinition, IconSize } from '@vyrnforge/web/icon';
 import {
   ratingStar,

@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
-import { discoverProductGraph } from '../../../tooling/product/discover-product-graph.mjs';
+import { discover } from '../../../tooling/repository.mjs';
 
 const reviewStatuses = new Set(['mapped', 'review-required']);
 const nativeKinds = new Set(['native', 'composite', 'structural', 'utility', 'review-required']);
@@ -57,15 +57,15 @@ export function validateComponentStandard(standard, component) {
 }
 
 export async function loadComponentStandards(root = process.cwd()) {
-  const discovery = discoverProductGraph(root); const standards = [];
-  for (const entry of discovery.components) {
+  const components = discover(root).units.filter(unit => unit.kind === 'component');
+  const standards = [];
+  for (const entry of components) {
     const component = entry.unitId;
-    const ownerRoot = entry.facets?.root ?? `product/${component}/`;
-    const file = path.join(root, ownerRoot, 'accessibility.json');
+    const file = path.join(root, entry.path, 'accessibility.json');
     try { standards.push(validateComponentStandard(JSON.parse(await readFile(file, 'utf8')), component)); }
     catch (error) { if (error?.code === 'ENOENT') standards.push(unresolvedComponentStandard(component)); else throw error; }
   }
-  return { discovery, standards };
+  return { components, standards };
 }
 export function summarizeComponentStandards(standards) {
   return { total: standards.length, mapped: standards.filter((entry) => entry.reviewStatus === 'mapped').length, reviewRequired: standards.filter((entry) => entry.reviewStatus === 'review-required').length, componentOwned: standards.filter((entry) => entry.classificationSource === 'component-owned').length };

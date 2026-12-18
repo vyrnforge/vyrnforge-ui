@@ -1,5 +1,5 @@
 import { test } from 'vitest';
-import { assertMeaningfulIconSsr } from '../../../../../product/components/elemental-primitives/media/icon/test/ssr/icon-ssr-contract.mjs';
+import { assertMeaningfulIconSsr } from '../../../../../product/foundations/icon/test/ssr/icon-ssr-contract.mjs';
 import '@angular/compiler';
 import { Component, provideZonelessChangeDetection } from '@angular/core';
 import { bootstrapApplication } from '@angular/platform-browser';

@@ -1,3 +1,10 @@
 {
-  "documentation": { "group": "specialized-fields" }
+  "id": "search-field",
+  "publish": [
+    "web",
+    "elements",
+    "react",
+    "angular",
+    "vue"
+  ]
 }

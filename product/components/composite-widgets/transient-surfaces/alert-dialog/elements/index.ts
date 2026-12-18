@@ -1,4 +1,4 @@
-import { VfDialogElement, defineDialogElement } from '../dialog/index.js';
+import { VfDialogElement, defineDialogElement } from '@vyrnforge/elements/dialog';
 export class VfAlertDialogElement extends VfDialogElement {
   connectedCallback(): void {
     super.connectedCallback();

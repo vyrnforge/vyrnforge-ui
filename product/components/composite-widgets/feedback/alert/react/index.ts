@@ -1,7 +1,7 @@
 import { createElement, forwardRef, type ComponentPropsWithoutRef, type ReactNode } from 'react';
-import { Button } from '../button/index.js';
-import type { FeedbackSeverity } from '../../internal/feedback.js';
-export type { FeedbackSeverity } from '../../internal/feedback.js';
+import { Button } from '@vyrnforge/react/button';
+import type { FeedbackSeverity } from '#internal/feedback.js';
+export type { FeedbackSeverity } from '#internal/feedback.js';
 
 export type AlertVariant = 'subtle' | 'outlined';
 export type AlertAnnouncement = 'none' | 'polite' | 'assertive';

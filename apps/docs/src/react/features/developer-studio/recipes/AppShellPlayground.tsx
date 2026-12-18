@@ -3,7 +3,7 @@ import { Text } from '@vyrnforge/react/text';
 import { PendingPreview } from '../../../shared/preview/LoadingPlaceholder.tsx';
 import { bindStudioConfiguration, defaultsFor } from '../../../../../playground-config.mjs';
 import type { Configuration } from '../../../../../playground-config.mjs';
-import { resolveStudioConfiguration } from '../../../../../../../tooling/docs/studio-configuration.mjs';
+import { resolveStudioConfiguration } from '../../../../../build-support/studio-configuration.mjs';
 import appShellStudio from '../../../../../../../product/components/application-structures/app-shell/docs/studio.json' with { type: 'json' };
 import type { AdaptiveWorkspace, WorkspaceOptions } from '../../../../../../../product/components/application-structures/app-shell/examples/adaptive-workspace/workspace.tsx';
 import type { StudioAdapter } from '../model.ts';

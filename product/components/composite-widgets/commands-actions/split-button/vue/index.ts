@@ -1,5 +1,5 @@
 import { defineComponent, h } from 'vue';
-import { MenuContent, MenuItem, MenuRoot, MenuTrigger } from '../menu/index.js';
+import { MenuContent, MenuItem, MenuRoot, MenuTrigger } from '@vyrnforge/vue/menu';
 export const SplitButtonRoot = defineComponent({
   name: 'SplitButtonRoot',
   inheritAttrs: false,

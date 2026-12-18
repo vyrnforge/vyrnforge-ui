@@ -1,7 +1,4 @@
 {
   "id": "empty-state",
-  "name": "Empty State",
-  "documentation": {
-    "group": "feedback-status"
-  }
+  "title": "Empty State"
 }

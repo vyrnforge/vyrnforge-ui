@@ -1,4 +1,4 @@
-import { browserPortNames } from '../package-model.mjs';
+import { browserPortNames } from '../policy.mjs';
 
 // Only owner-local product browser specs can declare port applicability.
 // Unqualified and unrecognized filenames retain normal owner-wide evidence.

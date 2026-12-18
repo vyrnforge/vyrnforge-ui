@@ -1,6 +1,6 @@
 @layer vyrnforge.reset, vyrnforge.tokens, vyrnforge.themes, vyrnforge.foundation, vyrnforge.components;
 
-@import "../../styles/tokens.css";
+@import "@vyrnforge/web/styles/tokens.css";
 
 @layer vyrnforge.components {
   :where([data-vf-code]) {

@@ -1,3 +1,9 @@
 {
-  "documentation": { "group": "navigation-menus" }
+  "id": "link",
+  "publish": [
+    "web",
+    "react",
+    "angular",
+    "vue"
+  ]
 }

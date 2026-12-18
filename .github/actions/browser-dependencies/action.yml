@@ -1,0 +1,31 @@
+name: Browser dependencies
+description: Cache browser binaries, validate runner system dependencies
+inputs:
+  browser:
+    required: true
+    description: Chromium, or all browser engines
+runs:
+  using: composite
+  steps:
+    - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+      with:
+        path: ~/.cache/ms-playwright
+        key: vf-playwright-v2-${{ runner.os }}-${{ runner.arch }}-${{ inputs.browser }}-${{ hashFiles('pnpm-lock.yaml') }}
+    - shell: bash
+      env:
+        BROWSER: ${{ inputs.browser }}
+      run: |
+        case "$BROWSER" in
+          chromium)
+            pnpm exec playwright install --only-shell chromium
+            # Hosted Ubuntu normally already has Chromium system libraries.
+            # Probe the exact installed browser; only install apt dependencies
+            # when actual launch fails. Never skip tests on a failed probe.
+            if ! node --input-type=module -e 'import {chromium} from "@playwright/test"; const b=await chromium.launch(); await b.close()'; then
+              pnpm exec playwright install-deps chromium
+              node --input-type=module -e 'import {chromium} from "@playwright/test"; const b=await chromium.launch(); await b.close()'
+            fi
+            ;;
+          all) pnpm exec playwright install --with-deps ;;
+          *) exit 1 ;;
+        esac

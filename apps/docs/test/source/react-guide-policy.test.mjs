@@ -3,7 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, it, expect } from 'vitest';
 import ts from 'typescript';
-import { compileFrameworkDocumentation } from '../../../../tooling/docs/framework-documentation.mjs';
+import { compileFrameworkDocumentation } from '../../build-support/framework-documentation.mjs';
 import { reactConsumerBlocks, reactConsumerSections } from '../../react-content-policy.mjs';
 
 function reactExampleFiles() {

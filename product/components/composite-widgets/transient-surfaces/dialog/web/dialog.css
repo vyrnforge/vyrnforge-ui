@@ -1,6 +1,6 @@
-@import '../../styles/tokens.css';
-@import '../../styles/motion.css';
-@import '../../styles/internal/backdrop.css';
+@import '@vyrnforge/web/styles/tokens.css';
+@import '#styles/motion.css';
+@import '#styles/internal/backdrop.css';
 
 @layer vyrnforge.components {
   :where([data-vf-dialog-root]) {

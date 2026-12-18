@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { execFileSync } from 'node:child_process';
+import { createRequire } from 'node:module';
+const playwright = createRequire(import.meta.url).resolve('@playwright/test/cli');
 import { docsBrowserArgs, docsBrowserEnvironment, docsBrowserFilters } from '../../run-browser.mjs';
 
 describe('documentation browser evidence selection', () => {
@@ -10,8 +12,7 @@ describe('documentation browser evidence selection', () => {
     ]);
   });
   it('Playwright actually collects only the requested documentation spec', () => {
-    const pnpm = process.platform === 'win32' ? 'pnpm.cmd' : 'pnpm';
-    const listed = execFileSync(pnpm, ['exec', ...docsBrowserArgs(['chromium']), '--list'], {
+    const listed = execFileSync(process.execPath, [playwright, ...docsBrowserArgs(['chromium']).slice(1), '--list'], {
       encoding: 'utf8',
       env: { ...process.env, VF_DOCS_BROWSER_FILES: JSON.stringify([spec]), CI: 'true' },
       timeout: 25_000,
@@ -27,8 +28,7 @@ describe('documentation browser evidence selection', () => {
     expect(broad.VF_DOCS_BROWSER_FILES).toBe('null');
     expect(broad.VF_BROWSER_FRESH_SERVER).toBe('true');
     expect(focused.VF_DOCS_BROWSER_FILES).toBe(JSON.stringify([spec]));
-    const pnpm = process.platform === 'win32' ? 'pnpm.cmd' : 'pnpm';
-    const listed = execFileSync(pnpm, ['exec', ...docsBrowserArgs(['chromium', 'firefox', 'webkit']), '--list'], {
+    const listed = execFileSync(process.execPath, [playwright, ...docsBrowserArgs(['chromium', 'firefox', 'webkit']).slice(1), '--list'], {
       encoding: 'utf8',
       env: broad,
       timeout: 25_000,

@@ -1,6 +1,6 @@
 import { verifyNativeDocumentationArtifacts } from './verify-artifacts.mjs';
 import { buildPublicInsights } from './public-insights.mjs';
-import { discoverProductGraph } from '../../tooling/product/discover-product-graph.mjs';
+import { discoverProductGraph } from './build-support/product-documentation.mjs';
 import { projectComponentInsights } from './component-insights.mjs';
 import { readDocumentationMeasurements } from './public-build-insights.mjs';
 import { renderNativeComponentInsights } from './native-component-insights.mjs';
@@ -10,8 +10,8 @@ import { cp, mkdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { build } from 'esbuild';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { compileNativeDocumentation, parseMarkdownDocument } from '../../tooling/docs/native-documentation.mjs';
-import { consumerComponentGroups, documentationFrameworks } from '../../tooling/docs/framework-documentation.mjs';
+import { compileNativeDocumentation, parseMarkdownDocument } from './build-support/native-documentation.mjs';
+import { consumerComponentGroups, documentationFrameworks } from './build-support/framework-documentation.mjs';
 
 const root = path.resolve(fileURLToPath(new URL('../../', import.meta.url)));
 const outRoot = path.join(root, 'dist/docs');
@@ -25,8 +25,8 @@ if (registry.mode !== 'native-html-first' || registry.framework !== 'native-web'
   throw new Error('Native documentation build requires documentation/site/registry.json to declare native-html-first mode for native-web');
 }
 
-const model = compileNativeDocumentation(root);
 const insightsGraph = discoverProductGraph(root);
+const model = compileNativeDocumentation(root, insightsGraph);
 const {measurements:publicMeasurements,origins:measurementOrigins} = await readDocumentationMeasurements(root,insightsGraph);
 const overlayGuide = parseMarkdownDocument(await readFile(path.join(root, 'documentation/utilities/overlay.md'), 'utf8'));
 const overlayRoute = 'utilities/overlay/';

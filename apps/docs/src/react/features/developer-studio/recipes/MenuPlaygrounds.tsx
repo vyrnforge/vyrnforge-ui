@@ -15,7 +15,7 @@ import { MenuRoot, MenuTrigger, MenuContent, MenuItem, MenuSeparator, type MenuR
 import { MenubarRoot, MenubarMenu, MenubarTrigger, MenubarContent, MenubarItem } from '@vyrnforge/react/menubar';
 import { ContextMenuRoot, ContextMenuTrigger, ContextMenuContent, ContextMenuItem } from '@vyrnforge/react/context-menu';
 import { bindStudioConfiguration } from '../../../../../playground-config.mjs';
-import { resolveStudioConfiguration } from '../../../../../../../tooling/docs/studio-configuration.mjs';
+import { resolveStudioConfiguration } from '../../../../../build-support/studio-configuration.mjs';
 import menuStudio from '../../../../../../../product/components/composite-widgets/commands-actions/menu/docs/studio.json' with { type: 'json' };
 import menubarStudio from '../../../../../../../product/components/composite-widgets/commands-actions/menubar/docs/studio.json' with { type: 'json' };
 import contextMenuStudio from '../../../../../../../product/components/composite-widgets/commands-actions/context-menu/docs/studio.json' with { type: 'json' };

@@ -1,7 +1,8 @@
 {
   "id": "avatar",
-  "name": "Avatar",
-  "documentation": {
-    "group": "content-disclosure"
-  }
+  "publish": [
+    "web",
+    "react"
+  ],
+  "title": "Avatar"
 }

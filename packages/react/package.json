@@ -414,6 +414,33 @@
     "react-dom": ">=19.3.0 <20"
   },
   "scripts": {
-    "build": "tsc -p tsconfig.json"
+    "build": "node ../../tooling/build.mjs react"
+  },
+  "vyrnforge": {
+    "role": "framework-port",
+    "capabilities": {
+      "browser": true,
+      "ssr": true
+    }
+  },
+  "tooling": {
+    "projection": {
+      "pattern": "src/components/{id}",
+      "foundation": "src/components/{id}"
+    },
+    "output": {
+      "js": "dist/components/{id}/{asset}.js",
+      "types": "dist/components/{id}/{asset}.d.ts",
+      "browser": "dist/components/{id}/browser.js"
+    },
+    "conditions": {
+      "types": "types",
+      "browser": "browser",
+      "import": "js",
+      "default": "js"
+    }
+  },
+  "imports": {
+    "#internal/*": "./dist/internal/*"
   }
 }

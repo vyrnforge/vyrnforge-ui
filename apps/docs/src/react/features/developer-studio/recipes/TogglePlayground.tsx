@@ -3,7 +3,7 @@ import { ToggleButton, type ToggleButtonProps } from '@vyrnforge/react/toggle-bu
 import { bookmarkIcon } from '@vyrnforge/icons/bookmark';
 import { Icon } from '@vyrnforge/react/icon';
 import { bindStudioConfiguration } from '../../../../../playground-config.mjs';
-import { resolveStudioConfiguration } from '../../../../../../../tooling/docs/studio-configuration.mjs';
+import { resolveStudioConfiguration } from '../../../../../build-support/studio-configuration.mjs';
 import togglebuttonStudio from '../../../../../../../product/components/interactive-controls/toggle-button/docs/studio.json' with { type: 'json' };
 import { importLine, label, flag, attribute, content, markup, iconImports, measurementSpecimen, nativeActionForm, nativeActionSource } from './helpers.tsx';
 

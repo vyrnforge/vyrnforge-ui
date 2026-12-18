@@ -1,5 +1,5 @@
-@import '../../styles/tokens.css';
-@import '../../styles/internal/editor-size.css';
+@import '@vyrnforge/web/styles/tokens.css';
+@import '#styles/internal/editor-size.css';
 
 @layer vyrnforge.components {
   :where(select[data-vf-native-select]) {

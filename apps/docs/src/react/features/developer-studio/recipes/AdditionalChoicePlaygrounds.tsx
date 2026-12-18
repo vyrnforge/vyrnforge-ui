@@ -6,7 +6,7 @@ import { chevronDownIcon } from '@vyrnforge/icons/chevron-down';
 import { copyIcon } from '@vyrnforge/icons/copy';
 import { bookmarkIcon } from '@vyrnforge/icons/bookmark';
 import { editIcon } from '@vyrnforge/icons/edit';
-import { resolveStudioConfiguration } from '../../../../../../../tooling/docs/studio-configuration.mjs';
+import { resolveStudioConfiguration } from '../../../../../build-support/studio-configuration.mjs';
 import { bindStudioConfiguration } from '../../../../../playground-config.mjs';
 import rangeSliderStudio from '../../../../../../../product/components/composite-widgets/choice-value/range-slider/docs/studio.json' with { type: 'json' };
 import segmentedControlStudio from '../../../../../../../product/components/composite-widgets/choice-value/segmented-control/docs/studio.json' with { type: 'json' };

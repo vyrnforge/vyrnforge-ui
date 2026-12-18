@@ -11,9 +11,8 @@
       "sharedGlobals",
       "{workspaceRoot}/product/components/**/component.json",
       "{workspaceRoot}/product/patterns/**/pattern.json",
-      "{workspaceRoot}/tooling/product/*.mjs",
-      "{workspaceRoot}/tooling/testing/discover-product-units*.mjs",
-      "{workspaceRoot}/tooling/package-model.mjs"
+      "{workspaceRoot}/tooling/*.mjs",
+      "{workspaceRoot}/product/**/unit.json"
     ],
     "production": [
       "default",
@@ -25,7 +24,14 @@
       "{workspaceRoot}/pnpm-workspace.yaml",
       "{workspaceRoot}/tsconfig.base.json",
       "{workspaceRoot}/eslint.config.mjs",
-      "{workspaceRoot}/stylelint.config.mjs"
+      "{workspaceRoot}/stylelint.config.mjs",
+      "{workspaceRoot}/package.json",
+      "{workspaceRoot}/nx.json"
+    ],
+    "testSupport": [
+      "{workspaceRoot}/vitest.config.mjs",
+      "{workspaceRoot}/product/_test-support/**/*",
+      "{workspaceRoot}/tooling/testing/**/*"
     ]
   },
   "targetDefaults": {
@@ -56,11 +62,7 @@
       "cache": true,
       "inputs": [
         "default",
-        "^default",
-        "{workspaceRoot}/tooling/verify/api-reports.mjs",
-        "{workspaceRoot}/tooling/verify/package-scope.mjs",
-        "{workspaceRoot}/tooling/verify/public-declaration-entrypoints.mjs",
-        "{workspaceRoot}/tooling/verify/package-export-targets.mjs"
+        "^default"
       ]
     },
     "test": {
@@ -70,7 +72,8 @@
       "cache": true,
       "inputs": [
         "default",
-        "^production"
+        "^production",
+        "testSupport"
       ]
     },
     "browser": {
@@ -85,5 +88,6 @@
       ],
       "cache": false
     }
-  }
+  },
+  "analytics": false
 }

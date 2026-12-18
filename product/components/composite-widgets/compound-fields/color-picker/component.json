@@ -1,3 +1,10 @@
 {
-  "documentation": { "group": "specialized-fields" }
+  "id": "color-picker",
+  "publish": [
+    "web",
+    "elements",
+    "react",
+    "angular",
+    "vue"
+  ]
 }

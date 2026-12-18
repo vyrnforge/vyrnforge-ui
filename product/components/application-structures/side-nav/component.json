@@ -1,10 +1,10 @@
 {
-  "documentation": {
-    "group": "navigation-menus"
-  },
-  "styling": {
-    "dependencies": [
-      "disclosure"
-    ]
-  }
+  "id": "side-nav",
+  "publish": [
+    "web",
+    "elements",
+    "react",
+    "angular",
+    "vue"
+  ]
 }

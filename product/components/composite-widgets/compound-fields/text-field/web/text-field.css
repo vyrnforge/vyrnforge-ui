@@ -1,8 +1,8 @@
-@import '../../styles/tokens.css';
-@import '../input/input.css';
-@import '../textarea/textarea.css';
-@import '../../styles/internal/floating-label.css';
-@import '../../styles/internal/editor-size.css';
+@import '@vyrnforge/web/styles/tokens.css';
+@import '@vyrnforge/web/styles/input.css';
+@import '@vyrnforge/web/styles/textarea.css';
+@import '#styles/internal/floating-label.css';
+@import '#styles/internal/editor-size.css';
 
 @layer vyrnforge.components {
   :where([data-vf-text-field]) {

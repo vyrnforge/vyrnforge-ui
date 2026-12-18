@@ -3,7 +3,7 @@ import { Slider, type SliderProps } from '@vyrnforge/react/slider';
 import { Flow } from '@vyrnforge/react/layout';
 import { Text } from '@vyrnforge/react/text';
 import { bindStudioConfiguration } from '../../../../../playground-config.mjs';
-import { resolveStudioConfiguration } from '../../../../../../../tooling/docs/studio-configuration.mjs';
+import { resolveStudioConfiguration } from '../../../../../build-support/studio-configuration.mjs';
 import sliderStudio from '../../../../../../../product/components/interactive-controls/slider/docs/studio.json' with { type: 'json' };
 import { importLine, label, flag, attribute, markup, snippet } from './helpers.tsx';
 

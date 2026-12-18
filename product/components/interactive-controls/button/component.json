@@ -1,5 +1,10 @@
 {
   "id": "button",
-  "name": "Button",
-  "group": "actions"
+  "publish": [
+    "web",
+    "react",
+    "angular",
+    "vue"
+  ],
+  "title": "Button"
 }

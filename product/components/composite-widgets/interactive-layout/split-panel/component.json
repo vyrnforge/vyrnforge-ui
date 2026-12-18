@@ -1,3 +1,10 @@
 {
-  "documentation": { "group": "layout-structure" }
+  "id": "split-panel",
+  "publish": [
+    "web",
+    "elements",
+    "react",
+    "angular",
+    "vue"
+  ]
 }

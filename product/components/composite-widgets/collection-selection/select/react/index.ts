@@ -17,9 +17,9 @@ import {
 } from 'react';
 import { resolveNavigationIndex } from '@vyrnforge/core/collection-navigation';
 import { findTypeaheadMatch } from '@vyrnforge/core/typeahead-matching';
-import { matchingLocale } from '../../internal/matching-locale.js';
+import { matchingLocale } from '#internal/matching-locale.js';
 import type { AnchorPlacement } from '@vyrnforge/web';
-import { SvgIcon } from '../icon/index.js';
+import { SvgIcon } from '@vyrnforge/react/icon';
 
 const optionSelector = '[data-vf-select-option]';
 function optionsFor(root: HTMLElement): HTMLButtonElement[] {

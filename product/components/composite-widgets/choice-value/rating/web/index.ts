@@ -1,4 +1,4 @@
-import { defineIcon } from '../icon/index.js';
+import { defineIcon } from '@vyrnforge/web/icon';
 
 // The owned default uses identical outline/fill geometry for fractional paint;
 // the optional catalog remains a consumer dependency, not a renderer dependency.

@@ -1,6 +1,6 @@
-@import '../../styles/tokens.css';
-@import '../../styles/internal/feedback.css';
-@import '../button/button.css';
+@import '@vyrnforge/web/styles/tokens.css';
+@import '#styles/internal/feedback.css';
+@import '@vyrnforge/web/styles/button.css';
 
 @layer vyrnforge.components {
   :where([data-vf-alert]) {

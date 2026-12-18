@@ -14,7 +14,7 @@ import {
 } from 'vue';
 import { resolveNavigationIndex } from '@vyrnforge/core/collection-navigation';
 import { findTypeaheadMatch } from '@vyrnforge/core/typeahead-matching';
-import { matchingLocale } from '../../internal/matching-locale.js';
+import { matchingLocale } from '#internal/matching-locale.js';
 
 const menuItemSelector = '[data-vf-context-menu-item]';
 function menuItems(root: HTMLElement): HTMLElement[] {

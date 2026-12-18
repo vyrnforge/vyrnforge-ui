@@ -13,10 +13,10 @@ import {
   type ForwardedRef,
   type ReactNode,
 } from 'react';
-import { Input, type InputProps } from '../input/index.js';
-import { Button } from '../button/index.js';
-import { SvgIcon } from '../icon/index.js';
-import { TextField, type TextFieldInputProps } from '../text-field/index.js';
+import { Input, type InputProps } from '@vyrnforge/react/input';
+import { Button } from '@vyrnforge/react/button';
+import { SvgIcon } from '@vyrnforge/react/icon';
+import { TextField, type TextFieldInputProps } from '@vyrnforge/react/text-field';
 
 interface Ctx {
   value: number | null;

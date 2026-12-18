@@ -1,5 +1,5 @@
 import { test } from 'vitest';
-import { assertDecorativeIconSsr, assertMeaningfulIconSsr } from '../../../../../product/components/elemental-primitives/media/icon/test/ssr/icon-ssr-contract.mjs';
+import { assertDecorativeIconSsr, assertMeaningfulIconSsr } from '../../../../../product/foundations/icon/test/ssr/icon-ssr-contract.mjs';
 import { createSSRApp, h } from 'vue';
 import { renderToString } from '@vue/server-renderer';
 import { Icon } from '@vyrnforge/vue/icon';

@@ -1,12 +1,8 @@
 {
   "id": "kbd",
-  "name": "Kbd",
-  "documentation": {
-    "group": "content-disclosure"
-  },
-  "styling": {
-    "dependencies": [
-      "text"
-    ]
-  }
+  "publish": [
+    "web",
+    "react"
+  ],
+  "title": "Kbd"
 }

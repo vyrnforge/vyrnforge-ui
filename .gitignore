@@ -12,4 +12,5 @@ playwright-report/
 .nx/
 .pnpm-store/
 .vf-projection/
+.tooling/
 tmp/package-validation/

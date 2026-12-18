@@ -3,120 +3,43 @@ name: Documentation Pages
 on:
   workflow_run:
     workflows: ["Main Validation"]
+    branches: [main]
     types: [completed]
-  workflow_dispatch:
-    inputs:
-      run_id:
-        description: Successful Main Validation run ID containing the docs artifact
-        required: true
-        type: string
-      head_sha:
-        description: Exact main commit SHA validated by that run
-        required: true
-        type: string
 
 permissions:
   contents: read
-  actions: read
+
+concurrency:
+  group: documentation-pages
+  cancel-in-progress: true
 
 jobs:
-  prepare:
-    if: (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main')
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    outputs:
-      found: ${{ steps.resolve.outputs.found }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          ref: ${{ github.workflow_sha }}
-          persist-credentials: false
-          sparse-checkout: |
-            .node-version
-            tooling/ci/pages-promotion.mjs
-          sparse-checkout-cone-mode: false
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
-        with:
-          node-version-file: .node-version
-          package-manager-cache: false
-      - name: Check triggering validated artifact
-        id: resolve
-        env:
-          GH_TOKEN: ${{ github.token }}
-          RUN_ID: ${{ github.event.workflow_run.id || inputs.run_id }}
-          EXPECTED_HEAD_SHA: ${{ github.event.workflow_run.head_sha || inputs.head_sha }}
-          MANUAL: ${{ github.event_name == 'workflow_dispatch' }}
-        run: node tooling/ci/pages-promotion.mjs probe
-
   deploy:
-    if: needs.prepare.outputs.found == 'true'
-    needs: prepare
-    # Serialize only artifact-bearing deployments. A test-only successful
-    # Main run must not cancel a queued deployment.
-    concurrency:
-      group: vyrnforge-docs-pages-deploy
-      cancel-in-progress: false
+    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_repository.full_name == github.repository
+    runs-on: ubuntu-24.04
     permissions:
-      contents: read
       actions: read
+      contents: read
       pages: write
       id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    # Reruns keep earlier artifacts under the same workflow run ID.
-    # Upload and deploy must select only this attempt's artifact.
-    env:
-      PAGES_ARTIFACT_NAME: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          ref: ${{ github.workflow_sha }}
-          persist-credentials: false
-          sparse-checkout: |
-            .node-version
-            tooling/ci/pages-promotion.mjs
-          sparse-checkout-cone-mode: false
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
-        with:
-          node-version-file: .node-version
-          package-manager-cache: false
-      - name: Resolve freshest validated artifact after admission
-        id: fresh
+      - name: Confirm validated commit is still main
         env:
           GH_TOKEN: ${{ github.token }}
-          RUN_ID: ${{ github.event.workflow_run.id || inputs.run_id }}
-          EXPECTED_HEAD_SHA: ${{ github.event.workflow_run.head_sha || inputs.head_sha }}
-          MANUAL: ${{ github.event_name == 'workflow_dispatch' }}
-        run: node tooling/ci/pages-promotion.mjs promote
-      - name: Extract exact validated documentation output
-        run: |
-          mkdir -p dist/docs
-          unzip -q validated-docs.zip -d dist/docs
-      - name: Configure Pages
-        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6
-      - name: Upload Pages artifact from validated docs
-        id: upload
-        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5
+          VALIDATED_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq '.object.sha')" = "$VALIDATED_SHA"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: ${{ env.PAGES_ARTIFACT_NAME }}
+          name: validated-docs
           path: dist/docs
-      - name: Wait for exact Pages artifact readiness
-        timeout-minutes: 3
-        env:
-          GH_TOKEN: ${{ github.token }}
-          UPLOADED_ARTIFACT_ID: ${{ steps.upload.outputs.artifact_id }}
-        run: node tooling/ci/pages-promotion.mjs wait-for-upload
-      - name: Deploy validated documentation
-        id: deployment
-        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+      - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5
         with:
-          artifact_name: ${{ env.PAGES_ARTIFACT_NAME }}
-      - name: Record deployed source revision
-        env:
-          SOURCE_RUN: ${{ steps.fresh.outputs.run_id }}
-          SOURCE_SHA: ${{ steps.fresh.outputs.head_sha }}
-        run: |
-          printf 'Promoted Main Validation run %s at %s\n' "$SOURCE_RUN" "$SOURCE_SHA" >> "$GITHUB_STEP_SUMMARY"
+          path: dist/docs
+      - uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5
+        id: deployment

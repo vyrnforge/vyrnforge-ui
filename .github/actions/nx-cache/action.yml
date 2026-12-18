@@ -1,0 +1,22 @@
+name: Nx task cache
+description: Restore the native Nx artifact cache and its database index
+runs:
+  using: composite
+  steps:
+    - name: Pin Nx local cache and database locations
+      shell: bash
+      run: |
+        echo "NX_CACHE_DIRECTORY=$GITHUB_WORKSPACE/.nx/cache" >> "$GITHUB_ENV"
+        echo "NX_WORKSPACE_DATA_DIRECTORY=$GITHUB_WORKSPACE/.nx/workspace-data" >> "$GITHUB_ENV"
+        echo "NX_DB_NAME=vyrnforge-ci-v2" >> "$GITHUB_ENV"
+    - name: Restore Nx task cache
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+      with:
+        path: |
+          .nx/cache
+          .nx/workspace-data/vyrnforge-ci-v2-*.db
+          .nx/workspace-data/vyrnforge-ci-v2-*.db-wal
+          .nx/workspace-data/vyrnforge-ci-v2-*.db-shm
+        key: vf-nx-v2-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('.node-version', 'pnpm-lock.yaml') }}-${{ github.sha }}
+        restore-keys: |
+          vf-nx-v2-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('.node-version', 'pnpm-lock.yaml') }}-

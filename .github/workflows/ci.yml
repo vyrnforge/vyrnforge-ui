@@ -1,286 +1,79 @@
 name: PR Validation
-
 on:
   pull_request:
   merge_group:
     types: [checks_requested]
-
 permissions:
   contents: read
-
+env:
+  NX_NO_CLOUD: "true"
 concurrency:
-  # A PR update cancels only that PR; queued candidates have independent SHA-scoped runs.
-  group: ${{ github.event_name == 'merge_group' && format('merge-group-{0}', github.sha) || format('pr-validation-{0}', github.event.pull_request.number) }}
+  group: pr-validation-${{ github.event.pull_request.number || github.sha }}
   cancel-in-progress: true
-
 jobs:
-  route:
-    name: impact-route
-    runs-on: ubuntu-24.04
-    timeout-minutes: 15
-    permissions:
-      contents: read
-      actions: read
-      pull-requests: read
-    outputs:
-      local: ${{ steps.route.outputs.summary_colocated }}
-      fast: ${{ github.event_name == 'pull_request' && steps.route.outputs.summary_colocated == 'true' && steps.route.outputs.independent_leaf_profile != 'null' && steps.route.outputs.independent_leaf_profile != '' }}
-      plan_id: ${{ steps.local-evidence.outputs.plan_artifact_id }}
-      summary_id: ${{ steps.local-evidence.outputs.summary_artifact_id }}
-      receipt_id: ${{ steps.fast-receipt.outputs.artifact-id }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          ref: ${{ github.sha }}
-          fetch-depth: ${{ github.event_name == 'pull_request' && 2 || 0 }}
-          persist-credentials: false
-      - name: Check exact two-parent history
-        id: pr-history
-        if: github.event_name == 'pull_request'
-        env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
-          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-        run: |
-          if node --input-type=module -e 'import { hasExactPrHistory } from "./tooling/impact/git-changes.mjs"; process.exit(hasExactPrHistory(process.env.BASE_SHA, process.env.GITHUB_SHA, process.env.PR_HEAD_SHA) ? 0 : 1)'; then
-            echo 'exact=true' >> "$GITHUB_OUTPUT"
-          else
-            echo 'exact=false' >> "$GITHUB_OUTPUT"
-          fi
-      - name: Recover full candidate history
-        if: github.event_name == 'pull_request' && steps.pr-history.outputs.exact != 'true'
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          ref: ${{ github.sha }}
-          fetch-depth: 0
-          persist-credentials: false
-      - name: Check hosted Node for topology routing only
-        id: route-node
-        run: |
-          if node -e 'process.exit(Number(process.versions.node.split(".")[0]) >= 22 ? 0 : 1)'; then
-            echo 'ready=true' >> "$GITHUB_OUTPUT"
-          else
-            echo 'ready=false' >> "$GITHUB_OUTPUT"
-          fi
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
-        if: steps.route-node.outputs.ready != 'true'
-        with:
-          node-version-file: .node-version
-          package-manager-cache: false
-      - name: Determine execution topology from exact candidate
-        id: route
-        env:
-          BASE_SHA: ${{ github.event.merge_group.base_sha || github.event.pull_request.base.sha }}
-          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-        run: |
-          case "$GITHUB_EVENT_NAME" in
-            pull_request) mode=pr; args=(--pr-head "$PR_HEAD_SHA") ;;
-            merge_group) mode=merge-group; args=() ;;
-            *) exit 1 ;;
-          esac
-          mkdir -p test-results
-          node tooling/impact/plan.mjs --mode "$mode" --base "$BASE_SHA" --head "$GITHUB_SHA" "${args[@]}" --output test-results/route.json --github-output "$GITHUB_OUTPUT"
-      - uses: ./.github/actions/scoped-evidence
-        id: local-evidence
-        if: github.event_name == 'pull_request' && steps.route.outputs.summary_colocated == 'true' && steps.route.outputs.independent_leaf_profile != 'null' && steps.route.outputs.independent_leaf_profile != ''
-        with:
-          mode: ${{ github.event_name == 'merge_group' && 'merge-group' || 'pr' }}
-          base_sha: ${{ github.event.merge_group.base_sha || github.event.pull_request.base.sha }}
-          head_sha: ${{ github.sha }}
-          force_broad: 'false'
-          artifact_suffix: ${{ github.event_name == 'merge_group' && 'merge-group' || 'pr' }}
-          retention_days: '7'
-          reuse_admitted_evidence: 'false'
-          receipt_run: ''
-          require_local: 'true'
-      - name: Use exact runner-local producer files
-        if: github.event_name == 'pull_request' && steps.route.outputs.summary_colocated == 'true' && steps.route.outputs.independent_leaf_profile != 'null' && steps.route.outputs.independent_leaf_profile != ''
-        run: |
-          mkdir -p test-results/admission-plan test-results/admission-summary
-          cp test-results/semantic-impact.json test-results/admission-plan/semantic-impact.json
-          cp test-results/validation-summary/validation-summary.json test-results/admission-summary/validation-summary.json
-      - name: Require current integration candidate and issue evidence receipt
-        if: github.event_name == 'pull_request' && steps.route.outputs.summary_colocated == 'true' && steps.route.outputs.independent_leaf_profile != 'null' && steps.route.outputs.independent_leaf_profile != ''
-        env:
-          GH_TOKEN: ${{ github.token }}
-          BASE_REF: ${{ github.base_ref }}
-          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-          PR_NUMBER: ${{ github.event.pull_request.number }}
-          BASE_SHA: ${{ github.event.merge_group.base_sha || github.event.pull_request.base.sha }}
-          TARGETED_RESULT: ${{ steps.local-evidence.outcome }}
-          PLAN_ID: ${{ steps.local-evidence.outputs.plan_artifact_id }}
-          SUMMARY_ID: ${{ steps.local-evidence.outputs.summary_artifact_id }}
-        run: |
-          case "$GITHUB_EVENT_NAME" in
-            pull_request) mode=pr; args=(--pr-head "$PR_HEAD_SHA") ;;
-            merge_group) mode=merge-group; args=() ;;
-            *) exit 1 ;;
-          esac
-          node tooling/impact/plan.mjs --mode "$mode" --base "$BASE_SHA" --head "$GITHUB_SHA" "${args[@]}" --output test-results/admission-recomputed.json
-          node tooling/validation/integration-receipt.mjs
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-        id: fast-receipt
-        if: github.event_name == 'pull_request' && steps.route.outputs.summary_colocated == 'true' && steps.route.outputs.independent_leaf_profile != 'null' && steps.route.outputs.independent_leaf_profile != ''
-        with:
-          name: integration-receipt-${{ github.event_name == 'merge_group' && 'merge-group' || 'pr' }}-attempt-${{ github.run_attempt }}
-          path: test-results/integration-receipt.json
-          if-no-files-found: error
-          retention-days: 7
-
-  targeted-validation:
-    needs: route
-    if: needs.route.outputs.local == 'false'
-    uses: ./.github/workflows/_targeted-validation.yml
-    with:
-      mode: ${{ github.event_name == 'merge_group' && 'merge-group' || 'pr' }}
-      base_sha: ${{ github.event.merge_group.base_sha || github.event.pull_request.base.sha }}
-      head_sha: ${{ github.sha }}
-      artifact_suffix: ${{ github.event_name == 'merge_group' && 'merge-group' || 'pr' }}
-      retention_days: 7
-      upload_docs_artifact: false
-
   pr-admission:
-    name: pr-admission
-    if: always()
-    needs: [route, targeted-validation]
-    permissions:
-      contents: read
-      actions: read
-      pull-requests: read
     runs-on: ubuntu-24.04
-    timeout-minutes: 40
+    timeout-minutes: 25
     steps:
-      - name: Require proven routing and producer disposition
-        env:
-          ROUTE_RESULT: ${{ needs.route.result }}
-          LOCAL: ${{ needs.route.outputs.local }}
-          FAST: ${{ needs.route.outputs.fast }}
-          TARGETED: ${{ needs.targeted-validation.result }}
-        run: |
-          test "$ROUTE_RESULT" = success
-          case "$FAST:$LOCAL:$GITHUB_EVENT_NAME" in
-            true:true:pull_request|false:*) ;;
-            *) exit 1 ;;
-          esac
-          case "$LOCAL:$TARGETED" in
-            true:skipped|false:success) ;;
-            *) exit 1 ;;
-          esac
-      - name: Require exact co-located receipt artifact identity
-        if: needs.route.outputs.fast == 'true'
-        env:
-          RECEIPT_ID: ${{ needs.route.outputs.receipt_id }}
-          PLAN_ID: ${{ needs.route.outputs.plan_id }}
-          SUMMARY_ID: ${{ needs.route.outputs.summary_id }}
-        run: |
-          [[ "$RECEIPT_ID" =~ ^[1-9][0-9]*$ && "$PLAN_ID" =~ ^[1-9][0-9]*$ && "$SUMMARY_ID" =~ ^[1-9][0-9]*$ ]]
-          [[ "$RECEIPT_ID" != "$PLAN_ID" && "$RECEIPT_ID" != "$SUMMARY_ID" && "$PLAN_ID" != "$SUMMARY_ID" ]]
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        if: needs.route.outputs.fast == 'true'
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          artifact-ids: ${{ needs.route.outputs.receipt_id }}
-          path: test-results/fast-receipt
-      - name: Recheck receipt identity and current PR without another checkout
-        if: needs.route.outputs.fast == 'true'
-        env:
-          GH_TOKEN: ${{ github.token }}
-          BASE_REF: ${{ github.base_ref }}
-          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-          PR_NUMBER: ${{ github.event.pull_request.number }}
-          PLAN_ID: ${{ needs.route.outputs.plan_id }}
-          SUMMARY_ID: ${{ needs.route.outputs.summary_id }}
-        run: |
-          test "$GITHUB_EVENT_NAME" = pull_request
-          receipt=test-results/fast-receipt/integration-receipt.json
-          jq -e --arg repo "$GITHUB_REPOSITORY" --arg candidate "$GITHUB_SHA" --arg head "$PR_HEAD_SHA" --arg number "$PR_NUMBER" --arg run "$GITHUB_RUN_ID" --arg attempt "$GITHUB_RUN_ATTEMPT" --arg plan "$PLAN_ID" --arg summary "$SUMMARY_ID" '
-            .schema == 1 and .repository == $repo and .candidate == $candidate and .prHead == $head
-            and .number == ($number | tonumber) and .runId == $run and .attempt == ($attempt | tonumber)
-            and (.base | test("^[a-f0-9]{40}$")) and (.tree | test("^[a-f0-9]{40}$"))
-            and (.planFingerprint | test("^[a-f0-9]{64}$"))
-            and (.artifacts | length == 2)
-            and (.artifacts[0].id | tostring) == $plan and (.artifacts[1].id | tostring) == $summary
-            and (.artifacts[0].name == ("semantic-impact-pr-attempt-" + $attempt))
-            and (.artifacts[1].name == ("validation-summary-pr-attempt-" + $attempt))
-            and all(.artifacts[]; .digest | test("^sha256:[a-f0-9]{64}$"))
-          ' "$receipt" >/dev/null
-          api="$GITHUB_API_URL/repos/$GITHUB_REPOSITORY"
-          get() { curl --fail --silent --show-error --max-time 20 -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "$api/$1"; }
-          pr=$(get "pulls/$PR_NUMBER")
-          jq -e --arg head "$PR_HEAD_SHA" --arg ref "$BASE_REF" '.state == "open" and .head.sha == $head and .base.ref == $ref' <<< "$pr" >/dev/null
-          ref=$(jq -rn --arg ref "$BASE_REF" '$ref | split("/") | map(@uri) | join("/")')
-          current=$(get "git/ref/heads/$ref" | jq -er '.object.sha')
-          test "$current" = "$(jq -er '.base' "$receipt")"
-          echo "Co-located receipt is current: $GITHUB_SHA"
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        if: needs.route.outputs.fast != 'true'
-        with:
-          ref: ${{ github.sha }}
           fetch-depth: 0
           persist-credentials: false
-      - uses: ./.github/actions/scoped-evidence
-        id: local-evidence
-        if: needs.route.outputs.fast != 'true' && needs.route.outputs.local == 'true'
+      - uses: ./.github/actions/validation-dependencies
         with:
-          mode: ${{ github.event_name == 'merge_group' && 'merge-group' || 'pr' }}
-          base_sha: ${{ github.event.merge_group.base_sha || github.event.pull_request.base.sha }}
-          head_sha: ${{ github.sha }}
-          force_broad: 'false'
-          artifact_suffix: ${{ github.event_name == 'merge_group' && 'merge-group' || 'pr' }}
-          retention_days: '7'
-          reuse_admitted_evidence: 'false'
-          receipt_run: ''
-          require_local: 'true'
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
-        if: needs.route.outputs.fast != 'true' && needs.route.outputs.local == 'false'
-        with:
-          node-version-file: .node-version
-          package-manager-cache: false
-      - name: Require immutable producer IDs
-        if: needs.route.outputs.fast != 'true'
+          nx-cache: 'false'
+      - name: Determine validation scope
+        id: scope
         env:
-          PLAN_ID: ${{ needs.route.outputs.local == 'true' && steps.local-evidence.outputs.plan_artifact_id || needs.targeted-validation.outputs.plan_artifact_id }}
-          SUMMARY_ID: ${{ needs.route.outputs.local == 'true' && steps.local-evidence.outputs.summary_artifact_id || needs.targeted-validation.outputs.summary_artifact_id }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}
         run: |
-          [[ "$PLAN_ID" =~ ^[1-9][0-9]*$ && "$SUMMARY_ID" =~ ^[1-9][0-9]*$ && "$PLAN_ID" != "$SUMMARY_ID" ]]
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        if: needs.route.outputs.fast != 'true' && needs.route.outputs.local == 'false'
+          node tooling/cli.mjs plan --admission --base "$BASE_SHA" --head "$GITHUB_SHA" > "$RUNNER_TEMP/vf-plan.json"
+          jq '{mode,routine,affectedPackages,affectedApps,reasons,commands}' "$RUNNER_TEMP/vf-plan.json"
+          {
+            echo "### Validation scope"
+            echo "- Mode: $(jq -r '.mode' "$RUNNER_TEMP/vf-plan.json")"
+            echo "- Routine lane: $(jq -r '.routine' "$RUNNER_TEMP/vf-plan.json")"
+            echo "- Affected packages: $(jq -r '.affectedPackages | join(", ")' "$RUNNER_TEMP/vf-plan.json")"
+            echo "- Affected apps: $(jq -r '.affectedApps | join(", ")' "$RUNNER_TEMP/vf-plan.json")"
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo "mode=$(jq -r '.mode' "$RUNNER_TEMP/vf-plan.json")" >> "$GITHUB_OUTPUT"
+          echo "routine=$(jq -r '.routine' "$RUNNER_TEMP/vf-plan.json")" >> "$GITHUB_OUTPUT"
+          echo "nx=$(jq -r 'any(.commands[]; .[0] == "exec" and .[1] == "nx")' "$RUNNER_TEMP/vf-plan.json")" >> "$GITHUB_OUTPUT"
+          browser=$(jq -r 'any(.commands[]; any(.[]; . == "tooling/testing/run-browser-matrix.mjs" or . == "apps/docs/run-browser.mjs"))' "$RUNNER_TEMP/vf-plan.json")
+          echo "browser=$browser" >> "$GITHUB_OUTPUT"
+          measure=$(jq -r 'any(.commands[]; any(.[]; . == "apps/docs/test/browser/component-insights.spec.mjs" or . == "apps/docs/test/browser/public-insights.spec.mjs"))' "$RUNNER_TEMP/vf-plan.json")
+          echo "measure=$measure" >> "$GITHUB_OUTPUT"
+      - if: steps.scope.outputs.nx == 'true'
+        uses: ./.github/actions/nx-cache
+      - if: steps.scope.outputs.browser == 'true'
+        uses: ./.github/actions/browser-dependencies
         with:
-          artifact-ids: ${{ needs.targeted-validation.outputs.plan_artifact_id }}
-          path: test-results/admission-plan
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        if: needs.route.outputs.fast != 'true' && needs.route.outputs.local == 'false'
-        with:
-          artifact-ids: ${{ needs.targeted-validation.outputs.summary_artifact_id }}
-          path: test-results/admission-summary
-      - name: Use exact runner-local producer files
-        if: needs.route.outputs.fast != 'true' && needs.route.outputs.local == 'true'
-        run: |
-          mkdir -p test-results/admission-plan test-results/admission-summary
-          cp test-results/semantic-impact.json test-results/admission-plan/semantic-impact.json
-          cp test-results/validation-summary/validation-summary.json test-results/admission-summary/validation-summary.json
-      - name: Require current integration candidate and issue evidence receipt
-        if: needs.route.outputs.fast != 'true'
+          browser: chromium
+      - name: Validate affected scope
         env:
-          GH_TOKEN: ${{ github.token }}
-          BASE_REF: ${{ github.base_ref }}
-          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-          PR_NUMBER: ${{ github.event.pull_request.number }}
-          BASE_SHA: ${{ github.event.merge_group.base_sha || github.event.pull_request.base.sha }}
-          TARGETED_RESULT: ${{ needs.route.outputs.local == 'true' && steps.local-evidence.outcome || needs.targeted-validation.result }}
-          PLAN_ID: ${{ needs.route.outputs.local == 'true' && steps.local-evidence.outputs.plan_artifact_id || needs.targeted-validation.outputs.plan_artifact_id }}
-          SUMMARY_ID: ${{ needs.route.outputs.local == 'true' && steps.local-evidence.outputs.summary_artifact_id || needs.targeted-validation.outputs.summary_artifact_id }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}
+          PLAN_MODE: ${{ steps.scope.outputs.mode }}
+          ROUTINE: ${{ steps.scope.outputs.routine }}
+          VF_DOCS_MEASURE: ${{ steps.scope.outputs.measure == 'true' && '1' || '0' }}
+          VF_DOCS_MEASUREMENT_REVISION: ${{ steps.scope.outputs.measure == 'true' && github.sha || '' }}
         run: |
-          case "$GITHUB_EVENT_NAME" in
-            pull_request) mode=pr; args=(--pr-head "$PR_HEAD_SHA") ;;
-            merge_group) mode=merge-group; args=() ;;
-            *) exit 1 ;;
+          started=$SECONDS
+          status=0
+          case "$PLAN_MODE:$ROUTINE" in
+            markdown:false)
+              # The planner verified that only existing Markdown outside
+              # runtime/app inputs changed. Retain graph and formatting checks.
+              node tooling/cli.mjs check --admission --base "$BASE_SHA" --head "$GITHUB_SHA" || status=$?
+              ;;
+            affected-projects:true)
+              # Tooling fixture tests and token generation inputs are unchanged.
+              # Architecture, native package tasks, product/export and browser
+              # witnesses still run; all other paths retain baseline checks.
+              (pnpm verify:architecture && node tooling/cli.mjs check --admission --base "$BASE_SHA" --head "$GITHUB_SHA") || status=$?
+              ;;
+            *)
+              pnpm check:changed --admission --base "$BASE_SHA" --head "$GITHUB_SHA" || status=$?
+              ;;
           esac
-          node tooling/impact/plan.mjs --mode "$mode" --base "$BASE_SHA" --head "$GITHUB_SHA" "${args[@]}" --output test-results/admission-recomputed.json
-          node tooling/validation/integration-receipt.mjs
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-        if: needs.route.outputs.fast != 'true'
-        with:
-          name: integration-receipt-${{ github.event_name == 'merge_group' && 'merge-group' || 'pr' }}-attempt-${{ github.run_attempt }}
-          path: test-results/integration-receipt.json
-          if-no-files-found: error
-          retention-days: 7
-
+          echo "- Validation execution: $((SECONDS-started))s (excluding setup and post-job cache save)" >> "$GITHUB_STEP_SUMMARY"
+          exit "$status"

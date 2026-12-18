@@ -1,7 +1,7 @@
-@import '../../styles/tokens.css';
-@import '../../styles/internal/anchored-placement.css';
-@import '../../styles/motion.css';
-@import '../../styles/anchored-surfaces.css';
+@import '@vyrnforge/web/styles/tokens.css';
+@import '#styles/internal/anchored-placement.css';
+@import '#styles/motion.css';
+@import '#styles/anchored-surfaces.css';
 @layer vyrnforge.components {
   :where([data-vf-popover-content]) {
     max-inline-size: min(24rem, calc(100vw - 1rem));

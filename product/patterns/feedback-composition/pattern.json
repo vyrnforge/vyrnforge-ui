@@ -1,7 +1,4 @@
 {
   "id": "feedback-composition",
-  "name": "Feedback Composition",
-  "documentation": {
-    "group": "feedback-status"
-  }
+  "title": "Feedback Composition"
 }

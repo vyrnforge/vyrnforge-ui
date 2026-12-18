@@ -1,8 +1,8 @@
 import { existsSync, rmSync } from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
-import { browserPortNames } from '../package-model.mjs';
-import { discoverProductGraph } from '../product/discover-product-graph.mjs';
+import { browserPortNames } from '../policy.mjs';
+import { browserOwners } from './browser-owners.mjs';
 import { loadBrowserFixtureModule, prepareBrowserFixture, validateBrowserFixtureModule } from './browser-fixtures.mjs';
 import { resolveBrowserFixtureScope, selectedBrowserFixtureOwners } from './browser-fixture-scope.mjs';
 
@@ -20,7 +20,7 @@ const root = process.cwd();
 const outputRoot = path.join(root, 'dist/browser-fixtures');
 rmSync(outputRoot, { recursive: true, force: true });
 
-const graph = discoverProductGraph(root);
+const graph = browserOwners(root);
 const components = [...graph.components, ...graph.patterns];
 // Pattern specs retain their own selection owner; referenced AppShell remains
 // a fixture dependency, not an additional Playwright spec selection.

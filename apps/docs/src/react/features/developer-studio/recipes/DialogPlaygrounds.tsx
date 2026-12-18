@@ -7,7 +7,7 @@ import { ToastViewport, ToastRoot, ToastTitle, ToastDescription, ToastClose } fr
 import { Flow } from '@vyrnforge/react/layout';
 import { Text } from '@vyrnforge/react/text';
 import { bindStudioConfiguration } from '../../../../../playground-config.mjs';
-import { resolveStudioConfiguration } from '../../../../../../../tooling/docs/studio-configuration.mjs';
+import { resolveStudioConfiguration } from '../../../../../build-support/studio-configuration.mjs';
 import dialogStudio from '../../../../../../../product/components/composite-widgets/transient-surfaces/dialog/docs/studio.json' with { type: 'json' };
 import alertDialogStudio from '../../../../../../../product/components/composite-widgets/transient-surfaces/alert-dialog/docs/studio.json' with { type: 'json' };
 import drawerStudio from '../../../../../../../product/components/composite-widgets/transient-surfaces/drawer/docs/studio.json' with { type: 'json' };

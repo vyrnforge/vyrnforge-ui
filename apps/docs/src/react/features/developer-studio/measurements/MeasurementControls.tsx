@@ -3,7 +3,7 @@ import { Text } from '@vyrnforge/react/text';
 import { Button } from '@vyrnforge/react/button';
 import { ToggleButton } from '@vyrnforge/react/toggle-button';
 import { Checkbox } from '@vyrnforge/react/checkbox';
-import { studioSizePresentation } from '../../../../../../../tooling/docs/studio-configuration.mjs';
+import { studioSizePresentation } from '../../../../../build-support/studio-configuration.mjs';
 import type { Configuration, Value } from '../../../../../playground-config.mjs';
 import type { StudioAdapter } from '../model.ts';
 import type { MeasurementModel, Layers, Layer } from './types.ts';

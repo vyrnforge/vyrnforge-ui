@@ -1,4 +1,4 @@
-@import '../../styles/tokens.css';
+@import '@vyrnforge/web/styles/tokens.css';
 @layer vyrnforge.components {
   [data-vf-toolbar-root] {
     display: flex;

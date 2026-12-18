@@ -1,22 +1,21 @@
-# Repository tooling
+# VyrnForge tooling
 
-`tooling/` is the private `@vyrnforge/repository-tooling` package. It contains repository-only automation, is deliberately not part of the public npm workspace set, and is not a runtime dependency layer. Nothing under `packages/` may import it.
+Tooling implements product-owner discovery, dependency policy, source graphs, native package projection, export verification, documentation discovery, token generation and validation planning. The repository uses the pinned pnpm workspace for parsers and builds.
 
-The package boundary groups shared repository automation without centralizing evidence that belongs to a package, product slice, application, documentation source, or GitHub configuration. Root scripts invoke tooling entrypoints from the repository root; the package is an ownership and module boundary, not a separately published or installed unit.
+```sh
+pnpm install --frozen-lockfile
+pnpm test:tooling
+node tooling/cli.mjs --help
+```
 
-A top-level tooling capability exists only while it owns recurring repository automation that cannot be more naturally owned elsewhere. Capability directories are **need-driven**, not a fixed architecture checklist. `tooling/verify/workspace-structure.mjs` discovers them dynamically instead of maintaining an allowlist.
+Use [Development](../documentation/DEVELOPMENT.md) for day-to-day commands and [Architecture](../documentation/ARCHITECTURE.md) for ownership. The tooling suite creates isolated fixture workspaces. Its Button and Combobox examples demonstrate Core dependency resolution, a shared icon contract, an optional icon catalog, token themes, documented examples and unpublished framework adaptations.
 
-Every top-level capability directory must have its own `README.md` describing what it owns and what it explicitly does not own. That local README is the capability's ownership contract; adding or removing a capability must not require editing a centralized directory inventory.
+- `repository.mjs` discovers inventory from product and package source.
+- `policy.mjs` defines independent constraints.
+- `imports.mjs`, `graph.mjs` and `quality.mjs` resolve source edges and select affected evidence.
+- `product.mjs` and `packaging.mjs` derive public entries, staging, docs and evidence.
+- `build.mjs` stages compilable inputs and calls TypeScript or the appropriate package's native adapter. Generated artifacts stay ignored.
+- `tokens.mjs` generates the isolated fixture format and the library's advanced theme artifacts.
+- `testing/` supports browser fixtures and isolated installation of packed packages.
 
-Small repository-wide helpers that do not justify a capability directory may live directly under `tooling/`; `clean.mjs` is the current example.
-
-## Placement rules
-
-1. Put logic with the capability or product owner that defines it, not with the command that happens to call it.
-2. Product-specific tests, fixtures, semantics, examples, and evidence stay with the canonical responsibility-based product owner under `product/components/<responsibility>/<optional-family>/<id>/`, `packages/<package>/test/` when proving the distributable package, or the owning application.
-3. Keep tooling tests beside the tooling they prove.
-4. Workflow files orchestrate; `impact/` owns validation selection and dependency truth.
-5. `verify/` enforces durable invariants. Never keep a verifier solely to preserve an already-completed rollout milestone.
-6. Public packages must never import repository tooling, and `tooling/` must remain private and outside the public workspace list.
-7. Do not create `utils/`, `common/`, `misc/`, `scripts/`, empty placeholders, or a new top-level tooling directory without a maintained recurring capability.
-8. Deleting a tooling capability when its recurring need disappears is expected architecture maintenance, not a compatibility break.
+Nx owns scheduling and caching. Framework adapters own compilation. Normal CI uses affected projects. Full validation adds the browser matrix and packed-consumer verification.

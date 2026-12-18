@@ -8,8 +8,8 @@ import {
   DialogRoot,
   DialogTitle,
   type DialogRootProps,
-} from '../dialog/index.js';
-import { dialogRootProps, dialogRootEmits, forwardDialogProps } from '../dialog/root-contract.js';
+} from '@vyrnforge/vue/dialog';
+import { dialogRootProps, dialogRootEmits, forwardDialogProps } from '@vyrnforge/vue/dialog';
 export type DrawerPlacement = 'start' | 'end' | 'top' | 'bottom';
 export interface DrawerRootProps extends DialogRootProps {
   placement?: DrawerPlacement;

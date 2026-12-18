@@ -11,6 +11,6 @@
     "moduleDetection": "force"
   },
   "include": [
-    "components/**/test/conformance/public-api.types.ts"
+    "**/test/conformance/public-api.types.ts"
   ]
 }
