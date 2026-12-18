@@ -19,5 +19,3 @@ Public entrypoints and runnable examples are available in the documentation appl
 - [Migration inventory and compatibility](documentation/MIGRATION.md)
 
 The workspace packages remain private. The independently maintained [VyrnForge Graphics SDK](https://github.com/vyrnforge/vyrnforge-graphics) owns graphics engines and adapters.
-
-<!-- Temporary CI v2 Markdown benchmark. -->
