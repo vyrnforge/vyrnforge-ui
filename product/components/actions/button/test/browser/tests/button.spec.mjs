@@ -214,6 +214,53 @@ test.describe('Button real-browser contract', () => {
   });
 });
 
+test.describe('React Button action slots and layout', () => {
+  test.skip(port !== 'react', 'React Button contract');
+
+  test('a standalone hidden button cannot receive focus', async ({ page }) => {
+    await page.goto('/components/button/react.html');
+    const hidden = page.locator('#react-hidden');
+    await expect(hidden).toHaveCount(1);
+    await expect(hidden).toHaveCSS('display', 'none');
+    await hidden.evaluate(button => button.focus());
+    await expect(hidden).not.toBeFocused();
+  });
+
+  test('loading follows rendered artwork and retains a single visible spinner', async ({ page }) => {
+    await page.goto('/components/button/react.html');
+    const button = page.locator('#react-optional-artwork');
+    const label = button.locator('[data-vf-action-content]');
+    const visible = button.locator('[data-vf-action-loader]:visible');
+    await expect(visible).toHaveCount(1);
+    await expect(label).toHaveCSS('opacity', '0');
+    await expect(button).toHaveAccessibleName('Publish');
+    await button.click();
+    await expect(button.locator('[data-vf-action-leading] [data-vf-action-loader]')).toBeVisible();
+    await expect(visible).toHaveCount(1);
+    await expect(label).toHaveCSS('opacity', '1');
+    await button.click();
+    await expect(label).toHaveCSS('opacity', '0');
+    await expect(visible).toHaveCount(1);
+  });
+
+  test('joined buttons keep the outer corners and skip hidden siblings', async ({ page }) => {
+    await page.goto('/components/button/react.html');
+    const group = page.locator('#react-joined');
+    const actions = group.getByRole('button');
+    await expect(actions).toHaveCount(2);
+    const first = actions.first();
+    const last = actions.last();
+    await expect(first).not.toHaveCSS('border-start-start-radius', '0px');
+    await expect(first).toHaveCSS('border-start-end-radius', '0px');
+    await expect(last).toHaveCSS('margin-inline-start', '-1px');
+    await expect(last).not.toHaveCSS('border-end-end-radius', '0px');
+    await group.evaluate(el => { el.dataset.vfButtonGroupOrientation = 'vertical'; });
+    await expect(first).toHaveCSS('border-end-start-radius', '0px');
+    await expect(last).toHaveCSS('margin-block-start', '-1px');
+    await expect(last).toHaveCSS('margin-inline-start', '0px');
+  });
+});
+
 test.describe('Button framework hydration', () => {
   for (const framework of ['react', 'angular', 'vue'].filter((candidate) => candidate === port)) {
     test(`${framework} hydrates native Button and FAB contracts`, async ({ page }) => {

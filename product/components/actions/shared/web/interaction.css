@@ -54,7 +54,7 @@
     animation: vf-loading-spin var(--vf-motion-duration-loading-spin) var(--vf-motion-easing-loading) infinite;
   }
 
-  /* A projected template can contain both loaders. Prefer occupied leading artwork. */
+  /* Prefer the leading loader only when the slot rendered artwork. */
   :where(
     [data-vf-action][data-vf-loading]:not([data-vf-icon-only])
       > [data-vf-action-leading]:has(> [data-vf-action-leading-content]:not(:empty)):has(> [data-vf-action-loader])

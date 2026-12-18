@@ -1,4 +1,9 @@
 @layer vyrnforge.components {
+  /* The inline-flex layout must not override the native hidden state. */
+  :where([data-vf-action], [data-vf-button])[hidden]:not([hidden='until-found']) {
+    display: none;
+  }
+
   :where([data-vf-action]) {
     /* Native control normalization */
 

@@ -33,7 +33,8 @@ export function ActionContent({ children, leading, trailing, loading = false, ic
       )}
       {hasContent(children) && <span data-vf-action-content="">{renderContent(children)}</span>}
       {hasContent(trailing) && <span data-vf-action-trailing="">{renderContent(trailing)}</span>}
-      {loading && !replaceLeading && <ActionLoader />}
+      {/* A leading component may render null. CSS chooses the visible loader from the mounted slots. */}
+      {loading && <ActionLoader />}
     </>
   );
 }

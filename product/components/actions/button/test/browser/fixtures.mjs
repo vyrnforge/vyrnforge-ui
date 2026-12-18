@@ -48,11 +48,31 @@ export const browserFixture = {
 };
 
 export async function createReactStory({ client }) {
-  const { createElement } = await import('react');
+  const { createElement, useState } = await import('react');
   const { Button, Fab } = await import('@vyrnforge/react/button');
+  function OptionalArtwork({ visible }) {
+    return visible ? createElement('svg', { width: 16, height: 16, 'aria-hidden': true }) : null;
+  }
+  function BusyAction() {
+    const [visible, setVisible] = useState(false);
+    return createElement(Button, {
+      id: 'react-optional-artwork',
+      loading: true,
+      leading: createElement(OptionalArtwork, { visible }),
+      onClick: () => setVisible(!visible),
+    }, 'Publish');
+  }
   return createElement(
     'div',
     null,
+    createElement(Button, { hidden: true, id: 'react-hidden' }, 'Hidden command'),
+    createElement(BusyAction),
+    createElement('div', { 'data-vf-button-group': '', id: 'react-joined' },
+      createElement(Button, { hidden: true }, 'Hidden first'),
+      createElement(Button, null, 'First'),
+      createElement(Button, { hidden: true }, 'Hidden middle'),
+      createElement(Button, null, 'Last'),
+    ),
     createElement(
       Button,
       {
