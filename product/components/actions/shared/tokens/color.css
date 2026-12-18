@@ -1,0 +1,225 @@
+@layer vyrnforge.components {
+  /* Accent: default tone */
+  :where([data-vf-action]) {
+    --_vf-action-tone-solid: var(--vf-color-accent-background);
+
+    --_vf-action-tone-on-solid: var(--vf-color-accent-foreground);
+
+    --_vf-action-tone-solid-hover: var(--vf-color-accent-background-hover);
+
+    --_vf-action-tone-solid-active: var(--vf-color-accent-background-pressed);
+
+    --_vf-action-tone-subtle: var(--vf-color-accent-subtle);
+
+    --_vf-action-tone-foreground: var(--vf-color-accent-background);
+
+    --_vf-action-tone-border: var(--vf-color-accent-background);
+
+    --_vf-action-tone-subtle-hover: color-mix(
+      in srgb,
+      var(--_vf-action-tone-subtle),
+      var(--_vf-action-tone-foreground) 8%
+    );
+
+    --_vf-action-tone-subtle-active: color-mix(
+      in srgb,
+      var(--_vf-action-tone-subtle),
+      var(--_vf-action-tone-foreground) 15%
+    );
+
+    /* Solid: default variant */
+    --_vf-action-background: var(--_vf-action-tone-solid);
+
+    --_vf-action-background-hover: var(--_vf-action-tone-solid-hover);
+
+    --_vf-action-background-active: var(--_vf-action-tone-solid-active);
+
+    --_vf-action-foreground: var(--_vf-action-tone-on-solid);
+
+    --_vf-action-border: transparent;
+
+    --_vf-action-selected-background: var(--_vf-action-tone-solid-active);
+
+    --_vf-action-selected-background-hover: var(--_vf-action-tone-solid-hover);
+
+    --_vf-action-selected-background-active: var(--_vf-action-tone-solid-active);
+
+    --_vf-action-selected-foreground: var(--_vf-action-tone-on-solid);
+
+    --_vf-action-selected-border: var(--_vf-action-tone-on-solid);
+
+    /* Default resolved state */
+    --_vf-action-resolved-background: var(--_vf-action-background);
+
+    --_vf-action-resolved-foreground: var(--_vf-action-foreground);
+
+    --_vf-action-resolved-border: var(--_vf-action-border);
+
+    --_vf-action-state-hover: var(--_vf-action-background-hover);
+
+    --_vf-action-state-active: var(--_vf-action-background-active);
+  }
+
+  /* Neutral */
+  :where([data-vf-action][data-vf-tone='neutral']) {
+    --_vf-action-tone-solid: var(--vf-color-text);
+
+    --_vf-action-tone-on-solid: var(--vf-color-surface);
+
+    --_vf-action-tone-subtle: var(--vf-color-surface-hover);
+
+    --_vf-action-tone-foreground: var(--vf-color-text);
+
+    --_vf-action-tone-border: var(--vf-color-border-required);
+  }
+
+  /* Success */
+  :where([data-vf-action][data-vf-tone='success']) {
+    --_vf-action-tone-solid: var(--vf-color-success-foreground);
+
+    --_vf-action-tone-on-solid: var(--vf-color-success-background);
+
+    --_vf-action-tone-subtle: var(--vf-color-success-background);
+
+    --_vf-action-tone-foreground: var(--vf-color-success-foreground);
+
+    --_vf-action-tone-border: var(--vf-color-success-border);
+  }
+
+  /* Warning */
+  :where([data-vf-action][data-vf-tone='warning']) {
+    --_vf-action-tone-solid: var(--vf-color-warning-foreground);
+
+    --_vf-action-tone-on-solid: var(--vf-color-warning-background);
+
+    --_vf-action-tone-subtle: var(--vf-color-warning-background);
+
+    --_vf-action-tone-foreground: var(--vf-color-warning-foreground);
+
+    --_vf-action-tone-border: var(--vf-color-warning-border);
+  }
+
+  /* Danger */
+  :where([data-vf-action][data-vf-tone='danger']) {
+    --_vf-action-tone-solid: var(--vf-color-danger-foreground);
+
+    --_vf-action-tone-on-solid: var(--vf-color-danger-background);
+
+    --_vf-action-tone-subtle: var(--vf-color-danger-background);
+
+    --_vf-action-tone-foreground: var(--vf-color-danger-foreground);
+
+    --_vf-action-tone-border: var(--vf-color-danger-border);
+  }
+
+  /* Information */
+  :where([data-vf-action][data-vf-tone='info']) {
+    --_vf-action-tone-solid: var(--vf-color-info-foreground);
+
+    --_vf-action-tone-on-solid: var(--vf-color-info-background);
+
+    --_vf-action-tone-subtle: var(--vf-color-info-background);
+
+    --_vf-action-tone-foreground: var(--vf-color-info-foreground);
+
+    --_vf-action-tone-border: var(--vf-color-info-border);
+  }
+
+  /* Derived interaction colors */
+  :where([data-vf-action][data-vf-tone]:not([data-vf-tone='accent'])) {
+    --_vf-action-tone-solid-hover: color-mix(in srgb, var(--_vf-action-tone-solid), var(--_vf-action-tone-on-solid) 8%);
+
+    --_vf-action-tone-solid-active: color-mix(
+      in srgb,
+      var(--_vf-action-tone-solid),
+      var(--_vf-action-tone-on-solid) 15%
+    );
+  }
+
+  /* Soft */
+  :where([data-vf-action][data-vf-variant='soft']) {
+    --_vf-action-background: var(--_vf-action-tone-subtle);
+
+    --_vf-action-background-hover: var(--_vf-action-tone-subtle-hover);
+
+    --_vf-action-background-active: var(--_vf-action-tone-subtle-active);
+
+    --_vf-action-foreground: var(--_vf-action-tone-foreground);
+  }
+
+  /* Transparent variants */
+  :where(
+    [data-vf-action][data-vf-variant='outline'],
+    [data-vf-action][data-vf-variant='ghost'],
+    [data-vf-action][data-vf-variant='text']
+  ) {
+    --_vf-action-background: transparent;
+
+    --_vf-action-background-hover: var(--_vf-action-tone-subtle-hover);
+
+    --_vf-action-background-active: var(--_vf-action-tone-subtle-active);
+
+    --_vf-action-foreground: var(--_vf-action-tone-foreground);
+  }
+
+  /* Outline border */
+  :where([data-vf-action][data-vf-variant='outline']) {
+    --_vf-action-border: var(--_vf-action-tone-border);
+  }
+
+  /* Text interaction */
+  :where([data-vf-action][data-vf-variant='text']) {
+    --_vf-action-background-hover: transparent;
+    --_vf-action-background-active: transparent;
+  }
+
+  /* Persistent selection recipe */
+  :where(
+    [data-vf-action][data-vf-variant='soft'],
+    [data-vf-action][data-vf-variant='outline'],
+    [data-vf-action][data-vf-variant='ghost'],
+    [data-vf-action][data-vf-variant='text']
+  ) {
+    --_vf-action-selected-background: var(--_vf-action-tone-solid);
+
+    --_vf-action-selected-background-hover: var(--_vf-action-tone-solid-hover);
+
+    --_vf-action-selected-background-active: var(--_vf-action-tone-solid-active);
+
+    --_vf-action-selected-border: transparent;
+  }
+
+  /* Persistent selected state */
+  :where([data-vf-action][aria-pressed='true'], [data-vf-action][aria-checked='true']) {
+    --_vf-action-resolved-background: var(--_vf-action-selected-background);
+
+    --_vf-action-resolved-foreground: var(--_vf-action-selected-foreground);
+
+    --_vf-action-resolved-border: var(--_vf-action-selected-border);
+
+    --_vf-action-state-hover: var(--_vf-action-selected-background-hover);
+
+    --_vf-action-state-active: var(--_vf-action-selected-background-active);
+  }
+
+  /* Transient hover */
+  @media (hover: hover) {
+    :where([data-vf-action]:hover) {
+      --_vf-action-resolved-background: var(--_vf-action-state-hover);
+    }
+  }
+
+  /* Transient activation */
+  :where([data-vf-action]:active) {
+    --_vf-action-resolved-background: var(--_vf-action-state-active);
+  }
+
+  /* Disabled: highest color priority */
+  :where([data-vf-action]:disabled, [data-vf-action][aria-disabled='true']) {
+    --_vf-action-resolved-background: var(--vf-color-disabled-background);
+
+    --_vf-action-resolved-foreground: var(--vf-color-disabled-foreground);
+
+    --_vf-action-resolved-border: var(--vf-color-disabled-border);
+  }
+}

@@ -4,13 +4,15 @@ import { propertyContractProfile } from './property-contracts.mjs';
 // genuinely common fields; executable constraints stay in preview recipes.
 // Bounded semantic presentation hints. Values are portable; artwork is renderer-owned.
 const sizePresentation = {
+  xs:{name:'Extra small (xs)',short:'XS',caption:'Extra small',help:'Extra small (xs)'},
+  xl:{name:'Extra large (xl)',short:'XL',caption:'Extra large',help:'Extra large (xl)'},
   sm:{name:'Small (sm)',short:'S',caption:'Small',help:'Small (sm)'},
   md:{name:'Medium (md)',short:'M',caption:'Medium',help:'Medium (md)'},
   lg:{name:'Large (lg)',short:'L',caption:'Large',help:'Large (lg)'},
   inherit:{name:'Default',short:'Auto',caption:'Default',help:'Default (inherits sizing from context where supported)'},
   default:{name:'Default',short:'Default',caption:'Default',help:'Default (component-defined size)'},
 };
-const controlSizes = Object.keys(sizePresentation).filter(value=>value!=='inherit'&&value!=='default');
+const controlSizes = ['sm','md','lg'];
 /** @param {string} value */
 export function studioSizePresentation(value) {
   return Object.hasOwn(sizePresentation,value) ? {...sizePresentation[value]} : undefined;
@@ -44,7 +46,7 @@ const typographyRoleOptions = [
   {value:"overline",label:"Overline"}
 ];
 const visualChoices = {
-  'action-variant': ['primary','secondary','ghost'],
+  'action-variant': ['primary','secondary','ghost','solid','soft','outline','text'],
   'indicator-content': ['count','text','dot'],
   'pill-variant': filledOutlined,
   'leading-adornment': ['none','icon','avatar'],
@@ -72,7 +74,7 @@ const toneField = {kind:'choice',key:'tone',label:'Color',default:'neutral',opti
 const surfaceField = {kind:'choice',key:'variant',label:'Appearance',default:'filled',options:filledOutlined.map(value=>({value,label:value[0].toUpperCase()+value.slice(1)}))};
 const labelPlacement = choice('labelPlacement','Label placement','outside',['outside','floating']);
 const actionArtwork = {...choice('artwork','Artwork','none',visualChoices.artwork),visual:'artwork'};
-const actionVariant = {...choice('variant','Variant','primary',visualChoices['action-variant']),visual:'action-variant'};
+const actionVariant = {...choice('variant','Variant','primary',['primary','secondary','ghost']),visual:'action-variant'};
 const controlledUsage = boolean('controlled','Controlled usage');
 const leadingIcons = boolean('artwork','Leading icons');
 const mediaSourceOptions = [{value:'sample',label:'Sample'},{value:'broken',label:'Unavailable'},{value:'custom',label:'Custom URL'}];
@@ -136,7 +138,6 @@ const profiles = {
   'collection-popup-width': choice('popupWidth','Popup width','trigger',['trigger','content']),
   'collection-popup-placement': choice('placement','Placement','bottom-start',[...logicalCorners.slice(2),...logicalCorners.slice(0,2)]),
   'action-artwork': actionArtwork,
-  'action-variant': actionVariant,
   'group-action-variant': {...actionVariant,label:'Button variant',default:'secondary'},
   'fab-variant': {...actionVariant,key:'fabVariant',label:'FAB variant',options:actionVariant.options.filter(option=>option.value!=='ghost')},
   'control-loading': boolean('loading','Loading'),
@@ -145,7 +146,6 @@ const profiles = {
   'control-orientation-horizontal': choice('orientation','Orientation','horizontal',orientations),
   'control-orientation-vertical': choice('orientation','Orientation','vertical',[...orientations].reverse()),
   'group-orientation': {...choice('orientation','Orientation','horizontal',orientations),options:orientations.map(value=>({value,label:value[0].toUpperCase()+value.slice(1)}))},
-  'fab-tone': {...toneField,label:'FAB tone',default:'accent',options:['accent','neutral','success','danger','warning','info'].map(value=>({...toneOptions.find(option=>option.value===value),label:value}))},
   'fab-placement': {...choice('placement','Placement','inline',visualChoices.placement),visual:'placement'},
   'indicator-placement': {...choice('placement','Placement','top-end',logicalCorners),options:logicalCorners.map(value=>({value,label:value[0].toUpperCase()+value.slice(1).replace('-',' ')})),visual:'placement'},
   'surface-variant': {...surfaceField,label:'Variant',options:surfaceField.options.map(option=>({...option,label:option.value}))},

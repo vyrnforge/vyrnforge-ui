@@ -56,6 +56,11 @@
       "import": "./dist/arrow-up/index.js",
       "default": "./dist/arrow-up/index.js"
     },
+    "./atom": {
+      "types": "./dist/atom/index.d.ts",
+      "import": "./dist/atom/index.js",
+      "default": "./dist/atom/index.js"
+    },
     "./attachment": {
       "types": "./dist/attachment/index.d.ts",
       "import": "./dist/attachment/index.js",
@@ -75,6 +80,11 @@
       "types": "./dist/bookmark/index.d.ts",
       "import": "./dist/bookmark/index.js",
       "default": "./dist/bookmark/index.js"
+    },
+    "./button-group": {
+      "types": "./dist/button-group/index.d.ts",
+      "import": "./dist/button-group/index.js",
+      "default": "./dist/button-group/index.js"
     },
     "./calendar": {
       "types": "./dist/calendar/index.d.ts",
@@ -161,6 +171,11 @@
       "import": "./dist/credit-card/index.js",
       "default": "./dist/credit-card/index.js"
     },
+    "./cube": {
+      "types": "./dist/cube/index.d.ts",
+      "import": "./dist/cube/index.js",
+      "default": "./dist/cube/index.js"
+    },
     "./database": {
       "types": "./dist/database/index.d.ts",
       "import": "./dist/database/index.js",
@@ -231,6 +246,11 @@
       "import": "./dist/grid/index.js",
       "default": "./dist/grid/index.js"
     },
+    "./grip-horizontal": {
+      "types": "./dist/grip-horizontal/index.d.ts",
+      "import": "./dist/grip-horizontal/index.js",
+      "default": "./dist/grip-horizontal/index.js"
+    },
     "./heart": {
       "types": "./dist/heart/index.d.ts",
       "import": "./dist/heart/index.js",
@@ -265,6 +285,11 @@
       "types": "./dist/key/index.d.ts",
       "import": "./dist/key/index.js",
       "default": "./dist/key/index.js"
+    },
+    "./layers": {
+      "types": "./dist/layers/index.d.ts",
+      "import": "./dist/layers/index.js",
+      "default": "./dist/layers/index.js"
     },
     "./lightning": {
       "types": "./dist/lightning/index.d.ts",
@@ -336,6 +361,11 @@
       "import": "./dist/minus/index.js",
       "default": "./dist/minus/index.js"
     },
+    "./monitor": {
+      "types": "./dist/monitor/index.d.ts",
+      "import": "./dist/monitor/index.js",
+      "default": "./dist/monitor/index.js"
+    },
     "./moon": {
       "types": "./dist/moon/index.d.ts",
       "import": "./dist/moon/index.js",
@@ -350,6 +380,16 @@
       "types": "./dist/more-vertical/index.d.ts",
       "import": "./dist/more-vertical/index.js",
       "default": "./dist/more-vertical/index.js"
+    },
+    "./palette": {
+      "types": "./dist/palette/index.d.ts",
+      "import": "./dist/palette/index.js",
+      "default": "./dist/palette/index.js"
+    },
+    "./panel-top": {
+      "types": "./dist/panel-top/index.d.ts",
+      "import": "./dist/panel-top/index.js",
+      "default": "./dist/panel-top/index.js"
     },
     "./pause": {
       "types": "./dist/pause/index.d.ts",
@@ -421,10 +461,20 @@
       "import": "./dist/shield-check/index.js",
       "default": "./dist/shield-check/index.js"
     },
+    "./smartphone": {
+      "types": "./dist/smartphone/index.d.ts",
+      "import": "./dist/smartphone/index.js",
+      "default": "./dist/smartphone/index.js"
+    },
     "./sparkles": {
       "types": "./dist/sparkles/index.d.ts",
       "import": "./dist/sparkles/index.js",
       "default": "./dist/sparkles/index.js"
+    },
+    "./split-button": {
+      "types": "./dist/split-button/index.d.ts",
+      "import": "./dist/split-button/index.js",
+      "default": "./dist/split-button/index.js"
     },
     "./star": {
       "types": "./dist/star/index.d.ts",
@@ -491,6 +541,11 @@
       "import": "./dist/catalogs/system-icons/arrow-up.js",
       "default": "./dist/catalogs/system-icons/arrow-up.js"
     },
+    "./system-icons/atom": {
+      "types": "./dist/catalogs/system-icons/atom.d.ts",
+      "import": "./dist/catalogs/system-icons/atom.js",
+      "default": "./dist/catalogs/system-icons/atom.js"
+    },
     "./system-icons/attachment": {
       "types": "./dist/catalogs/system-icons/attachment.d.ts",
       "import": "./dist/catalogs/system-icons/attachment.js",
@@ -510,6 +565,11 @@
       "types": "./dist/catalogs/system-icons/bookmark.d.ts",
       "import": "./dist/catalogs/system-icons/bookmark.js",
       "default": "./dist/catalogs/system-icons/bookmark.js"
+    },
+    "./system-icons/button-group": {
+      "types": "./dist/catalogs/system-icons/button-group.d.ts",
+      "import": "./dist/catalogs/system-icons/button-group.js",
+      "default": "./dist/catalogs/system-icons/button-group.js"
     },
     "./system-icons/calendar": {
       "types": "./dist/catalogs/system-icons/calendar.d.ts",
@@ -596,6 +656,11 @@
       "import": "./dist/catalogs/system-icons/credit-card.js",
       "default": "./dist/catalogs/system-icons/credit-card.js"
     },
+    "./system-icons/cube": {
+      "types": "./dist/catalogs/system-icons/cube.d.ts",
+      "import": "./dist/catalogs/system-icons/cube.js",
+      "default": "./dist/catalogs/system-icons/cube.js"
+    },
     "./system-icons/database": {
       "types": "./dist/catalogs/system-icons/database.d.ts",
       "import": "./dist/catalogs/system-icons/database.js",
@@ -666,6 +731,11 @@
       "import": "./dist/catalogs/system-icons/grid.js",
       "default": "./dist/catalogs/system-icons/grid.js"
     },
+    "./system-icons/grip-horizontal": {
+      "types": "./dist/catalogs/system-icons/grip-horizontal.d.ts",
+      "import": "./dist/catalogs/system-icons/grip-horizontal.js",
+      "default": "./dist/catalogs/system-icons/grip-horizontal.js"
+    },
     "./system-icons/heart": {
       "types": "./dist/catalogs/system-icons/heart.d.ts",
       "import": "./dist/catalogs/system-icons/heart.js",
@@ -700,6 +770,11 @@
       "types": "./dist/catalogs/system-icons/key.d.ts",
       "import": "./dist/catalogs/system-icons/key.js",
       "default": "./dist/catalogs/system-icons/key.js"
+    },
+    "./system-icons/layers": {
+      "types": "./dist/catalogs/system-icons/layers.d.ts",
+      "import": "./dist/catalogs/system-icons/layers.js",
+      "default": "./dist/catalogs/system-icons/layers.js"
     },
     "./system-icons/lightning": {
       "types": "./dist/catalogs/system-icons/lightning.d.ts",
@@ -771,6 +846,11 @@
       "import": "./dist/catalogs/system-icons/minus.js",
       "default": "./dist/catalogs/system-icons/minus.js"
     },
+    "./system-icons/monitor": {
+      "types": "./dist/catalogs/system-icons/monitor.d.ts",
+      "import": "./dist/catalogs/system-icons/monitor.js",
+      "default": "./dist/catalogs/system-icons/monitor.js"
+    },
     "./system-icons/moon": {
       "types": "./dist/catalogs/system-icons/moon.d.ts",
       "import": "./dist/catalogs/system-icons/moon.js",
@@ -785,6 +865,16 @@
       "types": "./dist/catalogs/system-icons/more-vertical.d.ts",
       "import": "./dist/catalogs/system-icons/more-vertical.js",
       "default": "./dist/catalogs/system-icons/more-vertical.js"
+    },
+    "./system-icons/palette": {
+      "types": "./dist/catalogs/system-icons/palette.d.ts",
+      "import": "./dist/catalogs/system-icons/palette.js",
+      "default": "./dist/catalogs/system-icons/palette.js"
+    },
+    "./system-icons/panel-top": {
+      "types": "./dist/catalogs/system-icons/panel-top.d.ts",
+      "import": "./dist/catalogs/system-icons/panel-top.js",
+      "default": "./dist/catalogs/system-icons/panel-top.js"
     },
     "./system-icons/pause": {
       "types": "./dist/catalogs/system-icons/pause.d.ts",
@@ -856,10 +946,20 @@
       "import": "./dist/catalogs/system-icons/shield-check.js",
       "default": "./dist/catalogs/system-icons/shield-check.js"
     },
+    "./system-icons/smartphone": {
+      "types": "./dist/catalogs/system-icons/smartphone.d.ts",
+      "import": "./dist/catalogs/system-icons/smartphone.js",
+      "default": "./dist/catalogs/system-icons/smartphone.js"
+    },
     "./system-icons/sparkles": {
       "types": "./dist/catalogs/system-icons/sparkles.d.ts",
       "import": "./dist/catalogs/system-icons/sparkles.js",
       "default": "./dist/catalogs/system-icons/sparkles.js"
+    },
+    "./system-icons/split-button": {
+      "types": "./dist/catalogs/system-icons/split-button.d.ts",
+      "import": "./dist/catalogs/system-icons/split-button.js",
+      "default": "./dist/catalogs/system-icons/split-button.js"
     },
     "./system-icons/star": {
       "types": "./dist/catalogs/system-icons/star.d.ts",
@@ -886,6 +986,11 @@
       "import": "./dist/catalogs/system-icons/table.js",
       "default": "./dist/catalogs/system-icons/table.js"
     },
+    "./system-icons/tablet": {
+      "types": "./dist/catalogs/system-icons/tablet.d.ts",
+      "import": "./dist/catalogs/system-icons/tablet.js",
+      "default": "./dist/catalogs/system-icons/tablet.js"
+    },
     "./system-icons/tag": {
       "types": "./dist/catalogs/system-icons/tag.d.ts",
       "import": "./dist/catalogs/system-icons/tag.js",
@@ -895,6 +1000,11 @@
       "types": "./dist/catalogs/system-icons/terminal.d.ts",
       "import": "./dist/catalogs/system-icons/terminal.js",
       "default": "./dist/catalogs/system-icons/terminal.js"
+    },
+    "./system-icons/toggle-switch": {
+      "types": "./dist/catalogs/system-icons/toggle-switch.d.ts",
+      "import": "./dist/catalogs/system-icons/toggle-switch.js",
+      "default": "./dist/catalogs/system-icons/toggle-switch.js"
     },
     "./system-icons/trash": {
       "types": "./dist/catalogs/system-icons/trash.d.ts",
@@ -961,6 +1071,11 @@
       "import": "./dist/table/index.js",
       "default": "./dist/table/index.js"
     },
+    "./tablet": {
+      "types": "./dist/tablet/index.d.ts",
+      "import": "./dist/tablet/index.js",
+      "default": "./dist/tablet/index.js"
+    },
     "./tag": {
       "types": "./dist/tag/index.d.ts",
       "import": "./dist/tag/index.js",
@@ -970,6 +1085,11 @@
       "types": "./dist/terminal/index.d.ts",
       "import": "./dist/terminal/index.js",
       "default": "./dist/terminal/index.js"
+    },
+    "./toggle-switch": {
+      "types": "./dist/toggle-switch/index.d.ts",
+      "import": "./dist/toggle-switch/index.js",
+      "default": "./dist/toggle-switch/index.js"
     },
     "./trash": {
       "types": "./dist/trash/index.d.ts",

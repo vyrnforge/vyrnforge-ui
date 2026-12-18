@@ -39,7 +39,7 @@ function ComponentFamilyStudio({ members, familyLabel, relatedLinks, explorer, d
   const presentations = rail ? available.flatMap(member => {
     const ownerAdapter = member === active ? adapter : adapterFor(member);
     const entry = ownerAdapter?.railPresentation;
-    const preset = entry && ownerAdapter?.presets?.find(candidate =>
+    const preset = entry?.initialValues ? { label: entry.presetLabel, values: entry.initialValues } : entry && ownerAdapter?.presets?.find(candidate =>
       candidate.kind === 'presentation' && candidate.label === entry.presetLabel && candidate.values[entry.field] === entry.value);
     return entry && preset ? [{...entry,unit:member.unit,preset}] : [];
   }) : [];

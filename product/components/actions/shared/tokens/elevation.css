@@ -1,0 +1,55 @@
+@layer vyrnforge.components {
+  /* Default action elevation */
+
+  :where([data-vf-action]) {
+    --_vf-action-shadow: none;
+    --_vf-action-shadow-active: none;
+
+    /* Final elevation resolution */
+    --_vf-action-resolved-shadow: var(--_vf-action-shadow);
+  }
+
+  /* FAB default elevation */
+
+  :where([data-vf-action][data-vf-fab]) {
+    --_vf-action-shadow: var(--vf-fab-shadow, var(--vf-shadow-md));
+
+    --_vf-action-shadow-active: var(--vf-fab-shadow, var(--vf-shadow-sm));
+  }
+
+  /* Explicit elevation overrides */
+
+  :where([data-vf-action][data-vf-elevation='none']) {
+    --_vf-action-shadow: none;
+    --_vf-action-shadow-active: none;
+  }
+
+  :where([data-vf-action][data-vf-elevation='low']) {
+    --_vf-action-shadow: var(--vf-shadow-sm);
+    --_vf-action-shadow-active: none;
+  }
+
+  :where([data-vf-action][data-vf-elevation='medium']) {
+    --_vf-action-shadow: var(--vf-shadow-md);
+    --_vf-action-shadow-active: var(--vf-shadow-sm);
+  }
+
+  :where([data-vf-action][data-vf-elevation='high']) {
+    --_vf-action-shadow: var(--vf-shadow-lg);
+    --_vf-action-shadow-active: var(--vf-shadow-md);
+  }
+
+  :where([data-vf-action]:active) {
+    --_vf-action-resolved-shadow: var(--_vf-action-shadow-active);
+  }
+
+  :where([data-vf-action]:disabled, [data-vf-action][aria-disabled='true']) {
+    --_vf-action-resolved-shadow: none;
+  }
+
+  @media (forced-colors: active) {
+    :where([data-vf-action]) {
+      --_vf-action-resolved-shadow: none;
+    }
+  }
+}

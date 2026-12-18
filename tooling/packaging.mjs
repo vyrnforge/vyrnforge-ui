@@ -1,10 +1,9 @@
 import { existsSync, mkdirSync, cpSync, rmSync, lstatSync, writeFileSync, readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
-import { inside, id } from './repository.mjs';
+import { familySources, inside, id, json } from './repository.mjs';
 
 import { entries, exportPlan, iconAssets, projectionPath } from './product.mjs';
 import { renderTokens } from './tokens.mjs';
-import { json } from './repository.mjs';
 
 function overlaps(a, b) { return a === b || a.startsWith(b + '/') || b.startsWith(a + '/'); }
 
@@ -50,6 +49,7 @@ export function stage(repository, packageId, options = {}) {
       if (existsSync(dest)) throw new Error('Package shell conflicts with product source: ' + item.destination);
       mkdirSync(path.dirname(dest), { recursive: true });
       const unit = repository.units.find(unit => unit.id === item.unit);
+      const privateFiles = familySources(repository.root, unit, packageId);
       if (item.generated === 'tokens') {
         if (existsSync(inside(repository.root, item.source))) copy(inside(repository.root, item.source), dest);
         else mkdirSync(dest, { recursive: true });
@@ -58,6 +58,23 @@ export function stage(repository, packageId, options = {}) {
           const target = path.join(dest, filename);
           if (existsSync(target)) throw new Error('Generated token output collides with authored source: ' + filename);
           writeFileSync(target, content);
+        }
+      } else if (privateFiles.length) {
+        // Keep source-relative paths and a single context identity per family.
+        // Angular compiles each secondary entrypoint in its own source root.
+        const base = packageId === 'angular' ? dest : path.join(absolute, 'src');
+        const familyRoot = path.join(base, '_families', unit.family.id);
+        const runtime = path.join(familyRoot, unit.unitId, packageId);
+        mkdirSync(dest, { recursive: true });
+        copy(inside(repository.root, item.source), runtime, ['docs', 'examples', 'test']);
+        for (const file of privateFiles) {
+          const target = path.join(familyRoot, file.slice(unit.family.path.length + 1));
+          if (!existsSync(target)) copy(inside(repository.root, file), target);
+        }
+        const relative = './' + path.relative(dest, runtime).split(path.sep).join('/');
+        for (const name of readdirSync(runtime)) {
+          if (name.endsWith('.css')) writeFileSync(path.join(dest, name), "@import '" + relative + "/" + name + "';\n");
+          if (name === 'index.ts') writeFileSync(path.join(dest, name), "export * from '" + relative + "/index.js';\n");
         }
       } else {
         copy(inside(repository.root, item.source), dest, ['docs', 'examples', 'test']);

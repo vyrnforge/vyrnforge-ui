@@ -162,22 +162,15 @@ test('React catalog indexes are real routes with compiler-backed discovery and p
 });
 
 
-test('Button consolidates authored guidance and checked-in example links into its Studio',async({page})=>{
+test('Button consolidates authored guidance and interactive examples in Studio',async({page})=>{
   await page.goto('/next/react/components/button/');
   const studio=page.locator('[data-vf-docs-family-studio]');
   await expect(page.locator('[data-vf-docs-learning-guide]')).toHaveCount(0);
   await expect(page.getByRole('link',{name:'Read Button usage guide',exact:true})).toHaveCount(0);
   await studio.getByRole('tab',{name:'API',exact:true}).click();
   await studio.getByText('Setup and usage reference',{exact:true}).click();
-  await expect(studio).toContainText('Loading does not automatically prevent repeat activation.');
-  await studio.getByText('Runnable examples',{exact:true}).click();
-  const examples=studio.getByRole('list',{name:'Runnable examples'});
-  await expect(examples.getByRole('link')).toHaveCount(8);
-  await expect(examples.getByRole('link',{name:'Basic buttons',exact:true})).toHaveAttribute('href','../../examples/button-basic/');
-  for(const link of await examples.getByRole('link').all()){
-    const href=await link.evaluate(el=>el.href);
-    expect((await page.request.get(href)).ok(),href).toBe(true);
-  }
+  await expect(studio).toContainText('Loading does not automatically prevent activation.');
+  await expect(studio.getByText('Runnable examples',{exact:true})).toHaveCount(0);
   await studio.getByRole('tab',{name:'Standards',exact:true}).click();
   await studio.getByText('Authored behavior and accessibility guidance',{exact:true}).click();
   await expect(studio).toContainText('Provide a clear accessible name');
@@ -195,7 +188,7 @@ test('Retired Button, Text, Slider, Dialog and Button-family group learning URLs
     const api=page.locator('#studio-api');
     await api.locator(':scope > summary').click();
     await api.getByText('Setup and usage reference',{exact:true}).click();
-    await expect(api).toContainText('Loading does not automatically prevent repeat activation.');
+    await expect(api).toContainText('Loading does not automatically prevent activation.');
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
     await page.screenshot({path:testInfo.outputPath('react-button-integrated-mobile.png'),fullPage:true});
     await api.getByRole('link',{name:'Button public React API',exact:true}).click();

@@ -14,7 +14,7 @@ import { TypographyRoleField } from './TypographyRoleField.tsx';
 import { VisualChoiceField } from './VisualChoiceField.tsx';
 
 export interface FieldPresentation {
-  compactHelp?: boolean; visualCards?: boolean; immediate?: boolean; quietHelp?: boolean; compactSize?: boolean; compactChoices?: boolean;
+  pinned?: boolean; compactHelp?: boolean; visualCards?: boolean; immediate?: boolean; quietHelp?: boolean; compactSize?: boolean; compactChoices?: boolean;
 }
 
 function FieldHelpTooltip({ id, label, description }: { id: string; label: string; description: string }) {
@@ -52,8 +52,16 @@ export function fieldDescription(field: Field, id: string, { quietHelp = false, 
 
 export function ScalarFieldEditor({ presentation = {}, ...props }: EditorProps & { presentation?: FieldPresentation }) {
   switch (props.field.kind) {
-    case 'boolean': return <BooleanField {...props} immediate={presentation.immediate ?? false} />;
-    case 'choice': return props.field.visual === 'typography-role' ? <TypographyRoleField {...props} /> : props.field.visual ? <VisualChoiceField {...props} cards={presentation.visualCards ?? false} compactSize={presentation.compactSize ?? false} compactChoices={presentation.compactChoices ?? false} /> : <ChoiceField {...props} />;
+    case 'boolean': return <BooleanField alignEnd={presentation.pinned === true} {...props} immediate={presentation.immediate ?? false} />;
+    case 'choice':
+      if (presentation.pinned && props.field.key === 'width') {
+        return <BooleanField {...props} field={{ ...props.field, label: 'Full width' }} immediate alignEnd
+          value={props.value === 'full'} update={checked => props.update(checked ? 'full' : 'auto')} />;
+      }
+      if (presentation.pinned && (props.field.key === 'elevation' || ['action-variant','tone'].includes(props.field.visual ?? ''))) {
+        return <ChoiceField {...props} dropdown />;
+      }
+      return props.field.visual === 'typography-role' ? <TypographyRoleField {...props} /> : props.field.visual ? <VisualChoiceField {...props} cards={presentation.visualCards ?? false} compactSize={presentation.compactSize ?? false} compactChoices={presentation.compactChoices ?? false} /> : <ChoiceField {...props} />;
     case 'number': return <NumberField {...props} />;
     case 'text': return <TextField {...props} />;
     default: return null;

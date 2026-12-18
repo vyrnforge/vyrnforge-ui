@@ -8,6 +8,7 @@ import { ThemeScope } from '@vyrnforge/react';
 import { sourceTokens } from './source-tokens.ts';
 import { Icon } from '@vyrnforge/react/icon';
 import { copyIcon } from '@vyrnforge/icons/copy';
+import { atomIcon } from '@vyrnforge/icons/atom';
 import { codeIcon } from '@vyrnforge/icons/code';
 import { TooltipRoot, TooltipTrigger, TooltipContent } from '@vyrnforge/react/tooltip';
 import type { Configuration } from '../../../../../playground-config.mjs';
@@ -60,13 +61,14 @@ export const SourceCodePanel = memo(function SourceCodePanel({ source, revision,
       },
     });
   }
-  const copyButton = <Button type="button" size="sm" variant="secondary" disabled={!ready} loading={pending === 'source'} aria-disabled={pending !== null || undefined} onClick={() => copySource()} aria-label="Copy code">
-    {developerStudio && <Icon icon={copyIcon} />}{compact ? 'Copy' : 'Copy code'}
+  const copyButton = <Button type="button" size="sm" variant={compact ? 'ghost' : 'outline'} tone="neutral"
+    leading={developerStudio ? <Icon icon={copyIcon} /> : undefined} disabled={!ready} loading={pending === 'source'} aria-disabled={pending !== null || undefined} onClick={() => copySource()} aria-label="Copy code">
+    {compact ? 'Copy' : 'Copy code'}
   </Button>;
   const heading = <Flow direction="inline" wrap="wrap" align="center" justify="space-between" gap="xs">
         <Flow direction="inline" align="center" gap="xs">
-          {developerStudio && !compact && <Icon icon={codeIcon} />}
-          <Text as="h3" id={id + '-source'} variant="heading-sm">{compact ? 'React TSX' : 'React usage'}</Text>
+          {developerStudio && <Icon icon={compact ? atomIcon : codeIcon} className={compact ? "vf-studio-react-mark" : undefined} />}
+          <Text as="h3" id={id + '-source'} variant={compact ? 'label-md' : 'heading-sm'}>{compact ? 'React TSX' : 'React usage'}</Text>
         </Flow>
         {developerStudio ? <TooltipRoot placement="bottom">
           <TooltipTrigger>{copyButton}</TooltipTrigger>
@@ -77,7 +79,7 @@ export const SourceCodePanel = memo(function SourceCodePanel({ source, revision,
     <Flow as="section" className="vf-docs-playground-source" gap="sm" aria-labelledby={id + '-source'}>
       {!(compact && developerStudio) && heading}
       {developerStudio ? <ThemeScope theme="dark" className="vf-docs-studio-editor">
-        {compact ? <div className="vf-docs-studio-editor-bar vf-docs-studio-editor-bar-integrated">{heading}</div> :
+        {compact ? <Flow className="vf-docs-studio-editor-bar vf-docs-studio-editor-bar-integrated">{heading}</Flow> :
           <div className="vf-docs-studio-editor-bar" aria-hidden="true"><span>example.tsx</span><span>Generated · TSX</span></div>}
         <div role="region" aria-label={checkedIn ? 'React example source' : 'Generated React usage'}>
           <CodeBlock ref={sourceRegion} tabIndex={0} dir="ltr" aria-label="React source code">{compact ? source.split('\n').map((line, i, lines) => <span className="vf-docs-code-line" key={i} data-line={i + 1}>{sourceTokens(line).map(token => token.kind === 'plain' ? token.text : <span key={token.offset} data-vf-docs-code-token={token.kind}>{token.text}</span>)}{i < lines.length - 1 ? '\n' : ''}</span>) : sourceTokens(source).map(token => token.kind === 'plain' ? token.text : <span key={token.offset} data-vf-docs-code-token={token.kind}>{token.text}</span>)}</CodeBlock>
@@ -87,7 +89,8 @@ export const SourceCodePanel = memo(function SourceCodePanel({ source, revision,
       </div>}
       {companionSource && <details className="vf-docs-source-disclosure">
         <summary>View companion CSS (example.css)</summary>
-        <Button type="button" size="sm" variant="secondary" disabled={!ready} loading={pending === 'css'} aria-disabled={pending !== null || undefined} onClick={() => copySource(true)}>Copy CSS</Button>
+        <Button type="button" size="sm" variant={compact ? 'ghost' : 'outline'} tone="neutral"
+    leading={developerStudio ? <Icon icon={copyIcon} /> : undefined} disabled={!ready} loading={pending === 'css'} aria-disabled={pending !== null || undefined} onClick={() => copySource(true)}>Copy CSS</Button>
         <CodeBlock ref={cssRegion} tabIndex={0} dir="ltr" aria-label="Companion CSS source">{companionSource}</CodeBlock>
       </details>}
       <Text role="status" variant="body-sm" className="vf-docs-playground-feedback">{feedback}</Text>

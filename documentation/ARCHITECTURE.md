@@ -28,3 +28,13 @@ An owner ID and its published surfaces determine public identity. A group direct
 The build stages the published surfaces under ignored `.tooling/` paths, invokes the native compiler and replaces package output after successful compilation. Angular emits partial-Ivy APF. React browser conditions import canonical Web CSS while Node resolves the SSR-compatible JS conditions.
 
 Icon data and its rendering surfaces share the Icon foundation, and artwork lives under System Icons. The optional catalog retains its root and flat granular exports. The design-token owner holds canonical references, runtime values and theme overrides. CSS and typed theme defaults are generated from that source.
+
+## Component families and Studio
+
+A component family is a grouping directory with a version 1 `family.json`. Its `id` matches the directory name. The `name` and `defaultComponent` identify its navigation label and landing component. Each member retains its own `component.json`, published surfaces and public entrypoints. Discovery derives membership from the directory tree. Existing documentation groups can include related patterns during migration.
+
+Keep family-private behavior and types in `shared/behaviors` and `shared/contracts`, adapters in `shared/<port>`, and Web CSS in `shared/web` and `shared/tokens`. Components with local `shared/` modules use source-relative imports. Package staging preserves these paths privately and excludes tests and Studio files.
+
+The docs build discovers `<component>/studio/react.tsx` and uses its default export for the preview and generated usage. Define controls and presets in `studio/studio.json` and inspection metadata in `studio/measurements.json`. Use `familyField` to reference a reusable field from the family's `studio/fields.json`. Keep common authoring helpers in `tooling/studio`. The docs app owns state, editors, layout, server rendering and lazy loading. Runtime code must never import Studio modules.
+
+Button uses Studio presets for interactive examples. Its guide and API remain available without standalone example routes. Other components can continue using their existing documentation and examples during migration.

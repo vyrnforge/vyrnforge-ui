@@ -1,0 +1,157 @@
+{
+  "variant": {
+    "kind": "choice",
+    "key": "variant",
+    "label": "Variant",
+    "default": "solid",
+    "options": [
+      {
+        "value": "solid",
+        "label": "Solid"
+      },
+      {
+        "value": "soft",
+        "label": "Soft"
+      },
+      {
+        "value": "outline",
+        "label": "Outline"
+      },
+      {
+        "value": "ghost",
+        "label": "Ghost"
+      },
+      {
+        "value": "text",
+        "label": "Text"
+      }
+    ],
+    "visual": "action-variant"
+  },
+  "tone": {
+    "kind": "choice",
+    "key": "tone",
+    "label": "Tone",
+    "default": "accent",
+    "options": [
+      {
+        "value": "accent",
+        "label": "Accent"
+      },
+      {
+        "value": "neutral",
+        "label": "Neutral"
+      },
+      {
+        "value": "success",
+        "label": "Success"
+      },
+      {
+        "value": "warning",
+        "label": "Warning"
+      },
+      {
+        "value": "danger",
+        "label": "Danger"
+      },
+      {
+        "value": "info",
+        "label": "Info"
+      }
+    ],
+    "visual": "tone"
+  },
+  "size": {
+    "kind": "choice",
+    "key": "size",
+    "label": "Size",
+    "default": "inherit",
+    "options": [
+      {
+        "value": "inherit",
+        "label": "Inherit"
+      },
+      {
+        "value": "xs",
+        "label": "Xs"
+      },
+      {
+        "value": "sm",
+        "label": "Sm"
+      },
+      {
+        "value": "md",
+        "label": "Md"
+      },
+      {
+        "value": "lg",
+        "label": "Lg"
+      },
+      {
+        "value": "xl",
+        "label": "Xl"
+      }
+    ],
+    "visual": "control-size"
+  },
+  "shape": {
+    "kind": "choice",
+    "key": "shape",
+    "label": "Shape",
+    "default": "rounded",
+    "options": [
+      {
+        "value": "square",
+        "label": "Square"
+      },
+      {
+        "value": "rounded",
+        "label": "Rounded"
+      },
+      {
+        "value": "pill",
+        "label": "Pill"
+      }
+    ]
+  },
+  "width": {
+    "kind": "choice",
+    "key": "width",
+    "label": "Width",
+    "default": "auto",
+    "options": [
+      {
+        "value": "auto",
+        "label": "Auto"
+      },
+      {
+        "value": "full",
+        "label": "Full"
+      }
+    ]
+  },
+  "elevation": {
+    "kind": "choice",
+    "key": "elevation",
+    "label": "Elevation",
+    "default": "none",
+    "options": [
+      {
+        "value": "none",
+        "label": "None"
+      },
+      {
+        "value": "low",
+        "label": "Low"
+      },
+      {
+        "value": "medium",
+        "label": "Medium"
+      },
+      {
+        "value": "high",
+        "label": "High"
+      }
+    ]
+  }
+}

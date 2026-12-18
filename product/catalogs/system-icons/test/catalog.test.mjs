@@ -63,6 +63,21 @@ describe('@vyrnforge/icons catalog', () => {
     }
   });
 
+  test('renders ellipses and punctuation without relying on line caps', () => {
+    for (const shape of ['rounded', 'sharp']) {
+      for (const icon of [catalog.moreHorizontalIcon, catalog.moreVerticalIcon]) {
+        const paths = icon.variants.outlined[shape].paths;
+        expect(paths).toHaveLength(3);
+        for (const path of paths) expect(path.fill).toBe('currentColor');
+      }
+      for (const icon of Object.values(catalog)) {
+        for (const path of icon.variants.outlined[shape].paths) {
+          expect(path.d, icon.name).not.toMatch(/[hv]\.01$/);
+        }
+      }
+    }
+  });
+
   test('preserves the corrected cardinal arrowhead artwork in rounded and sharp variants', () => {
     const arrowheads = [
       [arrowDownIcon, 'M6 13l6 6 6-6'],

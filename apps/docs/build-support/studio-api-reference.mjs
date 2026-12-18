@@ -64,3 +64,36 @@ export function projectStudioApi(source, { inventory = false } = {}) {
   }
   return rows;
 }
+
+// Resolve exported aliases through component and family internals without
+// publishing those private module paths or depending on declaration formatting.
+export function publicButtonTypesFromSource(entry) {
+  const program = ts.createProgram([entry], {
+    module: ts.ModuleKind.NodeNext, target: ts.ScriptTarget.ESNext,
+    jsx: ts.JsxEmit.ReactJSX, strict: true, exactOptionalPropertyTypes: true, types: [],
+  });
+  const checker = program.getTypeChecker();
+  const module = checker.getSymbolAtLocation(program.getSourceFile(entry));
+  const declarations = [];
+  for (const symbol of checker.getExportsOfModule(module)) {
+    const target = symbol.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(symbol) : symbol;
+    if (!(target.flags & ts.SymbolFlags.Type)) continue;
+    const type = checker.getDeclaredTypeOfSymbol(target);
+    const name = symbol.name;
+    if (name.endsWith('Props')) {
+      const fields = checker.getPropertiesOfType(type).filter(prop =>
+        !prop.declarations?.length || prop.declarations.some(node => !program.isSourceFileFromExternalLibrary(node.getSourceFile())));
+      const props = fields.map(prop => {
+        const value = checker.getTypeOfSymbolAtLocation(prop, target.declarations[0]);
+        const optional = Boolean(prop.flags & ts.SymbolFlags.Optional);
+        const text = checker.typeToString(value, undefined, ts.TypeFormatFlags.NoTruncation).replace(/\bReactNode\b/g, 'React.ReactNode');
+        return '  ' + prop.name + (optional ? '?' : '') + ': ' + text.replace(/ \| undefined$/, '') + ';';
+      });
+      declarations.push('export interface ' + name + ' extends React.ButtonHTMLAttributes<HTMLButtonElement> {\n' + props.join('\n') + '\n}');
+    } else {
+      const value = type.isUnion() ? type.types.map(item => checker.typeToString(item)).join(' | ') : checker.typeToString(type);
+      declarations.push('export type ' + name + ' = ' + value + ';');
+    }
+  }
+  return declarations.join('\n\n');
+}

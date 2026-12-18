@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { defineConfig } from 'vitest/config';
+import { studioRegistrySource } from './apps/docs/build-support/studio-discovery.mjs';
 import { packageIds } from './tooling/policy.mjs';
 
 const packageProjects = packageIds
@@ -34,6 +35,12 @@ export default defineConfig({
         },
       },
       {
+        plugins: [{
+          name: 'studio-registry',
+          load(id) {
+            if (id.endsWith('/developer-studio/product-recipes.ts')) return studioRegistrySource();
+          },
+        }],
         test: {
           name: 'docs',
           environment: 'node',
@@ -51,6 +58,7 @@ export default defineConfig({
             'product/capabilities/**/test/**/*.test.mjs',
             'product/foundations/**/test/**/*.test.mjs',
             'product/components/**/test/unit/**/*.test.mjs',
+            'product/components/**/shared/behaviors/**/*.test.ts',
           ],
           exclude: ['product/*/test/browser/**'],
           testTimeout: 30_000,

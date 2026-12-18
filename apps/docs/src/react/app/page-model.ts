@@ -1,3 +1,4 @@
+import type { IconEntry } from '../features/icons/icon-model.ts';
 import type { SpecializedApi } from '../features/reference/ApiGuides.tsx';
 import type { GuideUnit, GalleryUnit, ProductRoute } from '../features/reference/reference-model.ts';
 import type { StudioPageModel } from '../features/developer-studio/model.ts';
@@ -22,7 +23,6 @@ export interface DocsLinks {
   themePropertyContracts?: Readonly<Record<string,{tokens:readonly {name:string;category:string}[]}>>;
   overlayComponentSource: Record<string,string>;
   motionButton: string; api: string; layoutApi: string;
-  buttonExamples: Record<string,string>;
   buttonGroup: Pick<ExampleRoutes,'guide'|'examples'>;
   toggle: ExampleRoutes & {api:string}; toggleGroup: ExampleRoutes & {api:string};
   selection: Record<string,ExampleRoutes>;
@@ -37,6 +37,7 @@ export interface DocsLinks {
   familyDiscovery?: { canonical: FamilyMember; children: FamilyMember[] }[];
 }
 export interface PageData {
+  iconEntries?: readonly IconEntry[];
   view: string; links: DocsLinks;
   button?: GuideUnit | null; toggle?: GuideUnit | null; buttonGroup?: GuideUnit | null; toggleGroup?: GuideUnit | null;
   layout?: Omit<SpecializedApi,'title'> | null; typography?: SpecializedApi | null; icon?: SpecializedApi | null;

@@ -1,0 +1,75 @@
+@layer vyrnforge.components {
+  /* Keyboard focus visibility */
+  :where([data-vf-action]:focus-visible) {
+    outline: 2px solid var(--vf-color-focus-ring);
+    outline-offset: 1px;
+  }
+
+  /* Respect reduced-motion preferences */
+  @media (prefers-reduced-motion: reduce) {
+    :where([data-vf-action]) {
+      transition: none;
+    }
+
+    :where(
+      [data-vf-action] > [data-vf-action-loader],
+      [data-vf-action] > [data-vf-action-leading] > [data-vf-action-loader]
+    ) {
+      animation: none;
+    }
+  }
+
+  /* System high-contrast colors */
+  @media (forced-colors: active) {
+    :where([data-vf-action]) {
+      forced-color-adjust: auto;
+
+      background-color: ButtonFace;
+      color: ButtonText;
+      border-color: ButtonText;
+
+      box-shadow: none;
+      transition: none;
+    }
+
+    /* Persistent selection */
+    :where([data-vf-action][aria-pressed='true'], [data-vf-action][aria-checked='true']) {
+      background-color: Highlight;
+      color: HighlightText;
+      border-color: Highlight;
+    }
+
+    /* Disabled state */
+    :where([data-vf-action]:disabled, [data-vf-action][aria-disabled='true']) {
+      background-color: ButtonFace;
+      color: GrayText;
+      border-color: GrayText;
+    }
+
+    /* Preserve disabled selection distinction */
+    :where(
+      [data-vf-action]:disabled[aria-pressed='true'],
+      [data-vf-action]:disabled[aria-checked='true'],
+      [data-vf-action][aria-disabled='true'][aria-pressed='true'],
+      [data-vf-action][aria-disabled='true'][aria-checked='true']
+    ) {
+      border-style: dashed;
+    }
+
+    /* System focus indicator */
+    :where([data-vf-action]:focus-visible) {
+      outline-color: Highlight;
+    }
+
+    /* Keep loading indicators distinguishable */
+    :where(
+      [data-vf-action] > [data-vf-action-loader],
+      [data-vf-action] > [data-vf-action-leading] > [data-vf-action-loader]
+    ) {
+      forced-color-adjust: none;
+
+      border-color: currentColor;
+      border-inline-end-color: transparent;
+    }
+  }
+}

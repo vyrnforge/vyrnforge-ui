@@ -1,0 +1,7 @@
+{
+  "group": "actions",
+  "documentation": {
+    "category": "actions",
+    "purpose": "Immediate actions, icon-only actions, loading and floating actions."
+  }
+}

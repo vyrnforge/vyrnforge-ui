@@ -22,13 +22,13 @@ import type { Configuration } from '../../../../../playground-config.mjs';
 import type { StudioAdapter } from '../model.ts';
 type PreviewProps = ComponentProps<StudioAdapter['Preview']>;
 type SelectionConfig = Configuration & {
-  label: string; fieldSize: NonNullable<NativeSelectProps['fieldSize']> | 'inherit'; variant: NonNullable<NativeSelectProps['variant']>;
+  label: string; fieldSize: NonNullable<NativeSelectProps['fieldSize']> | 'inherit'; variant: NonNullable<SelectProps['variant']>;
   fullWidth: boolean; required: boolean; disabled: boolean; invalid: boolean; initial: string; placeholder: string;
 };
 type SelectConfig = SelectionConfig & {
   popupMinWidth: string; maxPopupWidth: string; maxPopupHeight: string; popupWidth: NonNullable<SelectProps['popupWidth']>;
   placement: NonNullable<SelectProps['placement']>; readOnly: boolean; clearable: boolean; rich: boolean; grouped: boolean;
-  labelPlacement: NonNullable<SelectProps['labelPlacement']>; description: string; error: string; leadingIcon: boolean;
+  labelPlacement: 'outside' | 'floating'; description: string; error: string; leadingIcon: boolean;
 };
 type AutoConfig = SelectConfig & {
   freeSolo: boolean; multiple: boolean; valueFont: string | number; labelFont: string | number; popupRadius: string; optionPadding: string; listGap: string;

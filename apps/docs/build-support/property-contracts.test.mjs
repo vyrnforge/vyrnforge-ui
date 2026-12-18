@@ -85,7 +85,7 @@ it('does not conflate compact, identity, switch and inherited ordinary control s
 // editor; the actual public binding remains fieldSize, not native input size.
 it('reuses the common size editor for applicable action and editor showcases', () => {
   const families = {
-    'geometry.control-size': ['interactive-controls/button', 'interactive-controls/toggle-button', 'interactive-controls/checkbox', 'interactive-controls/radio'],
+    'geometry.control-size': ['actions/toggle-button', 'interactive-controls/checkbox', 'interactive-controls/radio'],
     'geometry.editor-size': ['interactive-controls/input', 'interactive-controls/textarea', 'interactive-controls/native-select', 'composite-widgets/compound-fields/text-field', 'composite-widgets/collection-selection/combobox', 'composite-widgets/collection-selection/select', 'composite-widgets/compound-fields/number-field'],
   };
   for (const [contract, owners] of Object.entries(families)) {

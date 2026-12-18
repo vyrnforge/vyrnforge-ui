@@ -111,6 +111,17 @@
     border-inline-start-color: currentColor;
   }
 
+  /* A quiet current row for dense navigation trees. */
+  :where([data-vf-side-nav][data-vf-variant="subtle"]) :where([data-vf-side-nav-link][aria-current="page"], [data-vf-side-nav-link][data-vf-current="true"]) {
+    border-color: transparent;
+    color: var(--vf-navigation-current-foreground, var(--vf-color-text));
+  }
+  :where([data-vf-side-nav-branch-trigger]) > :where(svg:first-child) {
+    flex: none;
+    inline-size: var(--vf-navigation-icon-size, 1.125rem);
+    block-size: var(--vf-navigation-icon-size, 1.125rem);
+  }
+
   :where([data-vf-side-nav-leading], [data-vf-side-nav-trailing]) {
     display: inline-flex;
     align-items: center;

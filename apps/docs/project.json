@@ -11,6 +11,8 @@
       "productGraphInputs",
       "{workspaceRoot}/documentation/**/*",
       "{workspaceRoot}/product/**/docs/**/*",
+      "{workspaceRoot}/product/**/studio/**/*",
+      "{workspaceRoot}/tooling/studio/**/*",
       "{workspaceRoot}/product/**/examples/**/*",
       "{workspaceRoot}/product/**/accessibility.json",
       "{workspaceRoot}/product/_test-support/performance/representative-bundle-scenarios.mjs"

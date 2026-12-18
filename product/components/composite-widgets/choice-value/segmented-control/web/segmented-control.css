@@ -27,7 +27,7 @@
     background: var(--vf-color-surface-hover);
   }
   [data-vf-segmented-control-item]:has(> input:checked:not(:disabled)) {
-    background: var(--vf-color-accent-subtle);
+    background: var(--vf-segmented-control-selected-background, var(--vf-color-accent-subtle));
     box-shadow: inset 0 0 0 1px var(--vf-color-accent-background);
     color: var(--vf-color-accent-background-hover);
   }

@@ -3,17 +3,16 @@ import { Button } from '@vyrnforge/react/button';
 import { checkIcon } from '@vyrnforge/icons/check';
 import { heartIcon } from '@vyrnforge/icons/heart';
 import { bookmarkIcon } from '@vyrnforge/icons/bookmark';
-import { Icon, type IconProps } from '@vyrnforge/react/icon';
 import { userIcon } from '@vyrnforge/icons/user';
+import { Icon } from '@vyrnforge/react/icon';
 import { AutoGrid, Flow, type FlowProps } from '@vyrnforge/react/layout';
 import { Text, type TextElement, type TextVariant, type TextTone } from '@vyrnforge/react/text';
 import { colors } from '@vyrnforge/react';
 import { bindStudioConfiguration } from '../../../../../playground-config.mjs';
 import { resolveStudioConfiguration } from '../../../../../build-support/studio-configuration.mjs';
-import textStudio from '../../../../../../../product/components/elemental-primitives/typography/text/docs/studio.json' with { type: 'json' };
-import codeStudio from '../../../../../../../product/components/elemental-primitives/typography/code/docs/studio.json' with { type: 'json' };
-import kbdStudio from '../../../../../../../product/components/elemental-primitives/typography/kbd/docs/studio.json' with { type: 'json' };
-import iconStudio from '../../../../../../../product/foundations/icon/docs/studio.json' with { type: 'json' };
+import textStudio from '../../../../../../../product/components/typography/text/docs/studio.json' with { type: 'json' };
+import codeStudio from '../../../../../../../product/components/typography/code/docs/studio.json' with { type: 'json' };
+import kbdStudio from '../../../../../../../product/components/typography/kbd/docs/studio.json' with { type: 'json' };
 import imageStudio from '../../../../../../../product/components/elemental-primitives/media/image/docs/studio.json' with { type: 'json' };
 import layoutStudio from '../../../../../../../product/components/composition-primitives/layout/docs/studio.json' with { type: 'json' };
 import toggleGroupStudio from '../../../../../../../product/components/composite-widgets/choice-value/toggle-group/docs/studio.json' with { type: 'json' };
@@ -29,7 +28,6 @@ import type { StudioAdapter } from '../model.ts';
 type PreviewProps = ComponentProps<StudioAdapter['Preview']>;
 type TextConfig = Configuration & { as: TextElement; variant: TextVariant; tone: TextTone | 'inherit'; label: string; abbreviationTitle: string; dateTime: string };
 type CodeConfig = Configuration & { presentation: 'block' | 'inline'; label: string; variant: TextVariant | 'default' };
-type IconConfig = Configuration & Required<Pick<IconProps, 'size' | 'variant' | 'shape' | 'tone' | 'label'>> & { icon: keyof typeof studioIcons };
 type ImageConfig = Configuration & { aspectRatio: string; objectFit: NonNullable<CSSProperties['objectFit']>; objectPosition: string; decorative: boolean; alt: string; width: number };
 type LayoutConfig = Configuration & Required<Pick<FlowProps<'div'>, 'direction' | 'wrap' | 'gap' | 'align' | 'justify'>> & { mode: 'flow' | 'grid'; minItemSize: string };
 type ToggleConfig = Configuration & { type: 'single' | 'multiple'; controlled: boolean; requiredSelection: boolean; artwork: string; size: string; groupName: string; items: readonly CollectionItem[] };
@@ -82,20 +80,6 @@ export const kbdPlayground = {
   ...resolveStudioConfiguration(kbdStudio.configuration),
   Preview: ({ config }: PreviewProps) => measurementSpecimen(<Kbd>{label(config, 'Ctrl')}</Kbd>),
   source: (c: Configuration) =>snippet([importLine('Kbd','kbd')],markup('Kbd',[],content(label(c,'Ctrl')))),
-} satisfies StudioAdapter & { recipeUnit: string };
-const studioIcons = {bookmark:[bookmarkIcon,'bookmarkIcon'],heart:[heartIcon,'heartIcon'],check:[checkIcon,'checkIcon'],user:[userIcon,'userIcon']} as const;
-export const iconPlayground = {
-  recipeUnit: 'component:icon',
-  studio:true, compactPresets: true, previewEvents: false,measurementZoom:'3',measurementControls:()=>['size'],
-  ...resolveStudioConfiguration(iconStudio.configuration),
-  Preview({ config }: PreviewProps) {
-    const c = config as IconConfig;
-    return measurementSpecimen(<Icon icon={studioIcons[c.icon][0]} size={c.size} variant={c.variant} shape={c.shape} tone={c.tone} {...(c.label.trim() ? { label: c.label.trim() } : {})} />);
-  },
-  source: (configuration: Configuration) => {
-    const c = configuration as IconConfig;
-    return snippet(iconImports(studioIcons[c.icon][1],c.icon),markup('Icon',['icon={'+studioIcons[c.icon][1]+'}',attribute('size',c.size),attribute('variant',c.variant),attribute('shape',c.shape),attribute('tone',c.tone),c.label.trim()?attribute('label',c.label.trim()):'']));
-  },
 } satisfies StudioAdapter & { recipeUnit: string };
 const studioImageSource = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='320' viewBox='0 0 640 320'%3E%3Crect width='640' height='320' fill='%23c4d6e8'/%3E%3Ccircle cx='495' cy='96' r='45' fill='%23f3dc91'/%3E%3Cpath d='M0 260 210 100 410 265 500 195 640 295V320H0Z' fill='%235b8071'/%3E%3C/svg%3E";
 function imageStyle(c: ImageConfig): CSSProperties | undefined {
@@ -158,6 +142,7 @@ export const layoutPlayground = {
     return snippet([importLine(name,'layout'),importLine('Button','button')],markup(name,props,buttons));
   },
 } satisfies StudioAdapter & { recipeUnit: string };
+const toggleIcons = { bookmark: bookmarkIcon, heart: heartIcon, check: checkIcon, user: userIcon };
 // Preserve each choice's identity as labels and public values are edited.
 function toggleChoices(c: ToggleConfig) {
   const reserved = new Set(c.items.map(item => String(item.values.value ?? '').trim()).filter(Boolean));
@@ -173,7 +158,7 @@ function toggleChoices(c: ToggleConfig) {
     const iconPath = item.values.icon === 'heart' || item.values.icon === 'bookmark' || item.values.icon === 'user' ? item.values.icon : 'check';
     return { id:item.id, value, label:String(item.values.label ?? '').trim() || 'Choice ' + (index + 1),
       disabled:item.values.disabled === true, ariaDisabled:item.values.ariaDisabled === true, selected:item.values.selected === true, iconPath,
-      icon:studioIcons[iconPath]?.[0], symbol:studioIcons[iconPath]?.[1],
+      icon: toggleIcons[iconPath], symbol: iconPath + 'Icon',
       adjusted:value !== String(item.values.value ?? '').trim() };
   });
 }

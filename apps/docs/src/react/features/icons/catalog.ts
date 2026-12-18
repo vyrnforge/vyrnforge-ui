@@ -12,7 +12,8 @@ const groups = {
     'arrow-down', 'arrow-left', 'arrow-right', 'arrow-up',
     'chevron-down', 'chevron-left', 'chevron-right', 'chevron-up',
     'external-link', 'home', 'link', 'location', 'maximize', 'menu',
-    'minimize', 'pin',
+    'minimize', 'pin', 'button-group', 'cube', 'grip-horizontal', 'layers', 'monitor',
+    'panel-top', 'smartphone', 'split-button', 'tablet', 'toggle-switch',
   ],
   'Communication & sound': [
     'bell', 'mail', 'message', 'microphone', 'microphone-off',
@@ -34,7 +35,7 @@ const groups = {
   ],
   'General & settings': [
     'bookmark', 'calendar', 'clock', 'eye', 'eye-off', 'globe',
-    'moon', 'settings', 'sun', 'wifi',
+    'atom', 'moon', 'palette', 'settings', 'sun', 'wifi',
   ],
 };
 const categoryOf = new Map<string,string>(

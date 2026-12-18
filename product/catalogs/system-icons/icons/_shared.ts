@@ -1,15 +1,26 @@
 import { defineIcon, type IconDefinition, type IconGlyphDefinition } from '@vyrnforge/core/icon';
 
-function stroked(paths: readonly string[], sharp = false, strokeWidth = 1.75): IconGlyphDefinition {
+// A short stroke with a butt cap disappears in sharp artwork. Author dots as
+// filled shapes so bullets, ellipses and punctuation survive at small sizes.
+type Dot = { x: number; y: number; radius?: number };
+
+function dotPath({ x, y, radius = 1 }: Dot, sharp: boolean) {
+  const width = radius * 2;
+  if (sharp) return `M${x - radius} ${y - radius}h${width}v${width}h-${width}Z`;
+  const arc = `a${radius} ${radius} 0 1 0`;
+  return `M${x - radius} ${y}${arc} ${width} 0${arc} -${width} 0Z`;
+}
+
+function stroked(paths: readonly (string | Dot)[], sharp = false, strokeWidth = 1.75): IconGlyphDefinition {
   return {
-    paths: paths.map((d) => ({
-      d,
+    paths: paths.map((path) => typeof path === 'string' ? {
+      d: path,
       fill: 'none',
       stroke: 'currentColor',
       strokeWidth,
       strokeLinecap: sharp ? 'butt' : 'round',
       strokeLinejoin: sharp ? 'miter' : 'round',
-    })),
+    } : { d: dotPath(path, sharp), fill: 'currentColor' }),
   };
 }
 
@@ -28,7 +39,7 @@ export function lineIcon(name: string, paths: readonly string[], weight = 2.75):
 
 export function catalogIcon(
   name: string,
-  outlinePaths: readonly string[],
+  outlinePaths: readonly (string | Dot)[],
   filledPaths: readonly string[],
   options: { sharpFilled?: readonly string[]; fillRule?: 'evenodd' | 'nonzero' } = {},
 ): IconDefinition {

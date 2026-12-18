@@ -82,7 +82,7 @@ const StudioViewLayout = memo(function StudioViewLayout({ studioProps, measureme
       options: !integrated && priority ? <StudioToolbar {...toolbarProps} placement="settings" presentationPicker={direct ? undefined : picker} /> : null,
       preview: <PreviewCanvas adapter={adapter} title={title} measurements={measurements} previewFirst={previewFirst} integrated={integrated} cssTarget={cssTarget} sectionRef={previewSection} previewTools={integrated ? <StudioToolbar {...toolbarProps} placement="preview" /> : undefined} />,
       quick: quickFields.length ? <QuickControls id={quickId} fields={quickFields} ready={ready} /> : null,
-      properties: <PropertyInspector fields={adapter.fields} sections={adapter.sections} quickFields={quickFields} quickId={quickId} presets={adapter.presets} compactPresets={adapter.compactPresets === true} studio={adapter.studio}
+      properties: <PropertyInspector pinned={adapter.pinnedWorkspace === true} fields={adapter.fields} sections={adapter.sections} quickFields={quickFields} quickId={quickId} presets={adapter.presets} compactPresets={adapter.compactPresets === true} studio={adapter.studio}
         developerStudio={developerStudio} compact={compact} ownedFields={inspectorOwnedFields} previewFirst={previewFirst} ready={ready} direction={documentDirection} openPlayground={integrated ? () => setSelected('playground') : undefined} themeControls={<SavedThemeControls />} />,
       source: <>{!developerStudio && relationships}{source}</>,
       details: <>{developerStudio && relationships}{adapter.studio && <EventInspector ready={ready} />}</>,

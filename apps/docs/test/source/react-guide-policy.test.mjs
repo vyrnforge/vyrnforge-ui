@@ -113,6 +113,11 @@ it('audited guide examples use public components for text, layout and controls',
   owners.push(model.patternCatalog.find(unit => unit.id === 'button-group'));
   expect(owners.every(Boolean)).toBe(true);
   for (const owner of owners) {
+    if (owner.id === 'button') {
+      expect(owner.examples).toEqual([]);
+      expect(owner.studio.configuration.presets).toEqual([]);
+      continue;
+    }
     expect(owner.examples.length, owner.id).toBeGreaterThan(0);
     for (const example of owner.examples) {
       // Native semantic structure and SVG artwork are still intentional.

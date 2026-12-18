@@ -33,8 +33,10 @@ export function discoverProductGraph(root) {
       documentationCategory: metadata.documentation?.category,
       documentationAvailable: Boolean(unit.docs),
       responsibility: members[0],
-      family: members[1],
-      facets: { root: unit.path + '/', docs: facet('docs'), shared: facet('shared') },
+      family: unit.family?.id ?? members[1],
+      componentFamily: unit.family,
+      familyPurpose: metadata.documentation?.purpose,
+      facets: { root: unit.path + '/', docs: facet('docs'), studio: facet('studio'), shared: facet('shared') },
       surfaces,
       exampleReferences: metadata.exampleReferences ?? [],
     };

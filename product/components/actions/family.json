@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "actions",
+  "name": "Actions",
+  "description": "Components for executing commands, toggling states and composing related actions.",
+  "status": "stable",
+  "defaultComponent": "button"
+}

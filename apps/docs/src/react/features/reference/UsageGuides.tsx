@@ -32,7 +32,7 @@ function legacyStudioTargets(unit: GuideUnit, links: DocsLinks, anchor: string) 
   const split = anchor === 'react-split-button-playground';
   const destinations: Record<string,string> = Object.create(null);
   const sections = visibleGuideSections(unit.sharedContent.sections, unit.examples);
-  const exampleRoute = (example: GuideExample) => button ? links.buttonExamples[example.id.slice(example.id.indexOf('/') + 1)] :
+  const exampleRoute = (example: GuideExample) => button ? '#studio-playground' :
     pattern ? links.buttonGroup.examples[example.id] : toggle ? links.toggle.examples[example.id] :
     split ? productRoute(links,unit.id).exampleBase + example.id.slice(example.id.indexOf('/') + 1) + '/' : links.toggleGroup.examples[example.id];
   for (const example of unit.examples ?? []) {
@@ -64,7 +64,7 @@ function legacyStudioTargets(unit: GuideUnit, links: DocsLinks, anchor: string) 
     destinations['react-setup'] = '#studio-api';
     destinations['react-reference'] = '#studio-api';
     destinations['react-button-native-baseline'] = '#studio-standards';
-    if (links.buttonExamples.icons) destinations['react-button-react-icon-actions'] = links.buttonExamples.icons;
+    destinations['react-button-react-icon-actions'] = '#studio-playground';
   }
   return destinations;
 }
@@ -77,17 +77,30 @@ function compactComponentGuide(unit: GuideUnit | null | undefined, links: DocsLi
   return <Flow as="article" gap="md" className="vf-docs-article vf-docs-usage-guide vf-docs-compact-component"
     {...{[attribute]:options.attributeValue ?? (attribute === 'data-vf-docs-react-component' ? 'button' : ''), ...options.attributes}}>
     <LegacyStudioDestination targets={options.targets ?? legacyStudioTargets(unit,links,anchor)} />
-    <header className="vf-docs-component-header">
+    <Flow as="header" gap="xs">
       <Text as="h1" variant="heading-lg">{titleText}</Text>
-      {links.componentFamilyId === 'button' && links.studioPage?.family
-        ? <Text as="p" className="vf-docs-lede" variant="body-lg">Actions, pressed states, selections and grouped commands.</Text>
-        : <Text as="div" className="vf-docs-lede" variant="body-lg">{renderBlocks(shared.intro,'body-lg')}</Text>}
-    </header>
+      {links.studioPage?.family?.description
+        ? <Text as="p" variant="body-lg" tone="secondary">{links.studioPage.family.description}</Text>
+        : <Text as="div" variant="body-lg">{renderBlocks(shared.intro,'body-lg')}</Text>}
+      {unit.id === 'icon' && <Link href={links.icon.library}>Browse all icons</Link>}
+    </Flow>
     {guidePart({id:anchor,heading:'Playground'},[<DocumentationStudio key="studio" links={links} title={title} explorer standalone compact renderStandards={renderStandards} />])}
   </Flow>;
 }
 export function buttonUsageGuide(button: GuideUnit | null | undefined, links: DocsLinks) {
-  return compactComponentGuide(button,links,'Button','data-vf-docs-react-component','react-button-playground');
+  if (!button?.sharedContent) return null;
+  return <Flow as="article" gap="sm" className="vf-docs-article vf-docs-usage-guide vf-docs-compact-component" data-vf-docs-react-component="button">
+    <Flow direction="inline" align="center" gap="sm" className="vf-docs-studio-path">
+      <Link href={links.catalogIndex.components}>Components</Link>
+      <Text tone="secondary" aria-hidden="true">/</Text>
+      <Text>Actions</Text>
+      <Text tone="secondary" aria-hidden="true">/</Text>
+      <Text as="h1" variant="label-md">{links.studioPage?.family?.label ?? button.sharedContent.title}</Text>
+    </Flow>
+    <Flow as="section" id="react-button-playground" aria-label="Button playground">
+      <DocumentationStudio links={links} title="Button" explorer standalone compact renderStandards={renderStandards} />
+    </Flow>
+  </Flow>;
 }
 export function buttonGroupUsage(group: GuideUnit | null | undefined, links: DocsLinks) {
   return compactComponentGuide(group,links,'Button Group','data-vf-docs-react-button-group','react-button-group-playground');
