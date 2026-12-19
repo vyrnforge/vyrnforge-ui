@@ -1,5 +1,5 @@
-import { readSsrOpeningTags } from '../../../../../../_test-support/ssr/markup.mjs';
-import { assertSsrAttributes, requireSsrElement } from '../../../../../../_test-support/ssr/assert-elements.mjs';
+import { readSsrOpeningTags } from '../../../../../_test-support/ssr/markup.mjs';
+import { assertSsrAttributes, requireSsrElement } from '../../../../../_test-support/ssr/assert-elements.mjs';
 
 // Check each authored semantic element and its actual typography role together.
 export function assertTextSsr(html, { headingTag, headingId, headingVariant }) {

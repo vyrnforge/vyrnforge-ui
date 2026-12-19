@@ -6,7 +6,7 @@
 
 /* Existing global foundations */
 
-@import '@vyrnforge/web/styles/tokens.css';
+@import '@vyrnforge/web/styles/typography.css';
 @import '#styles/loading-motion.css';
 @import '#styles/internal/control-size.css';
 

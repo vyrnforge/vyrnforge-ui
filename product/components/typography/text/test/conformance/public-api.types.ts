@@ -1,3 +1,6 @@
+import type { TypographyRole } from '@vyrnforge/core/typography';
+import type { CodeProps } from '@vyrnforge/react/code';
+import type { KbdProps } from '@vyrnforge/react/kbd';
 import type { TextVariant as WebVariant } from '@vyrnforge/web/text';
 import type { TextVariant as ReactVariant, TextProps as ReactTextProps } from '@vyrnforge/react/text';
 import type { TextVariant as AngularVariant } from '@vyrnforge/angular/text';
@@ -9,6 +12,24 @@ declare module '@vyrnforge/web/text' {
     'heading-xs': false;
   }
 }
+
+declare module '@vyrnforge/core/typography' {
+  interface TypographyRoleOverrides {
+    'marketing-title': true;
+    'label-lg': false;
+  }
+}
+
+const coreLegacy: TypographyRole = 'poster';
+const newWeb: WebVariant = 'marketing-title';
+const codeLegacy: CodeProps = { variant: 'poster' };
+const kbdNew: KbdProps = { variant: 'marketing-title' };
+// @ts-expect-error legacy declaration merges into the canonical contract.
+const disabledCore: TypographyRole = 'heading-xs';
+// @ts-expect-error canonical declaration merges into existing Text aliases.
+const coreDisabledReact: ReactVariant = 'label-lg';
+// @ts-expect-error Code and Kbd share the same disabled roles.
+const disabledCode: CodeProps = { variant: 'heading-xs' };
 
 const variants: [WebVariant, ReactVariant, AngularVariant, VueVariant] = [
   'display-lg',
@@ -50,6 +71,7 @@ const interactiveHost: ReactTextProps<'a'> = { as: 'a' };
 const unknownReact: ReactVariant = 'marketing-hero';
 
 void [
+  coreLegacy, newWeb, codeLegacy, kbdNew, disabledCore, coreDisabledReact, disabledCode,
   variants,
   customWeb,
   customReact,

@@ -132,7 +132,8 @@
     "./styles/alert.css": "./dist/components/alert/alert.css",
     "./styles/text-field.css": "./dist/components/text-field/text-field.css",
     "./styles/skeleton.css": "./dist/components/skeleton/skeleton.css",
-    "./styles/progress.css": "./dist/components/progress/progress.css"
+    "./styles/progress.css": "./dist/components/progress/progress.css",
+    "./styles/typography.css": "./dist/components/typography/typography.css"
   },
   "dependencies": {
     "@vyrnforge/core": "workspace:*"

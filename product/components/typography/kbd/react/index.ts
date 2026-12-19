@@ -1,10 +1,10 @@
 import { createElement, forwardRef } from 'react';
 import type { ComponentPropsWithoutRef } from 'react';
-import type { TextVariant } from '@vyrnforge/web/text';
+import type { TypographyRole as TextVariant } from '@vyrnforge/core/typography';
 
 /** Native keyboard-input notation; this is not an interactive key control. */
 export interface KbdProps extends ComponentPropsWithoutRef<'kbd'> {
-  /** Optional shared Text role; browser CSS delivery includes the dependency. */
+  /** Optional shared typography role; canonical Web CSS owns presentation. */
   variant?: TextVariant;
 }
 

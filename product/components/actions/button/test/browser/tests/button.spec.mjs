@@ -27,6 +27,29 @@ async function expectSystemButtonPaint(button) {
 test.describe('Button real-browser contract', () => {
   test.skip(port !== 'web', 'Native Web contract evidence');
 
+  test('Button uses scoped label sizes and preserves the control font override', async ({ page }) => {
+    await page.goto('/components/button/web.html');
+    const sizes = await page.evaluate(() => {
+      const scope = document.createElement('section');
+      scope.style.cssText = '--vf-font-size-sm: 17px; --vf-control-font-size: 18px; --vf-font-size-md: 19px';
+      document.body.append(scope);
+      const measure = attributes => {
+        const node = document.createElement('button');
+        for (const [key, value] of Object.entries(attributes)) node.setAttribute(key, value);
+        scope.append(node);
+        return getComputedStyle(node).fontSize;
+      };
+      const button = size => measure({ 'data-vf-action': '', 'data-vf-button': '', 'data-vf-size': size });
+      return {
+        labels: ['label-md', 'label-lg'].map(role => measure({ 'data-vf-typography': role })),
+        actions: ['xs', 'sm', 'md', 'lg', 'xl'].map(button),
+        legacy: measure({ 'data-vf-button': '', 'data-vf-size': 'sm' }),
+      };
+    });
+    expect(sizes.labels).toEqual(['17px', '19px']);
+    expect(sizes.actions).toEqual(['17px', '17px', '18px', '19px', '19px']);
+    expect(sizes.legacy).toBe('17px');
+  });
 
   test('prototype scoped Button geometry matches explicit nominal size across densities', async ({ page }) => {
     await page.goto('/components/button/web.html');

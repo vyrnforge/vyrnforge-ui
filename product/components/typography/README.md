@@ -1,6 +1,6 @@
-# Layer 1 Typography
+# Typography components
 
-Typography is the shared Layer 1 family for textual presentation.
+Typography components provide native semantic rendering and specialized presentation. The [Typography foundation](../../foundations/typography/README.md) owns shared roles and CSS.
 
 ## Ownership
 

@@ -1,6 +1,7 @@
 @layer vyrnforge.components {
-  /* Standard action typography */
-  :where([data-vf-action]) {
+  /* Both native and managed buttons use the same label scale. The
+     default control size, face and line box remain theme-controlled. */
+  :where([data-vf-action], [data-vf-button]) {
     --_vf-action-font-family: var(--vf-control-font-family);
 
     --_vf-action-font-weight: var(--vf-control-font-weight);
@@ -8,21 +9,21 @@
     --_vf-action-line-height: var(--vf-line-height-tight);
 
     /* Inherited control-size typography */
-    --_vf-action-font-size-sm: var(--_vf-resolved-control-size-sm) var(--vf-font-size-sm);
+    --_vf-action-font-size-sm: var(--_vf-resolved-control-size-sm) var(--_vf-type-label-md-font-size);
 
-    --_vf-action-font-size-lg: var(--_vf-resolved-control-size-lg) var(--vf-font-size-md);
+    --_vf-action-font-size-lg: var(--_vf-resolved-control-size-lg) var(--_vf-type-label-lg-font-size);
 
     --_vf-action-font-size: var(--_vf-action-font-size-sm, var(--_vf-action-font-size-lg, var(--vf-control-font-size)));
   }
 
   /* Explicit extra-small typography */
   :where([data-vf-action][data-vf-size='xs']) {
-    --_vf-action-font-size: var(--vf-font-size-sm);
+    --_vf-action-font-size: var(--_vf-type-label-md-font-size);
   }
 
   /* Explicit extra-large typography */
   :where([data-vf-action][data-vf-size='xl']) {
-    --_vf-action-font-size: var(--vf-font-size-md);
+    --_vf-action-font-size: var(--_vf-type-label-lg-font-size);
   }
 
   /* FAB typography */
@@ -32,11 +33,11 @@
 
   /* Small FAB typography */
   :where([data-vf-action][data-vf-fab][data-vf-size='sm']) {
-    --_vf-action-font-size: var(--vf-fab-font-size, var(--vf-font-size-sm));
+    --_vf-action-font-size: var(--vf-fab-font-size, var(--_vf-type-label-md-font-size));
   }
 
   /* Large FAB typography */
   :where([data-vf-action][data-vf-fab][data-vf-size='lg']) {
-    --_vf-action-font-size: var(--vf-fab-font-size, var(--vf-font-size-md));
+    --_vf-action-font-size: var(--vf-fab-font-size, var(--_vf-type-label-lg-font-size));
   }
 }
