@@ -48,10 +48,6 @@
       "canonical": "component:button",
       "members": [
         {
-          "unit": "component:button",
-          "purpose": "Immediate actions, icon-only actions, loading and floating actions."
-        },
-        {
           "unit": "component:toggle-button",
           "purpose": "Independent commands with a persistent pressed state."
         },

@@ -1,6 +1,13 @@
 import { expect, it } from 'vitest';
 import { defaultsFor, normalizeConfiguration, changeConfiguration } from '../../playground-config.mjs';
-import { textPlayground, codePlayground, iconPlayground } from '../../src/react/features/developer-studio/recipes/index.ts';
+import { textPlayground, codePlayground } from '../../src/react/features/developer-studio/recipes/index.ts';
+
+import { iconEntries } from '../../src/react/features/icons/catalog.ts';
+import { makeIconPlayground } from '../../src/react/features/developer-studio/recipes/IconPlayground.tsx';
+import { resolveStudioConfiguration } from '../../build-support/studio-configuration.mjs';
+import iconStudio from '../../../../product/foundations/icon/docs/studio.json' with { type: 'json' };
+
+const iconPlayground = makeIconPlayground(iconEntries, resolveStudioConfiguration(iconStudio.configuration));
 
 it('shares one typography role vocabulary and preserves optional inline Code semantics', () => {
   const text = textPlayground.fields.find(field => field.key === 'variant');

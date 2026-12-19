@@ -1,0 +1,86 @@
+@layer vyrnforge.components {
+  /* Action positioning */
+  :where([data-vf-action]) {
+    position: relative;
+  }
+
+  /* Disabled interaction */
+  :where([data-vf-action]:disabled, [data-vf-action][aria-disabled='true']) {
+    cursor: not-allowed;
+  }
+
+  /* Leading content positioning */
+  :where([data-vf-action] > [data-vf-action-leading]) {
+    position: relative;
+  }
+
+  /* Loading indicator */
+  :where(
+    [data-vf-action] > [data-vf-action-loader],
+    [data-vf-action] > [data-vf-action-leading] > [data-vf-action-loader]
+  ) {
+    display: none;
+    position: absolute;
+    box-sizing: border-box;
+
+    inset: 0;
+    margin: auto;
+
+    inline-size: 0.9em;
+    block-size: 0.9em;
+
+    border: 0.14em solid currentColor;
+    border-inline-end-color: transparent;
+    border-radius: 50%;
+
+    pointer-events: none;
+  }
+
+  /* Centered loading indicator */
+  :where([data-vf-action][data-vf-loading] > [data-vf-action-loader]) {
+    display: block;
+
+    animation: vf-loading-spin var(--vf-motion-duration-loading-spin) var(--vf-motion-easing-loading) infinite;
+  }
+
+  /* Leading loading indicator */
+  :where(
+    [data-vf-action][data-vf-loading]:not([data-vf-icon-only])
+      > [data-vf-action-leading]:has(> [data-vf-action-leading-content]:not(:empty))
+      > [data-vf-action-loader]
+  ) {
+    display: block;
+
+    animation: vf-loading-spin var(--vf-motion-duration-loading-spin) var(--vf-motion-easing-loading) infinite;
+  }
+
+  /* Prefer the leading loader only when the slot rendered artwork. */
+  :where(
+    [data-vf-action][data-vf-loading]:not([data-vf-icon-only])
+      > [data-vf-action-leading]:has(> [data-vf-action-leading-content]:not(:empty)):has(> [data-vf-action-loader])
+      ~ [data-vf-action-loader]
+  ) {
+    display: none;
+  }
+
+  /* Leading loader: preserve artwork dimensions */
+  :where(
+    [data-vf-action][data-vf-loading]:not([data-vf-icon-only])
+      > [data-vf-action-leading]:has(> [data-vf-action-loader])
+      > [data-vf-action-leading-content]:not(:empty)
+  ) {
+    opacity: 0;
+  }
+
+  /* Keep the label in layout and in the accessibility tree. A :has()
+     cannot contain another :has(), so match occupied slots from the root. */
+  :where(
+    [data-vf-action][data-vf-loading]:has(> [data-vf-action-loader]):is(
+      [data-vf-icon-only],
+      :not(:has(> [data-vf-action-leading] > [data-vf-action-leading-content]:not(:empty))),
+      :not(:has(> [data-vf-action-leading] > [data-vf-action-loader]))
+    ) > :is([data-vf-action-leading], [data-vf-action-content], [data-vf-action-trailing])
+  ) {
+    opacity: 0;
+  }
+}

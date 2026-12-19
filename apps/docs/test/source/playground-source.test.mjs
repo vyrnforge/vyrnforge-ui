@@ -7,7 +7,7 @@ import ts from 'typescript';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { normalizeConfiguration, defaultsFor, configurationGroups, bindStudioConfiguration } from '../../playground-config.mjs';
-import { buttonPlayground, checkboxPlayground, radioPlayground, switchPlayground, sliderPlayground, ratingPlayground, tooltipPlayground, avatarPlayground, badgePlayground, chipPlayground, togglePlayground, dividerPlayground, listPlayground, loadingPlayground, backdropPlayground, inputPlayground, textareaPlayground, textFieldPlayground, sideNavPlayground } from '../../src/react/features/developer-studio/recipes/index.ts';
+import { checkboxPlayground, radioPlayground, switchPlayground, sliderPlayground, ratingPlayground, tooltipPlayground, avatarPlayground, badgePlayground, chipPlayground, togglePlayground, dividerPlayground, listPlayground, loadingPlayground, backdropPlayground, inputPlayground, textareaPlayground, textFieldPlayground, sideNavPlayground } from '../../src/react/features/developer-studio/recipes/index.ts';
 
 import * as adapters from '../../src/react/features/developer-studio/recipes/index.ts';
 import { collectStudioRecipes, hasStudioRecipe, resolveStudioAdapter } from '../../src/react/features/developer-studio/recipe-registry.ts';
@@ -127,6 +127,8 @@ it('All existing Studio adapters have valid group and scenario metadata without 
 
 it('Generated playground examples typecheck and bundle against installed public entrypoints', async () => {
   const root = fileURLToPath(new URL('../../../../', import.meta.url));
+  const buttonPage = compileFrameworkDocumentation('react').studioPages.find(page => page.current.unit === 'component:button');
+  const buttonPlayground = resolveStudioAdapter(buttonPage.current);
   const workspaceSource = await readFile(path.join(root, 'product/components/application-structures/app-shell/examples/adaptive-workspace/workspace.tsx'), 'utf8');
   const workspaceCss = await readFile(path.join(root, 'product/components/application-structures/app-shell/examples/adaptive-workspace/example.css'), 'utf8');
   const appShell = makeAppShellPlayground({ source: workspaceSource, styleSource: workspaceCss });
@@ -167,7 +169,7 @@ it('Generated playground examples typecheck and bundle against installed public 
     [adapters.additionalGuidePlaygrounds['tag-group'], {}],
     [adapters.additionalGuidePlaygrounds['tag-group'], { removable:false, variant:'outlined', size:'lg', gap:'md', tags:[{id:'a',values:{label:'<Team>{x}',tone:'success'}},{id:'b',values:{label:'Review',tone:'inherit'}}] }],
     [adapters.additionalGuidePlaygrounds['tag-group'], { tags:[] }],
-    [buttonPlayground, { artwork: 'icon only' }], [togglePlayground, { artwork: 'icon only', pressed: true }], [togglePlayground,{artwork:'icon',trailing:true,nativeType:'reset',ownership:'uncontrolled'}], [togglePlayground,{nativeType:'submit'}],
+    [buttonPlayground, { iconOnly: true }], ...buttonPlayground.presets.map(preset => [buttonPlayground, preset.values]), [togglePlayground, { artwork: 'icon only', pressed: true }], [togglePlayground,{artwork:'icon',trailing:true,nativeType:'reset',ownership:'uncontrolled'}], [togglePlayground,{nativeType:'submit'}],
     [dividerPlayground, { orientation: 'vertical', textDirection: 'bottom-to-top', textAlign: 'end' }],
     [listPlayground, { as: 'ol', variant: 'divided', marker: 'auto', gutter: 'lg', dividerInset: 'gutter' }],
     [loadingPlayground, {}], [loadingPlayground, { presentation: 'progress', value: 72 }],

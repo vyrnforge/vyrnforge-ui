@@ -505,7 +505,7 @@ export type SelectProps<TOption extends SelectOptionData = SelectOptionData> = O
   required?: boolean;
   fieldSize?: 'sm' | 'md' | 'lg';
   variant?: 'outlined' | 'filled' | 'underlined';
-  labelPlacement?: 'outside' | 'floating';
+  labelPlacement?: 'outside' | 'floating' | 'inline';
   fullWidth?: boolean;
   leading?: ReactNode;
   trailing?: ReactNode;

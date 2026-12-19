@@ -44,6 +44,26 @@
         var(--vf-control-font-family)
     );
   }
+  /* Keep label and picker together on short rows, then stack when space runs out. */
+  :where([data-vf-select-field][data-vf-select-label-placement='inline']) {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: var(--vf-space-sm);
+  }
+  :where([data-vf-select-field][data-vf-select-label-placement='inline'] > [data-vf-select-label]) {
+    flex: 1 0 4.75rem;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    font-weight: var(--vf-font-weight-regular);
+  }
+  :where([data-vf-select-field][data-vf-select-label-placement='inline'] > [data-vf-select-control]) {
+    flex: 2 1 8.5rem;
+    max-inline-size: 100%;
+  }
+  :where([data-vf-select-field][data-vf-select-label-placement='inline'] > [data-vf-select-message]) {
+    flex-basis: 100%;
+  }
   :where([data-vf-select-field][data-vf-editor-full-width]) {
     inline-size: 100%;
   }
@@ -262,6 +282,7 @@
     visibility: visible;
   }
   :where([data-vf-select-content] [data-vf-select-option]) {
+    padding-inline: var(--vf-space-sm);
     /* Preserve the existing option recipe; resolve inherited selection on
        each option so local tokens and native popup DOM inheritance work. */
     --_vf-select-option-padding-sm: var(--_vf-resolved-control-size-sm) var(--vf-space-xs);

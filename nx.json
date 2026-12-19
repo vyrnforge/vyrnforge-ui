@@ -10,6 +10,7 @@
       "{projectRoot}/**/*",
       "sharedGlobals",
       "{workspaceRoot}/product/components/**/component.json",
+      "{workspaceRoot}/product/components/**/family.json",
       "{workspaceRoot}/product/patterns/**/pattern.json",
       "{workspaceRoot}/tooling/*.mjs",
       "{workspaceRoot}/product/**/unit.json"

@@ -17,8 +17,13 @@ export function IconInspector({ selected, artwork }: { selected: IconEntry; artw
   return <Flow as="aside" gap="md" className="vf-docs-icon-inspector" aria-label="Selected icon details" data-vf-docs-icon-inspector="">
     <div className="vf-docs-icon-inspector-heading"><Text as="h3" variant="heading-sm">{selected.name}</Text><Text as="p" variant="body-sm">{selected.category}</Text></div>
     <div className="vf-docs-icon-preview"><Icon icon={selected.definition} {...artwork} label={selected.name + ' preview'} /></div>
+    <div className="vf-docs-icon-copy">
+      <Button type="button" size="sm" variant="secondary" loading={pending === 'name'} aria-disabled={pending !== null || undefined} onClick={() => void copy({ key: 'name', text: selected.name, success: 'Icon name copied' })}>Copy name</Button>
+      <Button type="button" size="sm" variant="secondary" loading={pending === 'usage'} aria-disabled={pending !== null || undefined} onClick={() => void copy({ key: 'usage', text: snippet, success: 'Usage code copied' })}>Copy usage</Button>
+    </div>
+    <Text as="p" role="status" aria-live="polite" className="vf-docs-icon-copy-status">{feedback}</Text>
     <Flow as="section" gap="sm" aria-labelledby="vf-docs-icon-comparison-heading">
-      <Text as="h4" variant="heading-xs" id="vf-docs-icon-comparison-heading">All four artwork combinations</Text>
+      <Text as="h4" variant="heading-xs" id="vf-docs-icon-comparison-heading">Compare styles</Text>
       <AutoGrid as="ul" gap="xs" minItemSize="7rem" className="vf-docs-icon-variant-grid">
         {variants.flatMap(([variantValue, variantLabel]) => shapes.map(([shapeValue, shapeLabel]) => <li key={variantValue + '-' + shapeValue}>
           <Icon icon={selected.definition} variant={variantValue} shape={shapeValue} size="lg" tone={tone} label={selected.name + ', ' + variantLabel + ', ' + shapeLabel} />
@@ -34,12 +39,7 @@ export function IconInspector({ selected, artwork }: { selected: IconEntry; artw
       <div><dt>Path stroke width</dt><dd>{strokes.length ? strokes.join(', ') : 'None (filled paths)'}</dd></div>
     </dl>
     <Text as="p" className="vf-docs-icon-help">Stroke widths and geometry belong to the authored glyph, not a public Icon stroke prop. For custom geometry, use defineIcon; React-only SVG artwork can use SvgIcon or createSvgIcon.</Text>
-    <div className="vf-docs-icon-copy">
-      <Button type="button" size="sm" variant="secondary" loading={pending === 'name'} aria-disabled={pending !== null || undefined} onClick={() => void copy({ key: 'name', text: selected.name, success: 'Icon name copied' })}>Copy name</Button>
-      <Button type="button" size="sm" variant="secondary" loading={pending === 'usage'} aria-disabled={pending !== null || undefined} onClick={() => void copy({ key: 'usage', text: snippet, success: 'Usage code copied' })}>Copy usage</Button>
-    </div>
-    <Text as="p" role="status" aria-live="polite" className="vf-docs-icon-copy-status">{feedback}</Text>
     <CodeBlock tabIndex={0}>{snippet}</CodeBlock>
-    <Text as="p" className="vf-docs-icon-help">Gallery previews are explicitly labeled; application icons are decorative by default. Use label only for standalone meaning, or name the owning Button or Link instead.</Text>
+    <Text as="p" className="vf-docs-icon-help">Icons are decorative by default. Add a label for standalone meaning. For an icon button, name the button.</Text>
   </Flow>;
 }

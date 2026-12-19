@@ -61,52 +61,19 @@ describe('React documentation compiler preflight', () => {
     expect(button.sharedSourcePath).toBe(nativeButton.sharedSourcePath);
     expect(button.sharedContent).toEqual(nativeButton.sharedContent);
 
-    expect(button.frameworkSourcePath).toBe('product/components/interactive-controls/button/react/docs/index.md');
-    expect(button.frameworkContent?.title).toBe('React Button');
-    expect(button.frameworkContent?.sections.map((section) => section.heading))
-      .toEqual(['React setup', 'Icon actions', 'Floating Action Button']);
-    expect(JSON.stringify(button.frameworkContent)).toContain("@vyrnforge/react/button");
-    expect(nativeButton.frameworkSourcePath).not.toBe(button.frameworkSourcePath);
+    expect(button.studio.configuration.fields.map(field => field.key)).toContain('variant');
+    expect(button.sharedContent.sections.some(section => section.heading === 'Developer Studio')).toBe(true);
   });
 
-  it('parses the checked-in React Button examples without substituting Native Web HTML', async () => {
-    const model = documentationModel('react');
-    const button = model.componentCatalog.find((component) => component.id === 'button');
-    const examples = button.examples.filter((example) => ['button/basic', 'button/variants', 'button/sizes', 'button/states', 'button/forms'].includes(example.id));
-
-    expect(examples).toHaveLength(5);
-    for (const example of examples) {
-      expect(example.language).toBe('tsx');
-      expect(example.sourcePath).toMatch(/\/react\.tsx$/);
-      expect(example.source).toContain("from '@vyrnforge/react/button'");
-      expect(example.source).toContain('<Button');
-      const compiled = await transform(example.source, { loader: 'tsx', format: 'esm', jsx: 'automatic', target: 'es2022' });
-      expect(compiled.code).toContain('@vyrnforge/react/button');
-    }
-    expect(button.examples.every((example) => example.sourcePath.endsWith('/react.tsx'))).toBe(true);
-    const placements = new Map([
-      ['button/variants', 'Variants'],
-      ['button/sizes', 'Sizes'],
-      ['button/states', 'States and async work'],
-      ['button/icons', 'Accessible icon actions'],
-      ['button/fab', 'Floating Action Button'],
-      ['button/forms', 'Forms'],
-      ['button/density', 'Density and target sizing'],
-    ]);
-    const reactIds = new Set(button.examples.map((example) => example.id));
-    expect(reactIds).toEqual(new Set(['button/basic', ...placements.keys()]));
-    const headings = new Set(button.sharedContent.sections.map((section) => section.heading));
-    for (const example of button.examples) {
-      expect(example.documentationSection, example.id)
-        .toBe(example.id === 'button/basic' ? null : placements.get(example.id));
-      if (example.documentationSection) expect(headings.has(example.documentationSection)).toBe(true);
-    }
-    const nativeButton = documentationModel('native-web').componentCatalog
-      .find((component) => component.id === 'button');
-    for (const example of nativeButton.examples) {
-      if (example.id === 'button/basic') expect(example.documentationSection).toBeNull();
-      else expect(example.documentationSection).toBe(placements.get(example.id));
-    }
+  it('discovers Button Studio without standalone example routes', () => {
+    const button = documentationModel('react').componentCatalog.find(owner => owner.id === 'button');
+    expect(button.examples).toEqual([]);
+    expect(button.measurements.sourcePath.replaceAll('\\','/')).toContain('button/studio/measurements.json');
+    const fields = button.studio.configuration.fields;
+    expect(fields.find(field => field.key === 'variant').options.map(option => option.value))
+      .toEqual(['solid', 'soft', 'outline', 'ghost', 'text']);
+    expect(fields.find(field => field.key === 'size').options.map(option => option.value))
+      .toEqual(['inherit', 'xs', 'sm', 'md', 'lg', 'xl']);
   });
 
   it('separates action, pressed-state and composition example owners without inventing a Button Group API', () => {
@@ -275,10 +242,10 @@ describe('React Typography uses Native Web contracts for Text, Code and Kbd', ()
       expect(product).toBeDefined();
       expect(product.publicEntrypoints).toContain(`@vyrnforge/react/${id}`);
       expect(product.sharedContent).toEqual(baseline.sharedContent);
-      expect(product.frameworkSourcePath).toBe(`product/components/elemental-primitives/typography/${id}/react/docs/index.md`);
+      expect(product.frameworkSourcePath).toBe(`product/components/typography/${id}/react/docs/index.md`);
       expect(product.examples).toHaveLength(1);
       const example = product.examples[0];
-      expect(example.sourcePath).toBe(`product/components/elemental-primitives/typography/${id}/examples/basic/react.tsx`);
+      expect(example.sourcePath).toBe(`product/components/typography/${id}/examples/basic/react.tsx`);
       expect(example.source).toContain(`from '@vyrnforge/react/${id}'`);
       for (const name of imports) expect(example.source).toContain(`<${name}`);
       expect(example.source).not.toContain("@vyrnforge/web/styles/");
@@ -294,7 +261,7 @@ describe('React Typography uses Native Web contracts for Text, Code and Kbd', ()
     }
     const text = react.componentCatalog.find((component) => component.id === 'text');
     expect(text.publicEntrypoints).toContain('@vyrnforge/react/text');
-    expect(text.frameworkSourcePath).toBe('product/components/elemental-primitives/typography/text/react/docs/index.md');
+    expect(text.frameworkSourcePath).toBe('product/components/typography/text/react/docs/index.md');
     for (const id of ['text', 'code', 'kbd']) {
       const component = react.componentCatalog.find((entry) => entry.id === id);
       expect(component.frameworkContent.sections.find((section) => section.heading === 'React setup')).toBeDefined();

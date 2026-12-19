@@ -454,3 +454,36 @@ test('manifest dependency deltas trigger early audit; formatting retains packed 
   assert.deepEqual(changed.baseline[0],['audit','--audit-level','high']);
   assert.equal(changed.packed,true);
 });
+
+test('family internals project into the consuming port and stay private', t => {
+  const { root, write } = fixture(t);
+  const family = 'product/components/actions';
+  write(family + '/family.json', { schemaVersion: 1, id: 'actions', name: 'Actions', defaultComponent: 'save' });
+  write(family + '/shared/react/context.ts', 'export const context = 1;');
+  write(family + '/shared/react/context.test.ts', "import 'vitest';");
+  write(family + '/shared/vue/context.ts', 'export const context = 2;');
+  write(family + '/studio/fields.json', {});
+  for (const member of ['save', 'cancel']) {
+    const unit = family + '/' + member;
+    write(unit + '/component.json', { id: member, publish: ['react'] });
+    write(unit + '/react/index.ts', "export { value } from '../shared/value.js';");
+    write(unit + '/shared/value.ts', "export { context as value } from '../../shared/react/context.js';");
+    write(unit + '/studio/react.tsx', 'export default {};');
+  }
+  const repo = discover(root);
+  assert.equal(repo.units.filter(unit => unit.family?.id === 'actions').length, 2);
+  assert.equal(graph(repo).complete, true);
+  const impact = plan(repo, [family + '/shared/react/context.ts']);
+  assert.ok(impact.affectedPackages.includes('react'));
+  assert.ok(impact.affectedApps.includes('docs'));
+  const staged = path.join(root, stage(repo, 'react'));
+  const base = path.join(staged, 'src/_families/actions');
+  assert.ok(existsSync(path.join(base, 'shared/react/context.ts')));
+  for (const file of ['shared/vue', 'shared/react/context.test.ts', 'save/studio']) {
+    assert.ok(!existsSync(path.join(base, file)));
+  }
+  const manifest = JSON.parse(readFileSync(path.join(staged, 'package.json'), 'utf8'));
+  assert.ok(!Object.keys(manifest.exports).some(key => key.includes('_families')));
+  write(family + '/save/react/index.ts', "export * from '../../cancel/react/index.js';");
+  assert.ok(graph(discover(root)).issues.some(issue => issue.message.includes('Cross-owner')));
+});

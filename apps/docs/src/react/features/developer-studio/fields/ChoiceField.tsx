@@ -1,3 +1,6 @@
+import { ChoiceGlyph } from './ChoiceGlyph.tsx';
+import { Autocomplete } from '@vyrnforge/react/combobox';
+import { matchesIcon } from '../../icons/icon-search.ts';
 import { Flow } from '@vyrnforge/react/layout';
 import { Text } from '@vyrnforge/react/text';
 import { Radio } from '@vyrnforge/react/radio';
@@ -6,9 +9,30 @@ import { NativeSelect } from '@vyrnforge/react/native-select';
 import { SegmentedControlRoot, SegmentedControlItem } from '@vyrnforge/react/segmented-control';
 import type { EditorProps } from './types.ts';
 
-export function ChoiceField({ field, value, disabled, id, description, describedBy, update }: EditorProps) {
+export function ChoiceField({ field, value, disabled, id, description, describedBy, update, dropdown = false }: EditorProps & { dropdown?: boolean }) {
   const options = field.options ?? [];
   const a11y = describedBy ? { 'aria-describedby': describedBy } : {};
+  if (field.editor === 'icon') return (
+    <Autocomplete id={id} label={field.label} options={options} value={String(value)}
+      disabled={disabled} emptyText="No matching icons" fullWidth
+      filterOptions={(items, query) => items.filter(item => matchesIcon(item.value, query))}
+      onValueChange={name => { if (name) update(name); }} />
+  );
+  if (dropdown) {
+    const tone = field.visual === 'tone';
+    return <Flow gap="xs" className="vf-docs-playground-field">
+      <Select id={id} label={field.label} labelPlacement="inline" popupWidth="trigger" fullWidth fieldSize="sm"
+        value={String(value)} options={options} disabled={disabled} {...a11y}
+        {...(tone && {
+          leading: <ChoiceGlyph kind="tone" value={String(value)} />,
+          renderOption: (option: {value: string; label: string}) => <span className="vf-docs-tone-option">
+            <ChoiceGlyph kind="tone" value={option.value} />{option.label}
+          </span>,
+        })}
+        onValueChange={next => { if (next) update(next); }} />
+      {description}
+    </Flow>;
+  }
   if (field.editor === 'select') return <Flow gap="xs" className="vf-docs-playground-field">
     <Select id={id} label={field.label} value={String(value)} disabled={disabled} options={options} fullWidth
       {...a11y} onValueChange={next => { if (next) update(next); }} />{description}

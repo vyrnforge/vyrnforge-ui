@@ -15,14 +15,14 @@ test('Button family Studio switches actual component and composition recipes', a
     await expect(studio.locator('[data-vf-docs-preview-header]')).toHaveCount(1);
     await expect(studio.locator('[data-vf-docs-preview-panel]')).toHaveCount(1);
     await expect(studio.getByRole('radiogroup', { name: 'Quick preview width' })).toHaveCount(1);
-    await expect(studio.getByRole('radiogroup', { name: 'Quick preview appearance' })).toHaveCount(1);
+    await expect(studio.getByRole(unit === 'component:button' ? 'combobox' : 'radiogroup', { name: 'Quick preview appearance' })).toHaveCount(1);
   };
   await expect(choice('component:button')).toBeEnabled();
   await expect(studio).toHaveAttribute('data-vf-docs-family-rail', '');
   await expect(choice('component:button')).toHaveAttribute('aria-pressed', 'true');
   await expect(choice('component:button')).toHaveAccessibleName('Button');
   await expect(choice('component:button')).toHaveAccessibleDescription(/\S+/);
-  await expect(choices.locator('.vf-docs-capability-glyph svg')).toHaveCount(await choices.getByRole('button').count());
+  await expect(choices.locator('[data-vf-action-leading] svg')).toHaveCount(await choices.getByRole('button').count());
   const fab = choices.getByRole('button', { name: 'FAB', exact: true });
   await fab.click();
   await expect(fab).toHaveAttribute('aria-pressed', 'true');
@@ -51,7 +51,7 @@ test('Button family Studio switches actual component and composition recipes', a
   await choice('component:button').click();
   await expect(choice('component:button')).toHaveAttribute('aria-pressed', 'true');
   await expect(studio.locator('[data-vf-fab]')).toHaveCount(0);
-  await expect(choice('component:button').locator('.vf-docs-capability-description')).toHaveCSS('clip-path', 'inset(50%)');
+  await expect(choice('component:button')).toHaveAccessibleDescription(/Immediate actions/);
   const rail = studio.locator('.vf-docs-family-rail');
   await expect(rail).toBeVisible();
   await page.setViewportSize({ width: 1600, height: 1000 });
@@ -61,7 +61,7 @@ test('Button family Studio switches actual component and composition recipes', a
     studio.locator('[data-vf-docs-component-playground]').boundingBox(),
   ]);
   expect(railBox && canvasBox).toBeTruthy();
-  expect(canvasBox.x).toBeGreaterThanOrEqual(railBox.x + railBox.width - 1);
+  expect(canvasBox.y).toBeGreaterThanOrEqual(railBox.y + railBox.height - 1);
   const size = studio.locator('[data-vf-docs-measurement-size]');
   await expect(size).toBeVisible();
   await expect(size).toHaveText(/\d+(\.\d+)? × \d+(\.\d+)? CSS px/);
@@ -99,9 +99,12 @@ test('Button family Studio switches actual component and composition recipes', a
   await expect.poll(async () => (await studio.boundingBox())?.width ?? 0).toBeGreaterThan(beforeFocus.width);
   if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await page.screenshot({ path: testInfo.outputPath('button-family-focus-desktop.png') });
   await page.setViewportSize({ width: 1440, height: 900 });
+  await expect(page.getByRole('heading', { name: 'Quick start', exact: true })).toHaveCount(0);
   await page.evaluate(() => window.scrollTo(0, 0));
-  const codeTop = await studio.getByRole('region', { name: 'Generated React usage' }).evaluate(node => node.getBoundingClientRect().top);
-  expect(codeTop).toBeLessThan(820);
+  await expect(specimen).toBeInViewport();
+  const usage = studio.getByRole('region', { name: 'Generated React usage' });
+  await expect(usage).toBeInViewport();
+  await expect.poll(() => usage.evaluate(node => node.getBoundingClientRect().top)).toBeLessThan(820);
   if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await page.screenshot({ path: testInfo.outputPath('button-family-reference-size-desktop.png') });
   await page.setViewportSize({ width: 1600, height: 1000 });
   await page.getByRole('button', { name: 'Show navigation' }).click();
@@ -118,7 +121,7 @@ test('Button family Studio switches actual component and composition recipes', a
   await page.evaluate(() => { document.documentElement.dir = 'rtl'; });
   const rtlRail = await rail.boundingBox(), rtlCanvas = await studio.locator('[data-vf-docs-component-playground]').boundingBox();
   expect(rtlRail && rtlCanvas).toBeTruthy();
-  expect(rtlRail.x).toBeGreaterThanOrEqual(rtlCanvas.x + rtlCanvas.width - 1);
+  expect(rtlCanvas.y).toBeGreaterThanOrEqual(rtlRail.y + rtlRail.height - 1);
   if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await studio.screenshot({ path: testInfo.outputPath('button-family-rail-dark-rtl.png') });
   await headerTools.locator(':scope > summary').click();
   await theme.selectOption('light');
@@ -131,6 +134,7 @@ test('Button family Studio switches actual component and composition recipes', a
   await page.setViewportSize({ width: 390, height: 844 });
   await expect.poll(() => page.locator('html').evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
   await page.evaluate(() => window.scrollTo(0, 0));
+  await expect(specimen).toBeInViewport();
   await expect.poll(() => specimen.evaluate(node => node.getBoundingClientRect().bottom)).toBeLessThanOrEqual(844);
   if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await page.screenshot({ path: testInfo.outputPath('button-family-reference-size-mobile.png'), fullPage: true });
   await page.setViewportSize({ width: 1440, height: 1000 });
@@ -271,8 +275,8 @@ test('Button family Studio switches actual component and composition recipes', a
     await expect(template.locator('[data-vf-docs-preview-panel]')).toHaveCSS('grid-area', 'preview');
     await expect(template.locator('.vf-docs-workspace-inspector')).toHaveCSS('grid-area', 'config');
     await expect(template.getByRole('radiogroup', { name: 'Quick preview width' })).toHaveCount(1);
-    await expect(template.getByRole('radiogroup', { name: 'Quick preview appearance' })).toHaveCount(1);
-    await expect(template.getByRole('radiogroup', { name: 'Quick preview direction' })).toHaveCount(1);
+    await expect(template.getByRole(unit === 'component:button' || unit === 'fab' ? 'combobox' : 'radiogroup', { name: 'Quick preview appearance' })).toHaveCount(1);
+    await expect(template.getByRole(unit === 'component:button' || unit === 'fab' ? 'combobox' : 'radiogroup', { name: 'Quick preview direction' })).toHaveCount(1);
     await expect(template.getByRole('region', { name: 'Properties' })).toHaveCount(1);
     await expect(template.getByRole('region', { name: 'Preview controls' })).toHaveCount(0);
     await expect(template.locator('[data-vf-docs-preview-options]')).toHaveCount(0);

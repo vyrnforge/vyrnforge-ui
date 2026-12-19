@@ -5,7 +5,8 @@ import { Flow } from '@vyrnforge/react/layout';
 import { Text } from '@vyrnforge/react/text';
 import { Button } from '@vyrnforge/react/button';
 import { ToggleButton } from '@vyrnforge/react/toggle-button';
-import { SvgIcon } from '@vyrnforge/react/icon';
+import { Icon } from '@vyrnforge/react/icon';
+import { maximizeIcon } from '@vyrnforge/icons/maximize';
 import type { Configuration, Value } from '../../../../../playground-config.mjs';
 import { PreviewHeader } from '../components/PreviewHeader.tsx';
 import type { StudioAdapter } from '../model.ts';
@@ -39,10 +40,10 @@ export function MeasurementInspector({ model, title, previewRegion, environment,
   const styles = <StylingInspector model={model} snapshot={readout} historical={historical} active={state.active} setActive={state.setActive} direction={direction} ready={ready} />;
   return <Flow as="section" gap="md" className="vf-docs-measurement" id={'react-' + model.unit.split(':').at(-1) + '-measurement'}
     aria-label="Live measurements" data-vf-docs-preview-panel="" data-vf-docs-component-measurements={model.unit} data-vf-docs-measurement-inspecting={state.inspecting ? '' : undefined}>
-    <PreviewHeader title={state.inspecting ? title + ' measurements' : integrated ? config.presentation === 'fab' ? 'FAB' : title : 'Preview'}
+    <PreviewHeader title={state.inspecting ? title + ' measurements' : integrated && !adapter.pinnedWorkspace ? config.presentation === 'fab' ? 'FAB' : title : 'Preview'}
       live={integrated && !state.inspecting} inspecting={state.inspecting} tools={previewTools}
       actions={<>
-        {previewFirst && <ToggleButton size="sm" pressed={state.inspecting} disabled={!ready} onPressedChange={state.setInspect} aria-label="Inspect measurements" className={integrated ? 'vf-docs-measurement-action' : undefined}>{integrated ? <SvgIcon aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5" /></SvgIcon> : 'Inspect measurements'}</ToggleButton>}
+        {previewFirst && <ToggleButton size="sm" pressed={state.inspecting} disabled={!ready} onPressedChange={state.setInspect} aria-label="Inspect measurements" >{integrated && <Icon icon={maximizeIcon} />} {integrated ? 'Inspect' : 'Inspect measurements'}</ToggleButton>}
         {state.inspecting && <Button type="button" size="sm" variant="ghost" aria-pressed={state.expanded} disabled={!ready} onClick={() => state.setExpanded(old => !old)}>{state.expanded ? 'Reduce canvas' : 'Expand canvas'}</Button>}
       </>} />
     {!integrated && <MeasurementControls adapter={adapter} config={config} update={update} ready={ready} />}

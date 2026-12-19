@@ -1,0 +1,90 @@
+@layer vyrnforge.components {
+  /* Group layout */
+  :where([data-vf-action-group]) {
+    display: inline-flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    align-items: stretch;
+
+    gap: var(--_vf-action-group-gap);
+
+    min-inline-size: 0;
+    max-inline-size: 100%;
+
+    vertical-align: middle;
+    isolation: isolate;
+  }
+
+  /* Vertical orientation */
+  :where([data-vf-action-group][data-vf-orientation='vertical']) {
+    flex-direction: column;
+  }
+
+  /* Separated group wrapping */
+  :where([data-vf-action-group][data-vf-wrap]:not([data-vf-joined])) {
+    flex-wrap: wrap;
+  }
+
+  /* Joined layout */
+  :where([data-vf-action-group][data-vf-joined]) {
+    gap: 0;
+    flex-wrap: nowrap;
+  }
+
+  /* The original Button Group recipe also joins mixed legacy and family
+     buttons. Only flatten interior edges, preserving each visible end's shape. */
+  :where(
+    [data-vf-action-group][data-vf-joined]:not([data-vf-orientation='vertical']),
+    [data-vf-button-group]:not([data-vf-button-group-orientation='vertical'])
+  ) {
+    & > :where([data-vf-action], [data-vf-button]):not([hidden]) ~ :where([data-vf-action], [data-vf-button]) {
+      border-start-start-radius: 0;
+      border-end-start-radius: 0;
+      margin-inline-start: -1px;
+    }
+    & > :where([data-vf-action], [data-vf-button]):has(~ :where([data-vf-action], [data-vf-button]):not([hidden])) {
+      border-start-end-radius: 0;
+      border-end-end-radius: 0;
+    }
+  }
+
+  :where(
+    [data-vf-action-group][data-vf-joined][data-vf-orientation='vertical'],
+    [data-vf-button-group][data-vf-button-group-orientation='vertical']
+  ) {
+    & > :where([data-vf-action], [data-vf-button]):not([hidden]) ~ :where([data-vf-action], [data-vf-button]) {
+      border-start-start-radius: 0;
+      border-start-end-radius: 0;
+      margin-block-start: -1px;
+    }
+    & > :where([data-vf-action], [data-vf-button]):has(~ :where([data-vf-action], [data-vf-button]):not([hidden])) {
+      border-end-start-radius: 0;
+      border-end-end-radius: 0;
+    }
+  }
+
+  /* Persistent selection stacking */
+  :where(
+    [data-vf-action-group][data-vf-joined] > [data-vf-action][aria-pressed='true'],
+    [data-vf-action-group][data-vf-joined] > [data-vf-action][aria-checked='true']
+  ) {
+    z-index: 1;
+  }
+
+  /* Hover stacking */
+  @media (hover: hover) {
+    :where([data-vf-action-group][data-vf-joined] > [data-vf-action]:hover) {
+      z-index: 2;
+    }
+  }
+
+  /* Active stacking */
+  :where([data-vf-action-group][data-vf-joined] > [data-vf-action]:active) {
+    z-index: 3;
+  }
+
+  /* Focus stacking */
+  :where([data-vf-action-group][data-vf-joined] > [data-vf-action]:focus-visible) {
+    z-index: 4;
+  }
+}

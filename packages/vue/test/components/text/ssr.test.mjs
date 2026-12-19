@@ -1,5 +1,5 @@
 import { test } from 'vitest';
-import { assertTextSsr } from '../../../../../product/components/elemental-primitives/typography/text/test/ssr/text-ssr-contract.mjs';
+import { assertTextSsr } from '../../../../../product/components/typography/text/test/ssr/text-ssr-contract.mjs';
 import { createSSRApp, h } from 'vue';
 import { renderToString } from '@vue/server-renderer';
 import { Text } from '@vyrnforge/vue/text';

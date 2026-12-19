@@ -122,7 +122,9 @@ it('resolves shared root and member property profiles and prevents Tags and Medi
 
 it('all authored Studio configurations resolve and exact shared definitions are referenced, not copied', () => {
   const root = new URL('../../../product/',import.meta.url);
-  const paths = readdirSync(root,{recursive:true}).filter(path=>path.endsWith('/docs/studio.json'));
+  const paths = readdirSync(root, { recursive: true })
+    .map(path => path.replaceAll('\\', '/'))
+    .filter(path => path.endsWith('/docs/studio.json') || path.endsWith('/studio/studio.json'));
   expect(paths.length).toBeGreaterThan(0);
   const signature = field=>JSON.stringify([field.kind,field.key,field.label,field.default,field.options?.map(option=>[option.value,option.label]),field.min,field.max,field.step,field.editor]);
   const profiles = studioFieldProfileNames().map(name=>[name,studioField(name)]);
@@ -130,6 +132,10 @@ it('all authored Studio configurations resolve and exact shared definitions are 
   const sizes = studioField('control-size').options.map(option=>option.value);
   for (const path of paths) {
     const config = JSON.parse(readFileSync(new URL(path,root),'utf8')).configuration;
+    if (config?.fields.some(field => field.familyField)) {
+      const fields = JSON.parse(readFileSync(new URL('../../studio/fields.json', new URL(path,root)),'utf8'));
+      config.fields = config.fields.map(field => field.familyField ? fields[field.familyField] : field);
+    }
     if (!config) continue; // checked-in example-only Studio metadata
     expect(()=>resolveStudioConfiguration(config),path).not.toThrow();
     const inspect = (field,member=false) => {

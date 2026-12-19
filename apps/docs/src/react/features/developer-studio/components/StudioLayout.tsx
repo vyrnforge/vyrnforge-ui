@@ -17,11 +17,13 @@ export function StudioLayout({ adapter, title, measurements, previewFirst, devel
     data-vf-docs-preview-priority={priority ? '' : undefined}
     data-vf-docs-preview-first={previewFirst ? '' : undefined}
     data-vf-docs-has-measurement={measured ? '' : undefined}
+    data-vf-docs-pinned-workspace={adapter.pinnedWorkspace ? '' : undefined}
     data-vf-docs-component-playground={title}
     data-vf-docs-component-studio={adapter.studio ? '' : undefined}
     data-vf-docs-playground-canvas-size={adapter.canvas}>
     {header}{presentations}
-    {knowledge ? <StudioKnowledge {...knowledge} workspace before={<>{toolbar}{preview}</>}
+    {knowledge ? <StudioKnowledge {...knowledge} pinned={adapter.pinnedWorkspace === true} workspace
+      previewId={measurements ? 'react-' + measurements.unit.split(':').at(-1) + '-measurement' : undefined} before={<>{toolbar}{preview}</>}
       controls={<div className="vf-docs-workspace-inspector">{properties}</div>} /> : previewFirst ? <div className="vf-docs-preview-workspace">{workspace}</div> : workspace}
     {!developerStudio && source}
     {!knowledge && details}

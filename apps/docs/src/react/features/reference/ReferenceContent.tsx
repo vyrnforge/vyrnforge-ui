@@ -19,14 +19,14 @@ import { buttonUsageGuide, buttonGroupUsage, toggleUsage, selectionGuide, appShe
 import { required } from './reference-model.ts';
 import type { DocsLinks, PageData } from '../../app/page-model.ts';
 
-function IconLibrary({links}:{links:DocsLinks}) {
+function IconLibrary({ links, entries }: { links: DocsLinks; entries: NonNullable<PageData['iconEntries']> }) {
   return <Flow as="article" gap="lg" className="vf-docs-article vf-docs-icon-library" data-vf-docs-react-icon-library="">
     <header className="vf-docs-component-header">
       <Text as="p" className="vf-docs-eyebrow" variant="overline">React · Icon Library</Text>
       <Text as="h1" variant="heading-lg">VyrnForge Icons</Text>
       <Text as="p" className="vf-docs-lede">Explore every implemented first-party icon in the optional VyrnForge catalog, inspect its actual artwork variants, and copy reusable React code.</Text>
     </header>
-    <IconExplorer/>
+    <IconExplorer entries={entries} />
     <Flow as="section" gap="sm" aria-labelledby="react-icon-library-resources">
       <Text as="h2" variant="heading-md" id="react-icon-library-resources">Usage and public API</Text>
       <Text as="p">Icons render artwork and do not handle clicks, focus or keyboard actions. Use the Icon usage guide for custom SVG definitions, standalone accessible labels, and icon-only controls.</Text>
@@ -69,7 +69,7 @@ export function ReferenceContent({page}:{page:PageData}) {
     case 'toggle-api':return toggleApi(toggle,links);
     case 'toggle-group':return toggleUsage(toggleGroup,links,true);
     case 'toggle-group-api':return toggleGroupApi(required(toggleGroup,'ToggleGroup API'),links);
-    case 'icon-library':return <IconLibrary links={links}/>;
+    case 'icon-library':return <IconLibrary links={links} entries={required(page.iconEntries, 'Icon catalog')} />;
     case 'icon-api':return iconApi(icon,links);
     case 'divider-api':return dividerApi(divider,links);
     case 'list-api':return listApi(list,links);

@@ -104,7 +104,9 @@
     :where([data-vf-combobox-option]:not(:disabled):not([aria-disabled='true'])) {
       --_vf-combobox-description-color: var(--vf-color-text-muted);
     }
+    /* Keep the committed choice distinct from keyboard navigation. */
     :where([data-vf-combobox-option][data-vf-combobox-committed]:not(:disabled):not([aria-disabled='true'])) {
+      background-color: var(--vf-color-accent-subtle);
       box-shadow: inset 0 0 0 1px var(--vf-color-accent-background);
     }
   }
@@ -164,6 +166,15 @@
   :where([data-vf-combobox-option][data-vf-combobox-active]) {
     outline: 2px solid var(--vf-color-focus-ring);
     outline-offset: -2px;
+  }
+  :where([data-vf-combobox-content] [data-vf-combobox-option]) {
+    padding-inline: var(--vf-space-sm);
+    line-height: var(--vf-line-height-normal);
+  }
+  :where([data-vf-combobox-empty]:not([hidden])) {
+    padding: var(--vf-space-md);
+    color: var(--vf-color-text-muted);
+    overflow-wrap: anywhere;
   }
   :where([data-vf-combobox-empty][data-vf-loading]) {
     display: flex;
