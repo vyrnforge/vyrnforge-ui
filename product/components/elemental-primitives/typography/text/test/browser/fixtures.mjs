@@ -16,7 +16,6 @@ export const browserFixture = {
       root, outDir, component: 'text',
       styles: [
         'styles/tokens.css',
-        'styles/internal/typography-roles.css',
         'styles/native-elements.css',
         ...compositionComponents.map((component) => 'components/' + component + '/' + component + '.css'),
         'components/text/text.css',

@@ -1,0 +1,8 @@
+{
+  "id": "typography",
+  "title": "Typography",
+  "publish": [
+    "core",
+    "web"
+  ]
+}

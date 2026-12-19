@@ -1,0 +1,151 @@
+/* Apply roles directly to any host. The neutral hook wins over the legacy
+ * Text variant hook when both are present; neither adds layout or paint. */
+@layer vyrnforge.foundation {
+  [data-vf-typography],
+  [data-vf-text] {
+    --_vf-text-font-family: var(--_vf-type-body-md-font-family);
+    --_vf-text-font-size: var(--_vf-type-body-md-font-size);
+    --_vf-text-font-weight: var(--_vf-type-body-md-font-weight);
+    --_vf-text-line-height: var(--_vf-type-body-md-line-height);
+    --_vf-text-letter-spacing: var(--_vf-type-body-md-letter-spacing);
+    --_vf-text-transform: var(--_vf-type-body-md-transform);
+
+    font-family: var(--_vf-text-font-family);
+    font-size: var(--_vf-text-font-size);
+    font-weight: var(--_vf-text-font-weight);
+    letter-spacing: var(--_vf-text-letter-spacing);
+    line-height: var(--_vf-text-line-height);
+    text-transform: var(--_vf-text-transform);
+  }
+
+  [data-vf-typography="display-lg"],
+  :where([data-vf-text]:not([data-vf-typography]))[data-vf-text-variant="display-lg"] {
+    --_vf-text-font-family: var(--_vf-type-display-lg-font-family);
+    --_vf-text-font-size: var(--_vf-type-display-lg-font-size);
+    --_vf-text-font-weight: var(--_vf-type-display-lg-font-weight);
+    --_vf-text-line-height: var(--_vf-type-display-lg-line-height);
+    --_vf-text-letter-spacing: var(--_vf-type-display-lg-letter-spacing);
+  }
+
+  [data-vf-typography="display-md"],
+  :where([data-vf-text]:not([data-vf-typography]))[data-vf-text-variant="display-md"] {
+    --_vf-text-font-family: var(--_vf-type-display-md-font-family);
+    --_vf-text-font-size: var(--_vf-type-display-md-font-size);
+    --_vf-text-font-weight: var(--_vf-type-display-md-font-weight);
+    --_vf-text-line-height: var(--_vf-type-display-md-line-height);
+    --_vf-text-letter-spacing: var(--_vf-type-display-md-letter-spacing);
+  }
+
+  [data-vf-typography="display-sm"],
+  :where([data-vf-text]:not([data-vf-typography]))[data-vf-text-variant="display-sm"] {
+    --_vf-text-font-family: var(--_vf-type-display-sm-font-family);
+    --_vf-text-font-size: var(--_vf-type-display-sm-font-size);
+    --_vf-text-font-weight: var(--_vf-type-display-sm-font-weight);
+    --_vf-text-line-height: var(--_vf-type-display-sm-line-height);
+    --_vf-text-letter-spacing: var(--_vf-type-display-sm-letter-spacing);
+  }
+
+  [data-vf-typography="heading-lg"],
+  :where([data-vf-text]:not([data-vf-typography]))[data-vf-text-variant="heading-lg"] {
+    --_vf-text-font-size: var(--_vf-type-heading-lg-font-size);
+    --_vf-text-font-weight: var(--_vf-type-heading-lg-font-weight);
+    --_vf-text-line-height: var(--_vf-type-heading-lg-line-height);
+    --_vf-text-letter-spacing: var(--_vf-type-heading-lg-letter-spacing);
+  }
+
+  [data-vf-typography="heading-md"],
+  :where([data-vf-text]:not([data-vf-typography]))[data-vf-text-variant="heading-md"] {
+    --_vf-text-font-size: var(--_vf-type-heading-md-font-size);
+    --_vf-text-font-weight: var(--_vf-type-heading-md-font-weight);
+    --_vf-text-line-height: var(--_vf-type-heading-md-line-height);
+    --_vf-text-letter-spacing: var(--_vf-type-heading-md-letter-spacing);
+  }
+
+  [data-vf-typography="heading-sm"],
+  :where([data-vf-text]:not([data-vf-typography]))[data-vf-text-variant="heading-sm"] {
+    --_vf-text-font-size: var(--_vf-type-heading-sm-font-size);
+    --_vf-text-font-weight: var(--_vf-type-heading-sm-font-weight);
+    --_vf-text-line-height: var(--_vf-type-heading-sm-line-height);
+  }
+
+  [data-vf-typography="heading-xs"],
+  :where([data-vf-text]:not([data-vf-typography]))[data-vf-text-variant="heading-xs"] {
+    --_vf-text-font-size: var(--_vf-type-heading-xs-font-size);
+    --_vf-text-font-weight: var(--_vf-type-heading-xs-font-weight);
+    --_vf-text-line-height: var(--_vf-type-heading-xs-line-height);
+  }
+
+  [data-vf-typography="title-lg"],
+  :where([data-vf-text]:not([data-vf-typography]))[data-vf-text-variant="title-lg"] {
+    --_vf-text-font-size: var(--_vf-type-title-lg-font-size);
+    --_vf-text-font-weight: var(--_vf-type-title-lg-font-weight);
+    --_vf-text-line-height: var(--_vf-type-title-lg-line-height);
+  }
+
+  [data-vf-typography="title-md"],
+  :where([data-vf-text]:not([data-vf-typography]))[data-vf-text-variant="title-md"] {
+    --_vf-text-font-size: var(--_vf-type-title-md-font-size);
+    --_vf-text-font-weight: var(--_vf-type-title-md-font-weight);
+    --_vf-text-line-height: var(--_vf-type-title-md-line-height);
+  }
+
+  [data-vf-typography="title-sm"],
+  :where([data-vf-text]:not([data-vf-typography]))[data-vf-text-variant="title-sm"] {
+    --_vf-text-font-size: var(--_vf-type-title-sm-font-size);
+    --_vf-text-font-weight: var(--_vf-type-title-sm-font-weight);
+    --_vf-text-line-height: var(--_vf-type-title-sm-line-height);
+  }
+
+  [data-vf-typography="body-lg"],
+  :where([data-vf-text]:not([data-vf-typography]))[data-vf-text-variant="body-lg"] {
+    --_vf-text-font-size: var(--_vf-type-body-lg-font-size);
+    --_vf-text-line-height: var(--_vf-type-body-lg-line-height);
+  }
+
+  [data-vf-typography="body-md"],
+  :where([data-vf-text]:not([data-vf-typography]))[data-vf-text-variant="body-md"] {
+    --_vf-text-font-size: var(--_vf-type-body-md-font-size);
+    --_vf-text-line-height: var(--_vf-type-body-md-line-height);
+  }
+
+  [data-vf-typography="body-sm"],
+  :where([data-vf-text]:not([data-vf-typography]))[data-vf-text-variant="body-sm"] {
+    --_vf-text-font-size: var(--_vf-type-body-sm-font-size);
+  }
+
+  [data-vf-typography="label-lg"],
+  :where([data-vf-text]:not([data-vf-typography]))[data-vf-text-variant="label-lg"] {
+    --_vf-text-font-size: var(--_vf-type-label-lg-font-size);
+    --_vf-text-font-weight: var(--_vf-type-label-lg-font-weight);
+    --_vf-text-line-height: var(--_vf-type-label-lg-line-height);
+  }
+
+  [data-vf-typography="label-md"],
+  :where([data-vf-text]:not([data-vf-typography]))[data-vf-text-variant="label-md"] {
+    --_vf-text-font-size: var(--_vf-type-label-md-font-size);
+    --_vf-text-font-weight: var(--_vf-type-label-md-font-weight);
+    --_vf-text-line-height: var(--_vf-type-label-md-line-height);
+  }
+
+  [data-vf-typography="label-sm"],
+  :where([data-vf-text]:not([data-vf-typography]))[data-vf-text-variant="label-sm"] {
+    --_vf-text-font-size: var(--_vf-type-label-sm-font-size);
+    --_vf-text-font-weight: var(--_vf-type-label-sm-font-weight);
+    --_vf-text-line-height: var(--_vf-type-label-sm-line-height);
+  }
+
+  [data-vf-typography="caption"],
+  :where([data-vf-text]:not([data-vf-typography]))[data-vf-text-variant="caption"] {
+    --_vf-text-font-size: var(--_vf-type-caption-font-size);
+    --_vf-text-line-height: var(--_vf-type-caption-line-height);
+  }
+
+  [data-vf-typography="overline"],
+  :where([data-vf-text]:not([data-vf-typography]))[data-vf-text-variant="overline"] {
+    --_vf-text-font-size: var(--_vf-type-overline-font-size);
+    --_vf-text-font-weight: var(--_vf-type-overline-font-weight);
+    --_vf-text-line-height: var(--_vf-type-overline-line-height);
+    --_vf-text-letter-spacing: var(--_vf-type-overline-letter-spacing);
+    --_vf-text-transform: var(--_vf-type-overline-transform);
+  }
+}

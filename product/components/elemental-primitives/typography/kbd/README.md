@@ -11,4 +11,4 @@ Canonical Web presentation is exposed from `@vyrnforge/web/styles/kbd.css`.
 
 ## React adapter
 
-`@vyrnforge/react/kbd` provides a native `<kbd>` with React props/ref forwarding and the same Web `kbd.css`. An optional `variant` composes explicit Text hooks if `text.css` is also loaded. It does not capture key events or execute shortcuts.
+`@vyrnforge/react/kbd` provides a native `<kbd>` with React props/ref forwarding and the same Web `kbd.css`. An optional `variant` composes explicit Text hooks through its foundation CSS import. It does not capture key events or execute shortcuts.

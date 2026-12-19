@@ -58,3 +58,23 @@ test('Native Web composes Text typography with semantic and component hooks on o
     });
   }
 });
+
+
+test('the neutral foundation hook works without a Text component and resolves nested scopes', async ({ page }) => {
+  await page.goto('/components/text/web.html');
+  await page.locator('main').evaluate(main => {
+    const scope = document.createElement('section');
+    scope.style.setProperty('--vf-font-size-sm', '1.25rem');
+    scope.style.color = 'rgb(30, 60, 90)';
+    scope.innerHTML = '<p id="neutral-role" data-vf-typography="label-md">Neutral host</p>' +
+      '<p id="neutral-conflict" data-vf-text data-vf-text-variant="heading-lg" data-vf-typography="label-md">Neutral wins</p>';
+    main.append(scope);
+  });
+  const neutral = page.locator('#neutral-role');
+  await expect(neutral).toHaveCSS('font-size', '20px');
+  await expect(neutral).toHaveCSS('font-weight', '600');
+  await expect(neutral).toHaveCSS('color', 'rgb(30, 60, 90)');
+  await expect(neutral).toHaveCSS('margin-block-start', '20px');
+  await expect(page.locator('#neutral-conflict')).toHaveCSS('font-size', '20px');
+  await expect(page.locator('#label')).toHaveCSS('font-size', '14px');
+});

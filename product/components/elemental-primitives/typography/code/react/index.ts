@@ -1,10 +1,10 @@
 import { createElement, forwardRef } from 'react';
 import type { ComponentPropsWithoutRef } from 'react';
-import type { TextVariant } from '@vyrnforge/web/text';
+import type { TypographyRole as TextVariant } from '@vyrnforge/core/typography';
 
 /** Native inline code with the canonical Web code styling hook. */
 export interface CodeProps extends ComponentPropsWithoutRef<'code'> {
-  /** Optional shared Text role; browser CSS delivery includes the dependency. */
+  /** Optional shared typography role; canonical Web CSS owns presentation. */
   variant?: TextVariant;
 }
 

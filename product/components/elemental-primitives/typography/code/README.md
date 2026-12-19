@@ -12,4 +12,4 @@ Canonical Web presentation is exposed from `@vyrnforge/web/styles/code.css`.
 
 ## React adapter
 
-`@vyrnforge/react/code` now supplies typed `Code` and `CodeBlock` components over native `<code>` and `<pre><code>`. Import the same Web `code.css` as Native Web; `Code` composes optional shared Text variant hooks when `text.css` is loaded too. No React-only CSS or editor runtime is introduced.
+`@vyrnforge/react/code` now supplies typed `Code` and `CodeBlock` components over native `<code>` and `<pre><code>`. Import the same Web `code.css` as Native Web; `Code` composes optional shared Text variant hooks through its foundation CSS import. No React-only CSS or editor runtime is introduced.
