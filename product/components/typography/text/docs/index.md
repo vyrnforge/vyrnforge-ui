@@ -30,6 +30,8 @@ A `p` with a heading-like visual role is still a paragraph. A genuine `h2` style
 
 Load `@vyrnforge/web/styles/text.css`, apply `data-vf-text`, and set `data-vf-text-variant` for the desired visual role. Native elements retain their own semantic responsibility.
 
+For a typography role alone, load `@vyrnforge/web/styles/typography.css` and use `data-vf-typography="heading-md"`. This leaves margins and foreground under the control of the host.
+
 The scoped `data-vf-prose` recipe provides automatic document typography. Explicit Text styling remains available when a specific visual role is required.
 
 ## Accessibility

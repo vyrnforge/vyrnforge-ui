@@ -7,9 +7,15 @@ React Kbd displays a keyboard key name inside native `kbd`; it does not register
 ```tsx
 import { Kbd } from '@vyrnforge/react/kbd';
 
-<p>
-  Press <Kbd>Ctrl</Kbd> + <Kbd>K</Kbd> to search.
-</p>;
+export function SearchHint() {
+  return (
+    <p>
+      Press <Kbd variant="label-md">Ctrl</Kbd> + <Kbd variant="label-md">K</Kbd> to search.
+    </p>
+  );
+}
 ```
+
+Use `variant` for a shared typography role or omit it for the default keycap size. The key remains monospace in either case.
 
 Application code owns the actual search shortcut and its discoverable non-shortcut alternative. Shared Kbd guidance covers semantics, accessibility and localization.

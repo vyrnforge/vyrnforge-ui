@@ -1,8 +1,6 @@
 // Recipe discovery follows the feature-owned component family modules.
-export * from './ButtonPlaygrounds.tsx';
 export * from './ChoicePlaygrounds.tsx';
 export * from './IdentityPlaygrounds.tsx';
-export * from './TogglePlayground.tsx';
 export * from './SeparatorsPlaygrounds.tsx';
 export * from './FeedbackPlaygrounds.tsx';
 export * from './DialogPlaygrounds.tsx';

@@ -1,3 +1,4 @@
+import { typographyRoles } from '@vyrnforge/core/typography';
 import { propertyContractProfile } from './property-contracts.mjs';
 
 // Portable, documentation-only inspector metadata. Profiles express only
@@ -24,27 +25,13 @@ const filledOutlined = ['filled','outlined'];
 const mediaRatios = [{value:'natural',label:'Original'},{value:'1 / 1',label:'Square (1:1)'},{value:'16 / 9',label:'Landscape (16:9)'},{value:'3 / 4',label:'Portrait (3:4)'}];
 const mediaFits = [{value:'cover',label:'Cover'},{value:'contain',label:'Contain'},{value:'fill',label:'Stretch'}];
 const mediaPositions = ['left','center','right'].map(value=>({value,label:value[0].toUpperCase()+value.slice(1)}));
-// Canonical Studio projection of the shared public TextVariant vocabulary.
-const typographyRoleOptions = [
-  {value:"display-lg",label:"Display large"},
-  {value:"display-md",label:"Display medium"},
-  {value:"display-sm",label:"Display small"},
-  {value:"heading-lg",label:"Heading large"},
-  {value:"heading-md",label:"Heading medium"},
-  {value:"heading-sm",label:"Heading small"},
-  {value:"heading-xs",label:"Heading extra small"},
-  {value:"title-lg",label:"Title large"},
-  {value:"title-md",label:"Title medium"},
-  {value:"title-sm",label:"Title small"},
-  {value:"body-lg",label:"Body large"},
-  {value:"body-md",label:"Body medium"},
-  {value:"body-sm",label:"Body small"},
-  {value:"label-lg",label:"Label large"},
-  {value:"label-md",label:"Label medium"},
-  {value:"label-sm",label:"Label small"},
-  {value:"caption",label:"Caption"},
-  {value:"overline",label:"Overline"}
-];
+// Core owns role membership and ordering. Studio supplies only the display labels.
+const roleSizes = new Map([['xs', 'extra small'], ['sm', 'small'], ['md', 'medium'], ['lg', 'large']]);
+const typographyRoleOptions = typographyRoles.map(value => {
+  const [family = '', size] = value.split('-');
+  const title = family.charAt(0).toUpperCase() + family.slice(1);
+  return { value, label: size ? title + ' ' + (roleSizes.get(size) ?? size) : title };
+});
 const visualChoices = {
   'action-variant': ['primary','secondary','ghost','solid','soft','outline','text'],
   'indicator-content': ['count','text','dot'],
@@ -90,16 +77,16 @@ const typographyRole = {kind:'choice',key:'variant',label:'Text style',default:'
 const textToneOptions = [{"value":"text","label":"Normal"},{"value":"muted","label":"Muted"},{"value":"accent","label":"Accent"},{"value":"danger","label":"Danger"}];
 const textTone = {kind:'choice',key:'tone',label:'Tone',default:'text',options:textToneOptions,visual:'text-tone'};
 const profiles = {
-  // Text has inherited color and contextual foreground roles. Icon keeps its
+  // Text has a theme default and contextual foreground roles. Icon keeps its
   // existing compact artwork subset; the same shared choice editor is reused.
   'readable-text-tone': {kind:'choice',key:'tone',label:'Tone',default:'inherit',editor:'select',options:[
-    {value:'inherit',label:'Inherit'},...textToneOptions,{value:'subtle',label:'Subtle'},{value:'onAccent',label:'On accent'},
-  ],description:'Inherit omits tone. Primary/accent and secondary/muted are equivalent public aliases; onAccent is previewed on an accent surface.'},
+    {value:'inherit',label:'Default'},...textToneOptions,{value:'subtle',label:'Subtle'},{value:'onAccent',label:'On accent'},
+  ],description:'Default uses the theme text color. On accent previews the foreground against an accent surface.'},
   'artwork-text-tone': {...textTone,default:'accent'},
   'native-action-type': {kind:'choice',key:'nativeType',label:'Native type',default:'button',options:[{value:'button',label:'Button'},{value:'submit',label:'Submit'},{value:'reset',label:'Reset'}]},
   'trailing-action': boolean('trailing','Trailing icon'),
   'typography-role': typographyRole,
-  'typography-role-optional': {...typographyRole,default:'default',options:[{value:'default',label:'Default code style'},...typographyRoleOptions]},
+  'typography-role-optional': {...typographyRole,default:'default',options:[{value:'default',label:'Component default'},...typographyRoleOptions]},
   'feedback-severity': choice('severity','Severity','warning',feedbackSeverityValues),
   'status-severity': choice('severity','Severity','success',['neutral',...feedbackSeverityValues]),
   'range-minimum': {kind:'number',key:'min',label:'Minimum',default:0,min:-100,max:100},
@@ -139,6 +126,7 @@ const profiles = {
   'collection-popup-placement': choice('placement','Placement','bottom-start',[...logicalCorners.slice(2),...logicalCorners.slice(0,2)]),
   'action-artwork': actionArtwork,
   'group-action-variant': {...actionVariant,label:'Button variant',default:'secondary'},
+  'fab-size': { ...sizeField, key: 'fabSize' },
   'fab-variant': {...actionVariant,key:'fabVariant',label:'FAB variant',options:actionVariant.options.filter(option=>option.value!=='ghost')},
   'control-loading': boolean('loading','Loading'),
   'tooltip-size': {...sizeField,key:'tooltipSize',label:'Tooltip size',default:'sm'},
@@ -240,6 +228,38 @@ function expandStudioField(entry) {
   return {...studioField(profile), ...(entry.description===undefined ? {} : {description:entry.description}),
     ...(entry.visual===undefined ? {} : {visual:entry.visual})};
 }
+// Keep authored contract references for the API inspector. The existing
+// resolver validates both grouped recipes and the older flat representation.
+export function prepareStudioConfiguration(definition, familyFields = {}) {
+  function field(entry) {
+    if (!object(entry) || !Object.hasOwn(entry, 'familyField')) return entry;
+    const { familyField, description, ...extra } = entry;
+    if (!nonempty(familyField) || !Object.hasOwn(familyFields, familyField) ||
+        Object.keys(extra).length || (description !== undefined && !nonempty(description))) {
+      throw new Error('Invalid Studio family field: ' + familyField);
+    }
+    return { ...familyFields[familyField], ...(description && { description }) };
+  }
+
+  if (!object(definition) || !Array.isArray(definition.sections)) throw new Error('Invalid Studio configuration');
+  if (Object.hasOwn(definition, 'fields')) {
+    if (!Array.isArray(definition.fields)) throw new Error('Invalid Studio fields');
+    return { ...definition, fields: definition.fields.map(field) };
+  }
+
+  const fields = [];
+  const sections = definition.sections.map(section => {
+    if (!object(section) || !Array.isArray(section.fields) ||
+        Object.keys(section).some(key => !['label', 'fields'].includes(key))) {
+      throw new Error('Invalid grouped Studio section');
+    }
+    const entries = section.fields.map(field);
+    fields.push(...entries);
+    return { label: section.label, keys: entries.map(entry => expandStudioField(entry).key) };
+  });
+  return { presets: [], ...definition, fields, sections };
+}
+
 export function resolveStudioConfiguration(definition) {
   if (!object(definition) || Object.keys(definition).some(key=>!['fields','sections','presets'].includes(key)) ||
       !Array.isArray(definition.fields) || !definition.fields.length || !Array.isArray(definition.sections) || !Array.isArray(definition.presets)) throw new Error('Invalid Studio configuration');

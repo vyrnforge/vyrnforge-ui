@@ -30,6 +30,9 @@ test('Code preserves native markup, presentation and adapted readability', async
   await page.locator('html').evaluate(el => { el.dir = 'rtl'; el.dataset.vfTheme = 'dark'; el.style.fontSize = '200%'; });
   await expect(page.locator('#inline')).toContainText('pnpm test');
   await expect(page.locator('#block code')).toContainText('pnpm exec vitest run');
+  await inline.evaluate(node => { node.textContent = 'veryLongIdentifier'.repeat(10); });
+  await block.locator('code').evaluate(node => { node.textContent = 'example()'.repeat(50); });
+  expect(await block.evaluate(node => node.scrollWidth > node.clientWidth)).toBe(true);
   const bounds = await page.evaluate(() => ({
     scrollWidth: document.documentElement.scrollWidth,
     clientWidth: document.documentElement.clientWidth,

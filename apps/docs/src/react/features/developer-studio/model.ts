@@ -26,7 +26,6 @@ export interface StudioAdapter {
   measurementPreset?: Preset | undefined;
   compactPresets?: boolean;
   studio?: boolean | undefined;
-  pinnedWorkspace?: boolean;
   /** A real public owner's additional presentation, selected by the shared capability rail. */
   railPresentation?: { field: string; value: string; id: string; presetLabel: string; initialValues?: Preset['values']; purpose: string; previewTitle?: string };
   /** Passive specimens do not expose a fictional event feed. */
@@ -92,6 +91,7 @@ export interface StudioMember extends StudioRecipeModel {
   componentRelations?: readonly ComponentRelation[] | null;
 }
 export interface StudioPageModel {
+  compact?: boolean;
   current: StudioMember;
   family?: { label: string; description?: string; members: readonly StudioMember[] } | null;
 }

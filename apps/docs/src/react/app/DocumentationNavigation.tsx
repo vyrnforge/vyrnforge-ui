@@ -59,6 +59,7 @@ export const DocumentationNavigation = memo(function DocumentationNavigation({ l
     items: group.label === 'API Reference' ? group.items : group.items.filter(entry => !secondaryHrefs.has(entry.href)),
   })).filter(group => group.items.length);
   if (playground) {
+    const currentHref = families.find(family => family.children.some(member => member.href === links.self))?.canonical.href ?? links.self;
     const icons: Record<string, typeof gridIcon> = {
       Actions: lightningIcon, 'Forms & Inputs': editIcon, Navigation: listIcon, 'Layout & Structure': panelTopIcon,
       'Content & Media': imageIcon, 'Feedback & Status': messageIcon, 'Collections & Browsing': tableIcon,
@@ -69,11 +70,11 @@ export const DocumentationNavigation = memo(function DocumentationNavigation({ l
     const branches = (section: 'foundations' | 'components' | 'resources') => visibleGroups.filter(group =>
       !['Explore','React','Libraries'].includes(group.label) &&
       section === (group.label === 'Foundations' ? 'foundations' : catalog.has(group.label) ? 'components' : 'resources')
-    ).map(group => <SideNavBranch key={group.label} defaultOpen={group.items.some(item => item.href === links.self)}>
+    ).map(group => <SideNavBranch key={group.label} defaultOpen={group.items.some(item => item.href === currentHref)}>
       <SideNavBranchTrigger><Icon icon={icons[group.label] ?? folderIcon} />{shortLabels[group.label] ?? group.label}</SideNavBranchTrigger><SideNavBranchContent>
       <SideNavList>{group.items.map(item => <SideNavItem key={item.id}>
-        <SideNavLink href={item.href} aria-label={item.title} leading={item.href === links.self ? <Icon icon={panelTopIcon} /> : undefined} current={item.href === links.self}>
-          {item.href === links.self ? links.studioPage?.family?.label ?? item.title : item.title}
+        <SideNavLink href={item.href} aria-label={item.title} leading={item.href === currentHref ? <Icon icon={panelTopIcon} /> : undefined} current={item.href === currentHref}>
+          {item.href === currentHref ? links.studioPage?.family?.label ?? item.title : item.title}
         </SideNavLink>
       </SideNavItem>)}</SideNavList>
     </SideNavBranchContent></SideNavBranch>);

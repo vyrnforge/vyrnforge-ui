@@ -1,8 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { propertyContractIds, propertyContract, propertyContractProfile, projectPropertyContractUsage, projectThemePropertyContracts } from './property-contracts.mjs';
-import { studioField, resolveStudioConfiguration } from './studio-configuration.mjs';
+import { studioField, prepareStudioConfiguration, resolveStudioConfiguration } from './studio-configuration.mjs';
 import { runtimeTokenDefaults, componentThemeTokens } from '../../../product/foundations/design-tokens/source.mjs';
+
+function ownerConfiguration(owner) {
+  const base = new URL('../../../' + owner + '/', import.meta.url);
+  const local = new URL('studio/studio.json', base);
+  const file = existsSync(local) ? local : new URL('docs/studio.json', base);
+  return prepareStudioConfiguration(JSON.parse(readFileSync(file, 'utf8')).configuration);
+}
 
 describe('Shared property contract catalog', () => {
   it('references existing token identities and existing inspector profiles without duplicating values', () => {
@@ -91,7 +98,7 @@ it('reuses the common size editor for applicable action and editor showcases', (
   for (const [contract, owners] of Object.entries(families)) {
     const profile = studioField(propertyContractProfile(contract));
     for (const owner of owners) {
-      const authored = JSON.parse(readFileSync(new URL('../../../product/components/'+owner+'/docs/studio.json',import.meta.url),'utf8')).configuration;
+      const authored = ownerConfiguration('product/components/' + owner);
       const fields = authored.fields.filter(field => field.contract === contract);
       expect(fields, owner).toHaveLength(1);
       const resolved = resolveStudioConfiguration(authored).fields.find(field => field.key === profile.key);
@@ -146,7 +153,7 @@ it('preserves specialized and composed size fields while sharing their editor vo
       "media.icon-size"
     ],
     [
-      "product/components/elemental-primitives/media/image/docs/studio.json",
+      "product/components/media/image/studio/studio.json",
       "image-sizes",
       "media.source-sizes"
     ],
@@ -161,7 +168,7 @@ it('preserves specialized and composed size fields while sharing their editor vo
       "geometry.slider-tooltip-size"
     ],
     [
-      "product/patterns/button-group/docs/studio.json",
+      "product/patterns/button-group/studio/studio.json",
       "control-size-inherit",
       "geometry.control-size"
     ],
@@ -172,7 +179,7 @@ it('preserves specialized and composed size fields while sharing their editor vo
     ]
   ];
   for (const [owner, profile, contract] of cases) {
-    const authored = JSON.parse(readFileSync(new URL('../../../'+owner,import.meta.url),'utf8')).configuration;
+    const authored = prepareStudioConfiguration(JSON.parse(readFileSync(new URL('../../../'+owner,import.meta.url),'utf8')).configuration);
     const field = authored.fields.find(field => field.contract === contract);
     expect(field,owner).toBeDefined();
     expect(propertyContractProfile(contract),owner).toBe(profile);
@@ -187,13 +194,13 @@ it('preserves specialized and composed size fields while sharing their editor vo
 it('uniform compositions expose one nominal Size field owned by the group, never by members', () => {
   const owners = [
     'product/patterns/button-group',
-    'product/components/composite-widgets/choice-value/toggle-group',
+    'product/components/actions/toggle-group',
     'product/components/composite-widgets/choice-value/segmented-control',
     'product/components/composition-primitives/avatar',
     'product/components/composite-widgets/collection-selection/tag-group',
   ];
   for (const owner of owners) {
-    const authored = JSON.parse(readFileSync(new URL('../../../'+owner+'/docs/studio.json',import.meta.url),'utf8')).configuration;
+    const authored = ownerConfiguration(owner);
     const fields = resolveStudioConfiguration(authored).fields;
     const nominalSize = field => field.visual === 'control-size' || ['size','fieldSize'].includes(field.key);
     expect(fields.filter(nominalSize).map(field=>field.key),owner).toEqual(['size']);

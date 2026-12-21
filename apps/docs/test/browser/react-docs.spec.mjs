@@ -70,9 +70,12 @@ test('Integrated Button workspace keeps the preview and reset visible while edit
   await studio.screenshot({ path: testInfo.outputPath('button-integrated-events.png') });
   const inspector = studio.locator('.vf-docs-workspace-inspector');
   const resize = studio.getByRole('separator', { name: 'Resize preview' });
+  const panel = studio.locator('[data-vf-docs-preview-panel]');
+  const initialHeight = (await panel.boundingBox()).height;
   const initialSize = await resize.getAttribute('aria-valuenow');
   await resize.press('ArrowDown');
   expect(Number(await resize.getAttribute('aria-valuenow'))).toBeGreaterThan(Number(initialSize));
+  await expect.poll(async () => (await panel.boundingBox()).height).toBeGreaterThan(initialHeight);
   await resize.press('ArrowUp');
   await studio.getByRole('button', { name: 'Expand output' }).click();
   await expect(preview).toBeHidden();

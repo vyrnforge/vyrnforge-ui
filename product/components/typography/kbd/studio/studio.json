@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "configuration": {
+    "sections": [
+      {
+        "label": "Content",
+        "fields": [
+          {
+            "kind": "text",
+            "key": "label",
+            "label": "Key label",
+            "default": "Ctrl"
+          }
+        ]
+      },
+      {
+        "label": "Appearance",
+        "fields": [
+          {
+            "contract": "typography.optional-text-role"
+          }
+        ]
+      }
+    ],
+    "presets": [
+      {
+        "label": "Enter",
+        "values": {
+          "label": "Enter"
+        }
+      },
+      {
+        "label": "Escape",
+        "values": {
+          "label": "Esc"
+        }
+      }
+    ]
+  }
+}

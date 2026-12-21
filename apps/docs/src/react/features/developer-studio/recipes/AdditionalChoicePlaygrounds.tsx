@@ -1,11 +1,5 @@
 import { useState, type ComponentProps } from 'react';
 import { Flow } from '@vyrnforge/react/layout';
-import { Text } from '@vyrnforge/react/text';
-import { Icon } from '@vyrnforge/react/icon';
-import { chevronDownIcon } from '@vyrnforge/icons/chevron-down';
-import { copyIcon } from '@vyrnforge/icons/copy';
-import { bookmarkIcon } from '@vyrnforge/icons/bookmark';
-import { editIcon } from '@vyrnforge/icons/edit';
 import { resolveStudioConfiguration } from '../../../../../build-support/studio-configuration.mjs';
 import { bindStudioConfiguration } from '../../../../../playground-config.mjs';
 import rangeSliderStudio from '../../../../../../../product/components/composite-widgets/choice-value/range-slider/docs/studio.json' with { type: 'json' };
@@ -13,7 +7,6 @@ import segmentedControlStudio from '../../../../../../../product/components/comp
 import listboxStudio from '../../../../../../../product/components/composite-widgets/collection-selection/listbox/docs/studio.json' with { type: 'json' };
 import multiSelectStudio from '../../../../../../../product/components/composite-widgets/collection-selection/multi-select/docs/studio.json' with { type: 'json' };
 import tagGroupStudio from '../../../../../../../product/components/composite-widgets/collection-selection/tag-group/docs/studio.json' with { type: 'json' };
-import splitButtonStudio from '../../../../../../../product/components/composite-widgets/commands-actions/split-button/docs/studio.json' with { type: 'json' };
 import toolbarStudio from '../../../../../../../product/components/composite-widgets/commands-actions/toolbar/docs/studio.json' with { type: 'json' };
 import { RangeSliderRoot } from '@vyrnforge/react/range-slider';
 import { SegmentedControlRoot, SegmentedControlItem } from '@vyrnforge/react/segmented-control';
@@ -21,9 +14,8 @@ import { ListboxRoot, ListboxOption } from '@vyrnforge/react/listbox';
 import { MultiSelectRoot, MultiSelectTrigger, MultiSelectContent, MultiSelectOption, MultiSelectSelection } from '@vyrnforge/react/multi-select';
 import { TagGroupRoot, TagGroupItem } from '@vyrnforge/react/tag-group';
 import { Chip, type ChipProps } from '@vyrnforge/react/chip';
-import { SplitButtonRoot, SplitButtonAction, SplitButtonTrigger, SplitButtonContent, SplitButtonItem } from '@vyrnforge/react/split-button';
 import { ToolbarRoot, ToolbarButton, ToolbarSeparator, type ToolbarRootProps } from '@vyrnforge/react/toolbar';
-import { importLine, label, flag, attribute, content, markup, snippet, iconImports, nativeActionForm, nativeActionSource } from './helpers.tsx';
+import { importLine, label, flag, attribute, content, markup, snippet } from './helpers.tsx';
 
 import type { Configuration, CollectionItem } from '../../../../../playground-config.mjs';
 import type { StudioAdapter } from '../model.ts';
@@ -31,7 +23,6 @@ type PreviewProps = ComponentProps<StudioAdapter['Preview']>;
 type RangeConfig = Configuration & { startLabel: string; endLabel: string; start: number; end: number; min: number; max: number; step: string | number; disabled: boolean };
 type ChoiceConfig = Configuration & { selected: string; mode: 'single' | 'multiple'; disableOption: boolean; disabled: boolean; size: string; selectionSummary: boolean; emptySummaryLabel: string };
 type TagConfig = Configuration & Required<Pick<ChipProps, 'size' | 'variant' | 'tone' | 'wrap'>> & { tags: readonly CollectionItem[]; gap: string; groupName: string; removable: boolean };
-type SplitConfig = Configuration & { items: readonly CollectionItem[]; triggerName: string; menuName: string; disabled: boolean; disableMenu: boolean; artwork: string; trailing: boolean; nativeType: NonNullable<ComponentProps<typeof SplitButtonAction>['type']> };
 type ToolbarConfig = Configuration & { orientation: NonNullable<ToolbarRootProps['orientation']>; disabled: boolean; separator: boolean };
 
 const selectOptions=['React','Vue','Angular'];
@@ -62,14 +53,6 @@ function TagStudio({config,report,update}: PreviewProps){
     })}
   </TagGroupRoot>;
 }
-const splitIcons = {copy:[copyIcon,'copyIcon'],bookmark:[bookmarkIcon,'bookmarkIcon'],edit:[editIcon,'editIcon']} as const;
-const splitTriggerName = (c: SplitConfig) => c.triggerName.trim() || 'More save options';
-const splitMenuName = (c: SplitConfig) => c.menuName.trim() || 'Save options';
-const splitActions = (c: SplitConfig) => c.items.map((item,index) => {
-  const iconPath = item.values.icon === 'copy' || item.values.icon === 'bookmark' || item.values.icon === 'edit' ? item.values.icon : undefined;
-  return {id:item.id,label:String(item.values.label ?? '').trim() || 'Action ' + (index+1),disabled:item.values.disabled===true,iconPath,icon:iconPath ? splitIcons[iconPath][0] : undefined,symbol:iconPath ? splitIcons[iconPath][1] : undefined,
-    description:String(item.values.description ?? '').trim(),shortcut:String(item.values.shortcut ?? '').trim(),danger:item.values.danger===true};
-});
 // Keep requested interval data identical in preview and copied usage. The real
 // RangeSlider normalizes bounds and endpoint ordering/snapping in both cases.
 function rangeSliderProps(c: RangeConfig) {
@@ -150,55 +133,6 @@ export const additionalChoicePlaygrounds = {
         : tags.map(tag=>markup('TagGroupItem',[],markup('Chip',[...attrs,attribute('tone',tagTone(c,tag),'neutral')],content(tag.label)))).join('\n');
       return snippet([importLine('TagGroupRoot, TagGroupItem','tag-group'),importLine('Chip','chip'),...(c.removable?["import { useState } from 'react';", "import type { ChipTone } from '@vyrnforge/react/chip';"]:[])],
         markup('TagGroupRoot',rootAttrs,body),c.removable?{setup:['const [tags, setTags] = useState<Array<{ id: string; label: string; tone: ChipTone }>>('+JSON.stringify(tags.map(tag=>({...tag,tone:tagTone(c,tag)})))+');']}:{}); 
-    },
-  },
-  'split-button': {
-    studio: true, ...bindStudioConfiguration(resolveStudioConfiguration(splitButtonStudio.configuration),{
-      trailing:{available:(c:Configuration)=>c.artwork==='icon',hideWhenUnavailable:true},
-    }),
-    Preview: function SplitPreview({ config, report }: PreviewProps) {
-      const c = config as SplitConfig;
-      const [lastAction, setLastAction] = useState('');
-      const name=label(c,'Save');
-      const activate = (name: string, event: string, id?: string) => { setLastAction(name); report?.(event, { action: name, ...(id ? { item:id } : {}) }); };
-      const items = splitActions(c);
-      const artwork=<Icon icon={bookmarkIcon}/>;
-      return nativeActionForm(c.nativeType,<Flow gap="sm" align="center">
-        <SplitButtonRoot>
-          <SplitButtonAction type={c.nativeType} disabled={c.disabled} aria-label={c.artwork==='icon only'?name:undefined} onClick={() => activate(name,'onClick')}>
-            {c.artwork==='none'?name:c.artwork==='icon only'?artwork:<span style={{display:'inline-flex',alignItems:'center',gap:'var(--vf-space-xs)'}}>{c.trailing?null:artwork}{name}{c.trailing?artwork:null}</span>}
-          </SplitButtonAction>
-          <SplitButtonTrigger aria-label={splitTriggerName(c)} disabled={c.disableMenu}><Icon icon={chevronDownIcon} /></SplitButtonTrigger>
-          <SplitButtonContent aria-label={splitMenuName(c)}>
-            {items.map(item=><SplitButtonItem key={item.id} aria-label={item.label} aria-description={item.description||undefined} data-vf-text-value={item.label}
-              data-vf-menu-tone={item.danger?'danger':undefined} disabled={item.disabled} onSelect={()=>activate(item.label,'onSelect',item.id)}>
-              {item.icon?<span data-vf-menu-leading="" aria-hidden><Icon icon={item.icon}/></span>:null}
-              <span data-vf-menu-label="">{item.label}{item.description?<span data-vf-menu-description="">{item.description}</span>:null}</span>
-              {item.shortcut?<span data-vf-menu-trailing="" aria-hidden>{item.shortcut}</span>:null}
-            </SplitButtonItem>)}
-          </SplitButtonContent>
-        </SplitButtonRoot>
-        <Text role="status" variant="body-sm" tone="secondary">{lastAction}</Text>
-      </Flow>,report);
-    },
-    source: (configuration: Configuration) => {
-      const c = configuration as SplitConfig;
-      const items = splitActions(c);
-      const name=label(c,'Save');
-      const icon='<Icon icon={bookmarkIcon} />';
-      const action=c.artwork==='none'?content(name):c.artwork==='icon only'?icon:markup('span',['style={{ display: "inline-flex", alignItems: "center", gap: "var(--vf-space-xs)" }}'],(c.trailing?[content(name),icon]:[icon,content(name)]).join('\n'));
-      const imports=["import { useState } from 'react';",importLine('SplitButtonRoot, SplitButtonAction, SplitButtonTrigger, SplitButtonContent, SplitButtonItem','split-button'),
-        ...iconImports('chevronDownIcon','chevron-down'),...(c.artwork!=='none'?iconImports('bookmarkIcon','bookmark'):[]),
-        ...items.flatMap(item=>item.symbol&&item.iconPath?iconImports(item.symbol,item.iconPath):[]),importLine('Flow','layout'),importLine('Text','text')];
-      const jsx=markup('Flow',['gap="sm"','align="center"'],
-        markup('SplitButtonRoot',[],markup('SplitButtonAction',[attribute('type',c.nativeType,'button'),flag('disabled',c.disabled),c.artwork==='icon only'?attribute('aria-label',name):'','onClick={() => setLastAction('+JSON.stringify(name)+')}'],action)+'\n'+
-          markup('SplitButtonTrigger',[attribute('aria-label',splitTriggerName(c)),flag('disabled',c.disableMenu)],'<Icon icon={chevronDownIcon} />')+'\n'+
-          markup('SplitButtonContent',[attribute('aria-label',splitMenuName(c))],items.map(item=>markup('SplitButtonItem',[attribute('aria-label',item.label),attribute('aria-description',item.description,''),attribute('data-vf-text-value',item.label),item.danger?'data-vf-menu-tone="danger"':'',flag('disabled',item.disabled),'onSelect={() => setLastAction('+JSON.stringify(item.label)+')}'],
-            [item.icon?markup('span',['data-vf-menu-leading=""','aria-hidden="true"'],'<Icon icon={'+item.symbol+'} />'):'',
-              markup('span',['data-vf-menu-label=""'],[content(item.label),item.description?markup('span',['data-vf-menu-description=""'],content(item.description)):''].filter(Boolean).join('\n')),
-              item.shortcut?markup('span',['data-vf-menu-trailing=""','aria-hidden="true"'],content(item.shortcut)):''].filter(Boolean).join('\n'))).join('\n')))+'\n'+
-        markup('Text',['role="status"','variant="body-sm"','tone="secondary"'],'{lastAction}'));
-      return nativeActionSource(c.nativeType,imports,jsx,["const [lastAction, setLastAction] = useState('');"]);
     },
   },
   toolbar:{

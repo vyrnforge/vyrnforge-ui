@@ -7,6 +7,7 @@
   [data-vf-text] {
     color: var(--vf-color-text);
     margin: 0;
+    overflow-wrap: anywhere;
   }
 
   :where(mark[data-vf-text]) {
@@ -16,7 +17,7 @@
   }
 
   @media (forced-colors: active) {
-    :where(mark[data-vf-text]) {
+    mark[data-vf-text] {
       background: Highlight;
       color: HighlightText;
     }

@@ -12,191 +12,171 @@
     "motion.feedback"
   ],
   "configuration": {
-    "fields": [
-      {
-        "kind": "text",
-        "key": "label",
-        "label": "Label",
-        "default": "Save changes",
-        "description": "Visible action label or accessible name for an icon-only action."
-      },
-      {
-        "kind": "boolean",
-        "key": "leading",
-        "label": "Leading artwork",
-        "default": false,
-        "description": "Display artwork before the main content."
-      },
-      {
-        "kind": "boolean",
-        "key": "trailing",
-        "label": "Trailing artwork",
-        "default": false,
-        "description": "Display artwork after the main content."
-      },
-      {
-        "kind": "boolean",
-        "key": "iconOnly",
-        "label": "Icon only",
-        "default": false,
-        "description": "Display a square icon-only action with an accessible name."
-      },
-      {
-        "description": "Controls the visual emphasis of the action.",
-        "familyField": "variant"
-      },
-      {
-        "description": "Controls the semantic color of the action.",
-        "familyField": "tone"
-      },
-      {
-        "description": "Inherit scoped control sizing or select an explicit size.",
-        "familyField": "size"
-      },
-      {
-        "description": "Controls the corner geometry of the action.",
-        "familyField": "shape"
-      },
-      {
-        "description": "Use intrinsic width or fill the available inline space.",
-        "familyField": "width"
-      },
-      {
-        "description": "Controls the visual elevation of the action.",
-        "familyField": "elevation"
-      },
-      {
-        "contract": "interaction.disabled",
-        "description": "Prevent native activation and sequential keyboard focus."
-      },
-      {
-        "kind": "boolean",
-        "key": "ariaDisabled",
-        "label": "ARIA disabled",
-        "default": false,
-        "description": "Communicate unavailability while retaining native focusability."
-      },
-      {
-        "contract": "interaction.loading",
-        "description": "Display loading feedback without implicitly disabling activation."
-      },
-      {
-        "contract": "forms.native-action-type",
-        "description": "Explore native button, submit and reset behavior."
-      },
-      {
-        "kind": "choice",
-        "key": "presentation",
-        "label": "Presentation",
-        "default": "button",
-        "options": [
-          {
-            "value": "button",
-            "label": "button"
-          },
-          {
-            "value": "fab",
-            "label": "fab"
-          }
-        ],
-        "description": "Button is an inline action; FAB is a prominent spatially separated action. Both retain native button semantics.",
-        "visual": "action-presentation"
-      },
-      {
-        "kind": "choice",
-        "key": "fabShape",
-        "label": "FAB shape",
-        "default": "rounded",
-        "options": [
-          {
-            "value": "rounded",
-            "label": "rounded"
-          },
-          {
-            "value": "round",
-            "label": "round"
-          },
-          {
-            "value": "square",
-            "label": "square"
-          }
-        ],
-        "description": "FAB geometry: rounded, round (circle or pill), or square.",
-        "visual": "shape"
-      },
-      {
-        "kind": "boolean",
-        "key": "extended",
-        "label": "Extended FAB",
-        "default": false,
-        "description": "Show a text label alongside the FAB icon. A standard FAB is icon-only."
-      },
-      {
-        "contract": "layout.fab-placement-example",
-        "description": "Place the FAB inline or at a logical corner of its positioned container. Avoid covering focused controls or critical content.",
-        "visual": "placement"
-      },
-      {
-        "kind": "text",
-        "key": "offset",
-        "label": "Placement offset",
-        "default": "1rem",
-        "description": "CSS length for the inset from the selected logical corner."
-      },
-      {
-        "contract": "appearance.fab-variant",
-        "description": "Primary or secondary visual emphasis for a floating action.",
-        "visual": "action-variant"
-      }
-    ],
     "sections": [
       {
         "label": "Content",
-        "keys": [
-          "label",
-          "leading",
-          "trailing",
-          "iconOnly"
+        "fields": [
+          {
+            "kind": "text",
+            "key": "label",
+            "label": "Label",
+            "default": "Save changes",
+            "description": "Visible action label or accessible name for an icon-only action."
+          },
+          {
+            "kind": "boolean",
+            "key": "extended",
+            "label": "Extended FAB",
+            "default": false,
+            "description": "Show a text label alongside the FAB icon. A standard FAB is icon-only."
+          },
+          {
+            "kind": "boolean",
+            "key": "leading",
+            "label": "Leading artwork",
+            "default": false,
+            "description": "Display artwork before the main content."
+          },
+          {
+            "kind": "boolean",
+            "key": "trailing",
+            "label": "Trailing artwork",
+            "default": false,
+            "description": "Display artwork after the main content."
+          },
+          {
+            "kind": "boolean",
+            "key": "iconOnly",
+            "label": "Icon only",
+            "default": false,
+            "description": "Display a square icon-only action with an accessible name."
+          }
         ]
       },
       {
         "label": "Appearance",
-        "keys": [
-          "variant",
-          "tone",
-          "size",
-          "shape",
-          "width",
-          "elevation"
+        "fields": [
+          {
+            "description": "Controls the visual emphasis of the action.",
+            "familyField": "variant"
+          },
+          {
+            "contract": "appearance.fab-variant",
+            "description": "Primary or secondary visual emphasis for a floating action.",
+            "visual": "action-variant"
+          },
+          {
+            "description": "Controls the semantic color of the action.",
+            "familyField": "tone"
+          },
+          {
+            "description": "Inherit scoped control sizing or select an explicit size.",
+            "familyField": "size"
+          },
+          {
+            "contract": "geometry.fab-size"
+          },
+          {
+            "description": "Controls the corner geometry of the action.",
+            "familyField": "shape"
+          },
+          {
+            "kind": "choice",
+            "key": "fabShape",
+            "label": "FAB shape",
+            "default": "rounded",
+            "options": [
+              {
+                "value": "rounded",
+                "label": "rounded"
+              },
+              {
+                "value": "round",
+                "label": "round"
+              },
+              {
+                "value": "square",
+                "label": "square"
+              }
+            ],
+            "description": "FAB geometry: rounded, round (circle or pill), or square.",
+            "visual": "shape"
+          },
+          {
+            "description": "Use intrinsic width or fill the available inline space.",
+            "familyField": "width"
+          },
+          {
+            "description": "Controls the visual elevation of the action.",
+            "familyField": "elevation"
+          }
         ]
       },
       {
         "label": "Interaction",
-        "keys": [
-          "loading",
-          "disabled",
-          "ariaDisabled"
+        "fields": [
+          {
+            "contract": "interaction.loading",
+            "description": "Display loading feedback without implicitly disabling activation."
+          },
+          {
+            "contract": "interaction.disabled",
+            "description": "Prevent native activation and sequential keyboard focus."
+          },
+          {
+            "kind": "boolean",
+            "key": "ariaDisabled",
+            "label": "ARIA disabled",
+            "default": false,
+            "description": "Communicate unavailability while retaining native focusability."
+          }
         ]
       },
       {
         "label": "Forms",
-        "keys": [
-          "nativeType"
+        "fields": [
+          {
+            "contract": "forms.native-action-type",
+            "description": "Explore native button, submit and reset behavior."
+          }
         ]
       },
       {
         "label": "Presentation",
-        "keys": [
-          "presentation",
-          "fabVariant",
-          "fabShape",
-          "extended",
-          "placement",
-          "offset"
+        "fields": [
+          {
+            "kind": "choice",
+            "key": "presentation",
+            "label": "Presentation",
+            "default": "button",
+            "options": [
+              {
+                "value": "button",
+                "label": "button"
+              },
+              {
+                "value": "fab",
+                "label": "fab"
+              }
+            ],
+            "description": "Button is an inline action; FAB is a prominent spatially separated action. Both retain native button semantics.",
+            "visual": "action-presentation"
+          },
+          {
+            "contract": "layout.fab-placement-example",
+            "description": "Place the FAB inline or at a logical corner of its positioned container. Avoid covering focused controls or critical content.",
+            "visual": "placement"
+          },
+          {
+            "kind": "text",
+            "key": "offset",
+            "label": "Placement offset",
+            "default": "1rem",
+            "description": "CSS length for the inset from the selected logical corner."
+          }
         ]
       }
-    ],
-    "presets": []
+    ]
   },
   "exampleFrame": {
     "forms": true

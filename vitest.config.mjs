@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { defineConfig } from 'vitest/config';
-import { studioRegistrySource } from './apps/docs/build-support/studio-discovery.mjs';
+import { registryPath, studioRegistrySource } from './apps/docs/build-support/studio-discovery.mjs';
 import { packageIds } from './tooling/policy.mjs';
 
 const packageProjects = packageIds
@@ -37,8 +37,12 @@ export default defineConfig({
       {
         plugins: [{
           name: 'studio-registry',
+          configureVitest({ defineCacheKeyGenerator }) {
+            // The placeholder stays unchanged when product owners add or move Studio adapters.
+            defineCacheKeyGenerator(({ id }) => id.endsWith(registryPath) ? false : undefined);
+          },
           load(id) {
-            if (id.endsWith('/developer-studio/product-recipes.ts')) return studioRegistrySource();
+            if (id.endsWith(registryPath)) return studioRegistrySource();
           },
         }],
         test: {

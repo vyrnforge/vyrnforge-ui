@@ -216,18 +216,12 @@ test('Retired Button, Text, Slider, Dialog and Button-family group learning URLs
     await toggleApi.locator(':scope > summary').click();
     await toggleApi.getByText('Setup and usage reference',{exact:true}).click();
     await expect(toggleApi).toContainText('@vyrnforge/react/toggle-button');
-    await toggleApi.getByText('Runnable examples',{exact:true}).click();
-    const toggleExamples=toggleApi.getByRole('list',{name:'Runnable examples'});
-    await expect(toggleExamples.getByRole('link')).toHaveCount(7);
-    for(const link of await toggleExamples.getByRole('link').all()){
-      const href=await link.evaluate(el=>el.href);
-      expect((await page.request.get(href)).ok(),href).toBe(true);
-    }
+    await expect(toggleApi.getByText('Runnable examples',{exact:true})).toHaveCount(0);
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
     for (const [route, count, guidance] of [
-      ['components/toggle-group/',4,'@vyrnforge/react/toggle-group'],
-      ['patterns/button-group/',6,'Composition contract'],
-      ['components/split-button/',1,'@vyrnforge/react/split-button'],
+      ['components/toggle-group/',0,'@vyrnforge/react/toggle-group'],
+      ['patterns/button-group/',0,'Composition contract'],
+      ['components/split-button/',0,'@vyrnforge/react/split-button'],
       ['components/slider/',6,'@vyrnforge/react/slider'],
       ['components/dialog/',1,'@vyrnforge/react/dialog'],
       ['components/combobox/',2,'@vyrnforge/react/combobox'],
@@ -239,6 +233,10 @@ test('Retired Button, Text, Slider, Dialog and Button-family group learning URLs
       await groupApi.locator(':scope > summary').click();
       if(route.startsWith('components/')) await groupApi.getByText('Setup and usage reference',{exact:true}).click();
       await expect(groupApi).toContainText(guidance);
+      if (!count) {
+        await expect(groupApi.getByText('Runnable examples',{exact:true})).toHaveCount(0);
+        continue;
+      }
       await groupApi.getByText('Runnable examples',{exact:true}).click();
       const examples=groupApi.getByRole('list',{name:'Runnable examples'});
       await expect(examples.getByRole('link')).toHaveCount(count);

@@ -1,6 +1,6 @@
 import { measurementProfiles } from './measurement-profiles.mjs';
 import { normalizeGalleryPresentation } from './gallery-presentation.mjs';
-import { resolveStudioConfiguration } from './studio-configuration.mjs';
+import { prepareStudioConfiguration, resolveStudioConfiguration } from './studio-configuration.mjs';
 import { projectPropertyContractUsage, projectThemePropertyContracts } from './property-contracts.mjs';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
@@ -329,18 +329,10 @@ function studioMetadata(root, owner) {
   if (authored.schemaVersion !== 1 || Object.keys(authored).some(key => !['schemaVersion', 'exampleFrame', 'configuration', 'themeContracts'].includes(key))) {
     throw new Error('Invalid Studio metadata: ' + owner.id);
   }
-  if (owner.componentFamily && Array.isArray(authored.configuration?.fields)) {
-    const file = owner.componentFamily.path + '/studio/fields.json';
-    const fields = exists(root, file) ? readJson(root, file) : {};
-    authored.configuration.fields = authored.configuration.fields.map(field => {
-      if (!Object.hasOwn(field, 'familyField')) return field;
-      const { familyField, description, ...extra } = field;
-      if (!Object.hasOwn(fields, familyField) || Object.keys(extra).length) {
-        throw new Error('Invalid family field for ' + owner.id + ': ' + familyField);
-      }
-      return { ...fields[familyField], ...(description && { description }) };
-    });
-  }
+  const familyFile = owner.componentFamily?.path && owner.componentFamily.path + '/studio/fields.json';
+  const configuration = authored.configuration && prepareStudioConfiguration(
+    authored.configuration, familyFile && exists(root, familyFile) ? readJson(root, familyFile) : {},
+  );
   const frame = authored.exampleFrame ?? {};
   if (!frame || typeof frame !== 'object' || Array.isArray(frame) ||
       Object.keys(frame).some(key => !['forms', 'size'].includes(key)) ||
@@ -349,8 +341,8 @@ function studioMetadata(root, owner) {
     throw new Error('Invalid Studio example frame: ' + owner.id);
   }
   return { schemaVersion: 1, exampleFrame: { forms: frame.forms ?? false, size: frame.size ?? 'regular' },
-    configuration: authored.configuration ? resolveStudioConfiguration(authored.configuration) : null,
-    propertyContracts: projectPropertyContractUsage(authored.configuration),
+    configuration: configuration ? resolveStudioConfiguration(configuration) : null,
+    propertyContracts: projectPropertyContractUsage(configuration),
     themeProperties: projectThemePropertyContracts(authored.themeContracts) };
 }
 
@@ -368,8 +360,12 @@ function normalizeOwner(root, component, framework, graph) {
   const adaptation = frameworkContent(root, component, surface);
   const examples = [...frameworkExamples(root, component, framework), ...referencedFrameworkExamples(root, component, framework)];
   if (new Set(examples.map(example => example.id)).size !== examples.length) throw new Error('Duplicate documentation example: ' + component.id);
+  const studio = studioMetadata(root, component);
+  // Preserve the canonical family landing page on surfaces without a runnable example.
+  const studioGuide = component.facets.studio && studio.configuration &&
+    (framework.id === 'react' || component.componentFamily?.defaultComponent === component.unitId);
   const patternGuide = component.kind === 'pattern' && !Object.keys(component.surfaces).length &&
-    component.documentationAvailable && (framework.id === 'native-web' || examples.length > 0);
+    component.documentationAvailable && (framework.id === 'native-web' || examples.length > 0 || Boolean(studioGuide));
   const cssOnlyGuide = !apiAvailable && Boolean(cssRecipeStyle && shared.content && examples.length);
   const guideOnly = patternGuide || cssOnlyGuide;
   if (!apiAvailable && !guideOnly) return null;
@@ -384,7 +380,6 @@ function normalizeOwner(root, component, framework, graph) {
     unit: component.id, framework: framework.id, sharedContent: shared.content,
     frameworkContent: adaptation.content, examples,
   }) : null;
-  const studio = studioMetadata(root, component);
   const accessibility = accessibilityEvidence(root, component);
   const group = component.documentationGroup ?? 'components';
 
@@ -416,7 +411,7 @@ function normalizeOwner(root, component, framework, graph) {
     measurements: measurementMetadata(root, component),
     studio,
     componentRelations: component.kind === 'component' && apiAvailable ? directComponentReferences(root, graph, component, framework.surface) : [],
-    showcaseAvailable: Boolean(shared.content && (guideOnly || examples.length || (component.facets.studio && studio.configuration))),
+    showcaseAvailable: Boolean(shared.content && (guideOnly || examples.length || studioGuide)),
     apiAvailable,
     showcaseRoute: component.kind === 'pattern'
       ? `patterns/${component.unitId}/`

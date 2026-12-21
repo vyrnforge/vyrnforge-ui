@@ -223,6 +223,7 @@ activation and form submission. Inspect shows the rendered dimensions.
 
 Use the existing Fab export for a prominent, separate command. Provide
 an accessible name for icon-only actions. Floating placement is optional.
+Studio offers small, medium and large FAB sizes. The default is medium.
 
 ## Compatibility
 

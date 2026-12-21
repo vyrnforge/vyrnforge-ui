@@ -22,6 +22,7 @@ test('Kbd preserves native semantics, presentation and adapted readability', asy
   await page.setViewportSize({ width: 320, height: 720 });
   await page.locator('html').evaluate(el => { el.dir = 'rtl'; el.style.fontSize = '200%'; el.dataset.vfTheme = 'dark'; });
   await expect(page.locator('#kbd')).toHaveText('Enter');
+  await kbd.evaluate(node => { node.textContent = 'KeyboardShortcut'.repeat(8); });
   const sizes = await page.evaluate(() => ({
     scrollWidth: document.documentElement.scrollWidth,
     clientWidth: document.documentElement.clientWidth,

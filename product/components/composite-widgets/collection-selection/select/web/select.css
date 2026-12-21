@@ -237,8 +237,10 @@
      imports shared selection.css after Select. Keep the specificity limited
      to the composed-popup marker; consumer layers can still override it. */
   :where([data-vf-select-content][popover])[data-vf-select-popup-width] {
+    /* An area cap alone can shrink the list to a few pixels and prevent
+       flip-block. Request room for options without stretching short lists. */
     max-block-size: min(
-      calc(100% - 2 * var(--_vf-select-offset, var(--vf-space-xs))),
+      max(min(12rem, 30dvh), 100% - 2 * var(--_vf-select-offset, var(--vf-space-xs))),
       var(--_vf-select-max-height, 100dvh),
       calc(100dvh - 1rem)
     );

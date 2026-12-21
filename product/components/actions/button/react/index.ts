@@ -3,7 +3,7 @@ import { ActionContent } from '../../shared/react/action-content.js';
 import { useActionGroup } from '../../shared/react/action-group-context.js';
 import { useActionActivation } from '../../shared/react/use-action-activation.js';
 import { resolveButtonProperties } from '../shared/defaults.js';
-import type { ButtonProperties } from '../shared/property-types.js';
+import type { ButtonProperties, ButtonTone, ButtonLegacyVariant } from '../shared/property-types.js';
 
 export type {
   ButtonVariant,
@@ -85,11 +85,11 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
   );
 });
 
-// Compatibility until FAB has its own owner.
+/** Floating presentation of Button with an icon-only default. */
 export type FabShape = 'rounded' | 'round' | 'square';
-export type FabTone = 'accent' | 'neutral' | 'success' | 'danger' | 'warning' | 'info';
+export type FabTone = ButtonTone;
 export interface FabProps extends Omit<ButtonProps, 'variant' | 'iconOnly' | 'shape' | 'tone'> {
-  variant?: 'primary' | 'secondary';
+  variant?: ButtonLegacyVariant;
   shape?: FabShape;
   tone?: FabTone;
   extended?: boolean;
@@ -99,14 +99,14 @@ export const Fab = forwardRef<HTMLButtonElement, FabProps>(function Fab(
   { shape = 'rounded', tone = 'accent', extended = false, type = 'button', size = 'md', ...props },
   ref,
 ) {
-  return createElement(Button, {
+  const buttonProps = {
     ...props,
-    ref,
     type,
     size,
     iconOnly: !extended,
     'data-vf-fab': '',
     'data-vf-fab-shape': shape,
     'data-vf-fab-tone': tone,
-  } as ButtonProps & Record<string, unknown>);
+  };
+  return createElement(Button, { ...buttonProps, ref });
 });

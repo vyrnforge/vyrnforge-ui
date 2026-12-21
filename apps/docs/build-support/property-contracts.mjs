@@ -4,10 +4,10 @@ const entry = (category, kind, purpose, configuration, profile, tokens = []) =>
   Object.freeze({ category, kind, purpose, configuration, ...(profile ? { profile } : {}), tokens: Object.freeze(tokens) });
 
 const contracts = Object.freeze({
-  'appearance.readable-text-tone': entry('appearance', 'component', 'Shared readable semantic foreground roles and omitted/inherited Text color; primary/accent and secondary/muted are aliases. On-accent foreground requires an accent surface; not Badge or Chip surface severity.', 'instance', 'readable-text-tone'),
+  'appearance.readable-text-tone': entry('appearance', 'component', 'Shared readable semantic foreground roles and the default theme text color; primary/accent and secondary/muted are aliases. On-accent foreground requires an accent surface; not Badge or Chip surface severity.', 'instance', 'readable-text-tone'),
   'appearance.artwork-text-tone': entry('appearance', 'component', 'Same readable semantic foreground roles for monochrome Icon artwork; retain accent-colored specimen default. Primary/accent and secondary/muted are public aliases, not extra colors.', 'instance', 'artwork-text-tone'),
   'typography.text-role': entry('typography', 'component', 'Shared public TextVariant vocabulary; Text has a body-md default independent of its semantic HTML element.', 'instance', 'typography-role'),
-  'typography.optional-text-role': entry('typography', 'component', 'Shared TextVariant vocabulary on inline Code; default omits the optional property and preserves native code typography. Not a CodeBlock property.', 'instance', 'typography-role-optional'),
+  'typography.optional-text-role': entry('typography', 'component', 'Inline Code and Kbd accept a shared typography role. Omitting it preserves each native style. CodeBlock uses preformatted text.', 'instance', 'typography-role-optional'),
   'geometry.compact-chip-size': entry('geometry', 'component', 'Compact Chip footprint and removal affordance; existing fixed nominal default, not an inherited ordinary control height.', 'instance', 'control-size'),
   'geometry.identity-size': entry('geometry', 'component', 'Avatar identity footprint with applicable group default; not global control sizing.', 'instance', 'control-size'),
   'geometry.switch-size': entry('geometry', 'component', 'Switch nominal selection drives independent track, thumb and interaction target; existing Studio fixed selection, runtime scoped omission remains separate.', 'scoped', 'control-size'),
@@ -48,6 +48,7 @@ const contracts = Object.freeze({
   'geometry.navigation-size': entry('geometry', 'component', 'SideNav nominal destination geometry; Studio retains explicit medium selection, not an ordinary action prop.', 'instance', 'control-size'),
   'media.icon-size': entry('media', 'component', 'Nominal icon artwork size used by Icon and Rating artwork; interaction target remains independently owned.', 'instance', 'control-size'),
   'geometry.tabs-size': entry('geometry', 'component', 'Tabs list painted tab geometry via the documented data-vf-tabs-size marker; omission uses the existing component default.', 'instance', 'control-size-default'),
+  'geometry.fab-size': entry('geometry', 'component', 'Floating action diameter or extended height, medium by default.', 'instance', 'fab-size'),
   'geometry.tooltip-size': entry('geometry', 'component', 'Tooltip content padding and typography, independent of trigger size.', 'instance', 'control-size'),
   'geometry.badge-size': entry('geometry', 'component', 'Badge count/dot footprint with existing medium default, independent of target geometry.', 'instance', 'control-size'),
   'geometry.list-size': entry('geometry', 'component', 'List row/content sizing, with existing medium default.', 'instance', 'control-size'),

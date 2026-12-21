@@ -15,13 +15,7 @@ Typography is a first-class elemental primitive family.
 
 ## Media
 
-Media is a first-class elemental primitive ownership family, not a runtime component or public package.
-
-- `media/icon` is the genuine visual primitive. It owns reusable glyph definitions/rendering, sizing, variants, canonical styling, and decorative-versus-meaningful accessibility treatment.
-- `media/image` is a native-backed presentation treatment over `img`. Native HTML owns alternative text, loading, decoding, source selection, fetch priority, intrinsic sizing, and browser image behavior.
-- Image does not own asset loading, failure recovery, fallback composition, galleries, zooming, cropping workflows, or another higher-level media experience.
-- Framework-specific Image wrappers are not required merely for symmetry; Native Web styling is currently the smallest correct reusable surface.
-- The official glyph catalog remains independently distributed through `@vyrnforge/icons`; Media is source ownership, not a package boundary.
+[Media](../media/) owns Image. [Icon](../../foundations/icon/) owns glyph rendering and accessibility. The optional glyph catalog is distributed through `@vyrnforge/icons`.
 
 Surface, Separator, ColorSwatch, and VisuallyHidden are not standalone elemental primitive product units. Surface remains foundation visual vocabulary; native `<hr>` and context-owned parts cover separator semantics; `data-vf-visually-hidden` remains an accessibility-foundation hook in `foundation.css`; contextual swatches belong to their owning component such as ColorPicker. Structured loading placeholders are not an elemental primitive; they are one presentation inside the Loading Pattern under `product/patterns/loading/`. Future elemental primitives are proposed fresh rather than inherited from the original inventory.
 

@@ -1,0 +1,148 @@
+{
+  "schemaVersion": 1,
+  "configuration": {
+    "sections": [
+      {
+        "label": "Content",
+        "fields": [
+          {
+            "kind": "text",
+            "key": "label",
+            "label": "Primary action",
+            "default": "Save"
+          },
+          {
+            "contract": "artwork.action-preview",
+            "description": "Compose primary action text and artwork. Icon-only keeps the accessible name; it does not imply ordinary Button square sizing.",
+            "visual": "artwork"
+          },
+          {
+            "contract": "artwork.trailing-action-example",
+            "description": "Move artwork after the visible primary action label."
+          },
+          {
+            "kind": "text",
+            "key": "triggerName",
+            "label": "Trigger name",
+            "default": "More save options"
+          },
+          {
+            "kind": "text",
+            "key": "menuName",
+            "label": "Menu name",
+            "default": "Save options"
+          },
+          {
+            "kind": "collection",
+            "key": "items",
+            "label": "Menu actions",
+            "minItems": 1,
+            "maxItems": 6,
+            "itemLabelKey": "label",
+            "itemFields": [
+              {
+                "contract": "forms.action-member-label-example"
+              },
+              {
+                "kind": "choice",
+                "key": "icon",
+                "label": "Icon",
+                "default": "none",
+                "options": [
+                  {
+                    "value": "none",
+                    "label": "None"
+                  },
+                  {
+                    "value": "copy",
+                    "label": "Copy"
+                  },
+                  {
+                    "value": "bookmark",
+                    "label": "Bookmark"
+                  },
+                  {
+                    "value": "edit",
+                    "label": "Edit"
+                  }
+                ]
+              },
+              {
+                "contract": "interaction.disabled"
+              },
+              {
+                "kind": "text",
+                "key": "description",
+                "label": "Description",
+                "default": ""
+              },
+              {
+                "kind": "text",
+                "key": "shortcut",
+                "label": "Shortcut label",
+                "default": "",
+                "description": "Illustrative text only; no shortcut is registered."
+              },
+              {
+                "kind": "boolean",
+                "key": "danger",
+                "label": "Destructive tone",
+                "default": false
+              }
+            ],
+            "default": [
+              {
+                "id": "copy",
+                "values": {
+                  "label": "Save as copy",
+                  "icon": "none",
+                  "disabled": false,
+                  "description": "",
+                  "shortcut": "",
+                  "danger": false
+                }
+              },
+              {
+                "id": "template",
+                "values": {
+                  "label": "Save as template",
+                  "icon": "none",
+                  "disabled": false,
+                  "description": "",
+                  "shortcut": "",
+                  "danger": false
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Interaction",
+        "fields": [
+          {
+            "kind": "boolean",
+            "key": "disabled",
+            "label": "Disable primary action",
+            "default": false
+          },
+          {
+            "kind": "boolean",
+            "key": "disableMenu",
+            "label": "Disable menu trigger",
+            "default": false
+          }
+        ]
+      },
+      {
+        "label": "Forms",
+        "fields": [
+          {
+            "contract": "forms.native-action-type",
+            "description": "Primary action only. Menu trigger and menu commands remain ordinary buttons."
+          }
+        ]
+      }
+    ]
+  }
+}

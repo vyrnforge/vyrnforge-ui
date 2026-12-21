@@ -11,7 +11,7 @@ export interface ToggleButtonConnection {
 
 export function connectToggleButton(
   button: HTMLButtonElement,
-  options: ToggleButtonConnectOptions = {}
+  options: ToggleButtonConnectOptions = {},
 ): ToggleButtonConnection {
   let pressed = button.getAttribute('aria-pressed') === 'true' || options.defaultPressed === true;
 
@@ -19,7 +19,11 @@ export function connectToggleButton(
     button.setAttribute('aria-pressed', String(pressed));
   };
   const handleClick = (event: MouseEvent): void => {
-    if (button.disabled || event.defaultPrevented) return;
+    if (event.defaultPrevented) return;
+    if (button.matches(':disabled') || button.getAttribute('aria-disabled') === 'true') {
+      event.preventDefault();
+      return;
+    }
     pressed = !pressed;
     render();
     options.onPressedChange?.(pressed, event);
@@ -28,8 +32,15 @@ export function connectToggleButton(
   render();
   button.addEventListener('click', handleClick);
   return {
-    disconnect() { button.removeEventListener('click', handleClick); },
-    getPressed() { return pressed; },
-    setPressed(nextPressed: boolean) { pressed = nextPressed; render(); },
+    disconnect() {
+      button.removeEventListener('click', handleClick);
+    },
+    getPressed() {
+      return pressed;
+    },
+    setPressed(nextPressed: boolean) {
+      pressed = nextPressed;
+      render();
+    },
   };
 }

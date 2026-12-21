@@ -1,10 +1,10 @@
 import { expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { propertyContractProfile } from './property-contracts.mjs';
-import { resolveStudioConfiguration } from './studio-configuration.mjs';
+import { prepareStudioConfiguration, resolveStudioConfiguration } from './studio-configuration.mjs';
 
 it('reuses action artwork and the group-specific action variant profile without duplicating editors', () => {
-  const authored=JSON.parse(readFileSync(new URL('../../../product/patterns/button-group/docs/studio.json',import.meta.url),'utf8')).configuration;
+  const authored=prepareStudioConfiguration(JSON.parse(readFileSync(new URL('../../../product/patterns/button-group/studio/studio.json',import.meta.url),'utf8')).configuration);
   const legacy={...authored,fields:authored.fields.map(field=>{
     if (!['appearance.group-action-variant','artwork.action-preview'].includes(field.contract)) return field;
     const {contract,...rest}=field;

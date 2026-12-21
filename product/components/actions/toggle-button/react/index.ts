@@ -1,5 +1,7 @@
 import { createElement, forwardRef, useState } from 'react';
 import type { ButtonHTMLAttributes, MouseEvent } from 'react';
+import { togglePressed } from '../../shared/behaviors/toggle.js';
+import { useActionActivation } from '../../shared/react/use-action-activation.js';
 
 export interface ToggleButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'aria-pressed'> {
   pressed?: boolean;
@@ -12,11 +14,30 @@ export interface ToggleButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonE
 }
 
 export const ToggleButton = forwardRef<HTMLButtonElement, ToggleButtonProps>(function ToggleButton(
-  { pressed, defaultPressed = false, size, iconOnly = false, onPressedChange, onClick, type = 'button', disabled, ...nativeProps },
-  ref
+  {
+    pressed,
+    defaultPressed = false,
+    size,
+    iconOnly = false,
+    onPressedChange,
+    onClick,
+    type = 'button',
+    disabled,
+    ...nativeProps
+  },
+  ref,
 ) {
   const [internalPressed, setInternalPressed] = useState(defaultPressed);
   const currentPressed = pressed ?? internalPressed;
+  const handleClick = useActionActivation({
+    ...(disabled !== undefined && { disabled }),
+    ...(onClick && { onClick }),
+    onActivate(event) {
+      const nextPressed = togglePressed(currentPressed);
+      if (pressed === undefined) setInternalPressed(nextPressed);
+      onPressedChange?.(nextPressed, event);
+    },
+  });
   return createElement('button', {
     ...nativeProps,
     ref,
@@ -27,12 +48,6 @@ export const ToggleButton = forwardRef<HTMLButtonElement, ToggleButtonProps>(fun
     'data-vf-toggle-button': '',
     'data-vf-size': size,
     'data-vf-icon-only': iconOnly ? '' : undefined,
-    onClick: (event: MouseEvent<HTMLButtonElement>) => {
-      onClick?.(event);
-      if (event.defaultPrevented || disabled) return;
-      const nextPressed = !currentPressed;
-      if (pressed === undefined) setInternalPressed(nextPressed);
-      onPressedChange?.(nextPressed, event);
-    },
+    onClick: handleClick,
   });
 });

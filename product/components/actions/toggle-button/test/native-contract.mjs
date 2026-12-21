@@ -42,6 +42,14 @@ export default {
     }, token);
     await expect(control).toHaveCSS('background-color', await tokenColor('--vf-color-surface'));
     await expect(control).not.toHaveAttribute('data-vf-pressed');
+    if (port === 'web' || port === 'react') {
+      await control.evaluate(button => button.setAttribute('aria-disabled', 'true'));
+      await control.focus();
+      await control.press('Space');
+      await expect(control).toBeFocused();
+      await expect(control).toHaveAttribute('aria-pressed', 'false');
+      await control.evaluate(button => button.removeAttribute('aria-disabled'));
+    }
     await control.click();
     await expect(control).toHaveAttribute('aria-pressed', 'true');
     await page.mouse.move(0, 0);

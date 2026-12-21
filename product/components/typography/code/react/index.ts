@@ -1,11 +1,11 @@
 import { createElement, forwardRef } from 'react';
 import type { ComponentPropsWithoutRef } from 'react';
-import type { TypographyRole as TextVariant } from '@vyrnforge/core/typography';
+import type { TypographyRole } from '@vyrnforge/core/typography';
 
 /** Native inline code with the canonical Web code styling hook. */
 export interface CodeProps extends ComponentPropsWithoutRef<'code'> {
   /** Optional shared typography role; canonical Web CSS owns presentation. */
-  variant?: TextVariant;
+  variant?: TypographyRole;
 }
 
 export const Code = forwardRef<HTMLElement, CodeProps>(function Code(

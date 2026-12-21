@@ -1,3 +1,4 @@
+import { useStudioWorkspace } from '../state/StudioWorkspace.ts';
 import { useRef } from 'react';
 import { createPortal } from 'react-dom';
 import type { ReactNode, RefObject } from 'react';
@@ -23,6 +24,7 @@ interface MeasurementInspectorProps {
   direction: 'ltr' | 'rtl'; previewFirst: boolean; environment: string; children: ReactNode; integrated?: boolean; cssTarget?: HTMLElement | null; previewTools?: ReactNode;
 }
 export function MeasurementInspector({ model, title, previewRegion, environment, config, update, ready, direction, adapter, children, previewFirst, integrated = false, cssTarget, previewTools }: MeasurementInspectorProps) {
+  const pinned = useStudioWorkspace();
   const stageRef = useRef<HTMLDivElement>(null);
   const selectedPart = 'root';
   const inspection = useSpecimen(model, previewRegion, stageRef, environment, selectedPart);
@@ -40,7 +42,7 @@ export function MeasurementInspector({ model, title, previewRegion, environment,
   const styles = <StylingInspector model={model} snapshot={readout} historical={historical} active={state.active} setActive={state.setActive} direction={direction} ready={ready} />;
   return <Flow as="section" gap="md" className="vf-docs-measurement" id={'react-' + model.unit.split(':').at(-1) + '-measurement'}
     aria-label="Live measurements" data-vf-docs-preview-panel="" data-vf-docs-component-measurements={model.unit} data-vf-docs-measurement-inspecting={state.inspecting ? '' : undefined}>
-    <PreviewHeader title={state.inspecting ? title + ' measurements' : integrated && !adapter.pinnedWorkspace ? config.presentation === 'fab' ? 'FAB' : title : 'Preview'}
+    <PreviewHeader title={state.inspecting ? title + ' measurements' : integrated && !pinned ? config.presentation === 'fab' ? 'FAB' : title : 'Preview'}
       live={integrated && !state.inspecting} inspecting={state.inspecting} tools={previewTools}
       actions={<>
         {previewFirst && <ToggleButton size="sm" pressed={state.inspecting} disabled={!ready} onPressedChange={state.setInspect} aria-label="Inspect measurements" >{integrated && <Icon icon={maximizeIcon} />} {integrated ? 'Inspect' : 'Inspect measurements'}</ToggleButton>}

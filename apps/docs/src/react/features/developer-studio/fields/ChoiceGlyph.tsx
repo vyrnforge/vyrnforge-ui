@@ -1,3 +1,4 @@
+import { colors } from '@vyrnforge/react';
 import { Icon, SvgIcon } from '@vyrnforge/react/icon';
 import { Text } from '@vyrnforge/react/text';
 import { sunIcon } from '@vyrnforge/icons/sun';
@@ -12,6 +13,12 @@ import type { Field } from '../../../../../playground-config.mjs';
 
 export type VisualChoiceKind = NonNullable<Field['visual']> | 'preview-width' | 'preview-theme' | 'preview-direction';
 interface GlyphProps { kind: VisualChoiceKind; value: string }
+
+const toneColors: Readonly<Record<string, string>> = {
+  accent: colors.accent, success: colors.successForeground, danger: colors.dangerForeground,
+  warning: colors.warningForeground, info: colors.infoForeground, text: colors.text,
+  muted: colors.muted, subtle: colors.subtle, onAccent: colors.onAccent,
+};
 
 /** Schematic editor artwork, never an interactive or measured specimen. */
 export function ChoiceGlyph({ kind, value }: GlyphProps) {
@@ -87,7 +94,8 @@ export function ChoiceGlyph({ kind, value }: GlyphProps) {
         stroke={value === 'soft' ? 'none' : 'currentColor'} strokeDasharray={value === 'ghost' ? '3 3' : undefined} />}
       <path d="M13 14h14" className={value === 'primary' || value === 'solid' ? 'vf-docs-glyph-on-fill' : undefined} strokeWidth="2.5" />
     </>}
-    {kind === 'tone' && <circle cx="20" cy="14" r="9" className="vf-docs-tone-swatch" data-vf-docs-tone={value} />}
+    {kind === 'tone' && <circle cx="20" cy="14" r="9" data-vf-docs-tone={value}
+      fill={toneColors[value] ?? colors.muted} stroke={value === 'onAccent' ? colors.accent : 'none'} />}
     {kind === 'placement' && <>
       <rect x="4" y="3" width="32" height="22" rx="2" opacity=".55" />
       <circle className="vf-docs-glyph-logical" cx={value === 'inline' ? 20 : placement[1] === 'start' ? 11 : 29}

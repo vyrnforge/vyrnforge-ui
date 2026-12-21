@@ -59,5 +59,11 @@ test('Text preserves native semantics, shared typography and local token scope a
   });
   await expect(page.locator('#body')).toHaveCSS('font-size', '18px');
   await expect(page.locator('#body')).toHaveCSS('font-family', /Georgia/);
+  const fits = await body.evaluate(node => {
+    node.style.inlineSize = '10rem';
+    node.textContent = 'UnbrokenIdentifier'.repeat(10);
+    return node.scrollWidth <= node.clientWidth;
+  });
+  expect(fits).toBe(true);
   await expect(page.locator('#label')).toHaveCSS('font-size', '14px');
 });

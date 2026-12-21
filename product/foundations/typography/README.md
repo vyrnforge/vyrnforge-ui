@@ -6,6 +6,21 @@ Elements consume the same roles and CSS. This is not a new component or theme
 engine. Existing component APIs, semantic hosts and supported surfaces remain
 unchanged.
 
+## Choosing a surface
+
+| Use case               | Entry point                            | Example                                                                          |
+| ---------------------- | -------------------------------------- | -------------------------------------------------------------------------------- |
+| Typed role selection   | `@vyrnforge/core/typography`           | `typographyRoles` and `TypographyRole`                                           |
+| Existing semantic host | `@vyrnforge/web/styles/typography.css` | `<h2 data-vf-typography="title-lg">Billing</h2>`                                 |
+| Rich document          | `@vyrnforge/web/styles/typography.css` | `<article data-vf-prose>...</article>`                                           |
+| React text             | `@vyrnforge/react/text`                | `<Text as="h2" variant="title-lg">Billing</Text>`                                |
+| Source code            | `@vyrnforge/react/code`                | `<Code variant="body-sm">pnpm build</Code>` or `<CodeBlock>{source}</CodeBlock>` |
+| Keyboard input         | `@vyrnforge/react/kbd`                 | `<Kbd variant="label-md">Enter</Kbd>`                                            |
+
+Choose the HTML element for meaning first. The visual role never changes the heading level, adds interaction or supplies an accessible name.
+Use the neutral hook on a host that owns its own color and margins. Text sets a theme foreground and resets margins.
+For a custom role, augment the Core type and supply matching CSS for both the neutral and Text hooks.
+
 ## Contracts and presentation
 
 - `@vyrnforge/core/typography`: `typographyRoles`, `BuiltInTypographyRole`,

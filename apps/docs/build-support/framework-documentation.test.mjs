@@ -87,23 +87,18 @@ describe('React documentation compiler preflight', () => {
         publicEntrypoints: [], showcaseRoute: 'patterns/button-group/' });
       expect(model.componentCatalog.some((owner) => owner.id === 'button-group')).toBe(false);
       expect(model.apiPages.some((owner) => owner.id === 'button-group')).toBe(false);
-      expect(group.examples.map((example) => example.id).sort()).toEqual([
-        'button-group/horizontal', 'button-group/icons',
-        ...(framework === 'react' ? ['button-group/mixed'] : []), 'button-group/separate',
-        ...(framework === 'react' ? ['button-group/toggles'] : []), 'button-group/vertical',
-      ]);
-      for (const example of group.examples) {
-        expect(group.sharedContent.sections.some((section) => section.heading === example.documentationSection)).toBe(true);
-      }
       if (framework === 'react') {
-        expect(toggle.examples.map((example) => example.id).sort()).toEqual(['toggle-button/basic', 'toggle-button/controlled', 'toggle-button/icon-text', 'toggle-button/icons', 'toggle-button/sizes', 'toggle-button/states', 'toggle-button/text-only']);
-        expect(toggle.examples.find((example) => example.id === 'toggle-button/icons').documentationSection).toBe('Icon-only toggles');
-        const toggleGroup = model.componentCatalog.find((owner) => owner.id === 'toggle-group');
-        expect(toggleGroup.showcaseAvailable).toBe(true);
-        expect(toggleGroup.apiAvailable).toBe(true);
-        expect(toggleGroup.examples.map((example) => example.id).sort()).toEqual(['toggle-group/basic', 'toggle-group/icons', 'toggle-group/multiple', 'toggle-group/required']);
-        for (const example of toggleGroup.examples) {
-          expect(toggleGroup.sharedContent.sections.some((section) => section.heading === example.documentationSection)).toBe(true);
+        for (const owner of [group, toggle, ...model.componentCatalog.filter(unit => ['split-button','toggle-group'].includes(unit.id))]) {
+          expect(owner.showcaseAvailable, owner.id).toBe(true);
+          expect(owner.studio.configuration.fields.length, owner.id).toBeGreaterThan(0);
+          expect(owner.examples, owner.id).toEqual([]);
+        }
+      } else {
+        expect(group.examples.map(example => example.id).sort()).toEqual([
+          'button-group/horizontal', 'button-group/icons', 'button-group/separate', 'button-group/vertical',
+        ]);
+        for (const example of group.examples) {
+          expect(group.sharedContent.sections.some(section => section.heading === example.documentationSection)).toBe(true);
         }
       }
     }

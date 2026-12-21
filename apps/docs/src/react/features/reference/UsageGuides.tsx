@@ -4,11 +4,10 @@ import { Text } from '@vyrnforge/react/text';
 import { CodeBlock } from '@vyrnforge/react/code';
 import { Link } from '@vyrnforge/react/link';
 import { DocumentationStudio, hasDocumentationStudio } from '../developer-studio/DocumentationStudio.tsx';
+import { useStudioWorkspace } from '../developer-studio/state/StudioWorkspace.ts';
 import { resolveStudioAdapter } from '../developer-studio/recipe-registry.ts';
-import { compactWorkspaceUnits } from '../developer-studio/review-admission.mjs';
 import { ExampleFrame } from '../../shared/preview/ExampleFrame.tsx';
 import { syncSelectionPreviewTheme } from '../../shared/preview/selection-theme.ts';
-import { topicTitle } from '../../app/topic-search.ts';
 import type { DocsLinks } from '../../app/page-model.ts';
 import { visibleGuideSections } from '../../../../guide-presentation.mjs';
 import { slug, guideBlocks, guideSubsections, guideToc, familyNavigation, guideHeader, guidePart, type GuideSectionLink } from './GuideLayout.tsx';
@@ -20,7 +19,7 @@ import { required, productRoute, type GuideUnit, type GuideExample, type Gallery
 type Section = GuideSectionLink & {role?: string};
 interface CompactOptions {
   focusedTitle?: boolean; attribute?: string; attributeValue?: string;
-  attributes?: Record<string,string>; targets?: Record<string,string>; gallery?: GalleryPresentation;
+  attributes?: Record<string,string>; gallery?: GalleryPresentation;
 }
 const renderStandards = (references: Parameters<typeof accessibilityEvidence>[0]) => accessibilityEvidence(references,'h3',true);
 
@@ -28,29 +27,10 @@ function legacyStudioTargets(unit: GuideUnit, links: DocsLinks, anchor: string) 
   const prefix = anchor.replace(/playground$/, '');
   const pattern = anchor === 'react-button-group-playground';
   const button = anchor === 'react-button-playground';
-  const toggle = anchor === 'react-toggle-playground';
-  const split = anchor === 'react-split-button-playground';
   const destinations: Record<string,string> = Object.create(null);
-  const sections = visibleGuideSections(unit.sharedContent.sections, unit.examples);
-  const exampleRoute = (example: GuideExample) => button ? '#studio-playground' :
-    pattern ? links.buttonGroup.examples[example.id] : toggle ? links.toggle.examples[example.id] :
-    split ? productRoute(links,unit.id).exampleBase + example.id.slice(example.id.indexOf('/') + 1) + '/' : links.toggleGroup.examples[example.id];
-  for (const example of unit.examples ?? []) {
-    const id = example.id.slice(example.id.indexOf('/') + 1);
-    const href = exampleRoute(example);
-    if (!href) continue;
-    destinations[prefix + 'example-' + id] = href;
-    if (split) destinations[prefix + 'topic-' + id] = href;
-    if (toggle && id === 'basic') destinations['react-toggle-example'] = href;
-    if (toggle && id === 'icons') destinations['react-toggle-icon-example'] = href;
-    const heading = button ? example.documentationSection ?? 'When to use' :
-      sections.find(section => (section.sourceHeading ?? section.heading) === example.documentationSection)?.heading ??
-        (toggle && id === 'basic' ? 'Native semantics and behavior' : null);
-    if (heading) {
-      const topic = prefix + slug(heading);
-      if (!destinations[topic]) destinations[topic] = href;
-      else destinations[topic + '-' + id] = href;
-    }
+  if (anchor === 'react-toggle-playground') {
+    destinations['react-toggle-example'] = '#studio-playground';
+    destinations['react-toggle-icon-example'] = '#studio-playground';
   }
   const sectionTab = (heading: string) => pattern ? (links.studioPage?.current?.reference?.standards ? '#studio-standards' : '#studio-playground') : /styling|sizing|layout|token|adaptation/i.test(heading) ? '#studio-css' :
     /accessibility|focus|keyboard|semantics|interaction|contract|evidence/i.test(heading) ? '#studio-standards' : '#studio-api';
@@ -72,35 +52,46 @@ function legacyStudioTargets(unit: GuideUnit, links: DocsLinks, anchor: string) 
 
 function compactComponentGuide(unit: GuideUnit | null | undefined, links: DocsLinks, title: string, attribute: string, anchor: string, options: CompactOptions = {}) {
   if (!unit?.sharedContent) return null;
-  const shared = unit.sharedContent;
-  const titleText = options.focusedTitle ? shared.title : links.studioPage?.family?.label ?? shared.title;
-  return <Flow as="article" gap="md" className="vf-docs-article vf-docs-usage-guide vf-docs-compact-component"
-    {...{[attribute]:options.attributeValue ?? (attribute === 'data-vf-docs-react-component' ? 'button' : ''), ...options.attributes}}>
-    <LegacyStudioDestination targets={options.targets ?? legacyStudioTargets(unit,links,anchor)} />
-    <Flow as="header" gap="xs">
-      <Text as="h1" variant="heading-lg">{titleText}</Text>
-      {links.studioPage?.family?.description
-        ? <Text as="p" variant="body-lg" tone="secondary">{links.studioPage.family.description}</Text>
-        : <Text as="div" variant="body-lg">{renderBlocks(shared.intro,'body-lg')}</Text>}
-      {unit.id === 'icon' && <Link href={links.icon.library}>Browse all icons</Link>}
-    </Flow>
-    {guidePart({id:anchor,heading:'Playground'},[<DocumentationStudio key="studio" links={links} title={title} explorer standalone compact renderStandards={renderStandards} />])}
+  return <CompactStudioGuide unit={unit} links={links} title={title} attribute={attribute} anchor={anchor}
+    targets={legacyStudioTargets(unit,links,anchor)} options={options} />;
+}
+
+function CompactStudioGuide({ unit, links, title, attribute, anchor, options, targets }: {
+  unit: GuideUnit | GalleryUnit; links: DocsLinks; title: string; attribute: string; anchor: string;
+  options: CompactOptions; targets: Record<string, string>;
+}) {
+  const workspace = useStudioWorkspace();
+  const shared = required(unit.sharedContent, 'shared guide content');
+  const family = links.studioPage?.family;
+  const category = links.catalog.groups.find(group => group.items.some(topic => topic.unit === links.studioPage?.current.unit));
+  const studio = <DocumentationStudio key="studio" links={links} title={title} explorer standalone compact renderStandards={renderStandards} />;
+  return <Flow as="article" gap={workspace ? 'none' : 'md'} className="vf-docs-article vf-docs-usage-guide vf-docs-compact-component"
+    {...{[attribute]: options.attributeValue ?? '', ...options.attributes}}>
+    <LegacyStudioDestination targets={targets} />
+    {workspace ? <>
+      <Flow direction="inline" align="center" gap="sm" className="vf-docs-studio-path">
+        <Link href={links.catalogIndex.components}>Components</Link>
+        <Text tone="secondary" aria-hidden="true">/</Text>
+        {category && <Flow direction="inline" align="center" gap="sm" className="vf-studio-category">
+          <Text>{category.label}</Text><Text tone="secondary" aria-hidden="true">/</Text>
+        </Flow>}
+        <Text as="h1" variant="label-md">{family?.label ?? shared.title}</Text>
+      </Flow>
+      <Flow as="section" id={anchor} data-vf-docs-studio-workspace="" aria-label={title + ' playground'}>{studio}</Flow>
+    </> : <>
+      <Flow as="header" gap="xs">
+        <Text as="h1" variant="heading-lg">{options.focusedTitle ? shared.title : family?.label ?? shared.title}</Text>
+        {family?.description
+          ? <Text as="p" variant="body-lg" tone="secondary">{family.description}</Text>
+          : <Text as="div" variant="body-lg">{renderBlocks(shared.intro,'body-lg')}</Text>}
+        {unit.id === 'icon' && <Link href={links.icon.library}>Browse all icons</Link>}
+      </Flow>
+      {guidePart({id:anchor,heading:'Playground'},[studio])}
+    </>}
   </Flow>;
 }
 export function buttonUsageGuide(button: GuideUnit | null | undefined, links: DocsLinks) {
-  if (!button?.sharedContent) return null;
-  return <Flow as="article" gap="sm" className="vf-docs-article vf-docs-usage-guide vf-docs-compact-component" data-vf-docs-react-component="button">
-    <Flow direction="inline" align="center" gap="sm" className="vf-docs-studio-path">
-      <Link href={links.catalogIndex.components}>Components</Link>
-      <Text tone="secondary" aria-hidden="true">/</Text>
-      <Text>Actions</Text>
-      <Text tone="secondary" aria-hidden="true">/</Text>
-      <Text as="h1" variant="label-md">{links.studioPage?.family?.label ?? button.sharedContent.title}</Text>
-    </Flow>
-    <Flow as="section" id="react-button-playground" aria-label="Button playground">
-      <DocumentationStudio links={links} title="Button" explorer standalone compact renderStandards={renderStandards} />
-    </Flow>
-  </Flow>;
+  return compactComponentGuide(button,links,'Button','data-vf-docs-react-component','react-button-playground',{attributeValue:'button'});
 }
 export function buttonGroupUsage(group: GuideUnit | null | undefined, links: DocsLinks) {
   return compactComponentGuide(group,links,'Button Group','data-vf-docs-react-button-group','react-button-group-playground');
@@ -117,10 +108,9 @@ export function selectionGuide(unit: GuideUnit, links: DocsLinks) {
   const topics=visibleGuideSections(unit.sharedContent.sections,unit.examples).map(section=>({...section,id:prefix+slug(section.heading)}));
   const setup={id:prefix+'setup',heading:'Get started'};
   const sections=[...(unit.frameworkContent?[setup]:[]),...topics];
-  const adapter=resolveStudioAdapter(links.studioPage?.current);
   const playgroundSection={id:prefix+'playground',heading:'Playground'};
-  const ownerKey=(unit.guideOnly?'pattern:':'component:')+unit.id;
-  if(compactWorkspaceUnits.has(ownerKey)) return compactUsageArticle(unit,links,sections,playgroundSection.id,{attribute:'data-vf-docs-react-selection',attributeValue:unit.id});
+  if(links.studioPage?.compact === true) return compactUsageArticle(unit,links,sections,playgroundSection.id,{attribute:'data-vf-docs-react-selection',attributeValue:unit.id});
+  const adapter=resolveStudioAdapter(links.studioPage?.current);
   return <div className="vf-docs-content-grid vf-docs-usage-guide-layout">
     {guideToc(adapter?[playgroundSection,...sections]:sections)}
     <Flow as="article" gap="2xl" className="vf-docs-article vf-docs-usage-guide" data-vf-docs-react-selection={unit.id}>
@@ -166,7 +156,7 @@ export function appShellUsage(unit: GuideUnit,links: DocsLinks) {
     {id:'react-app-shell-tokens',heading:'Customize layout'},
     {id:'react-app-shell-reference',heading:'Related guidance'},
   ] as const;
-  if(compactWorkspaceUnits.has('component:app-shell')) return compactUsageArticle(unit,links,sections,sections[0].id,{attribute:'data-vf-docs-react-app-shell'});
+  if(links.studioPage?.compact === true) return compactUsageArticle(unit,links,sections,sections[0].id,{attribute:'data-vf-docs-react-app-shell'});
   const basic=required(unit.examples.find(example=>example.id==='app-shell/basic'),'AppShell basic example');
   const route=productRoute(links,'app-shell');
   return <div className="vf-docs-content-grid vf-docs-usage-guide-layout vf-docs-app-shell-guide-layout">
@@ -188,7 +178,7 @@ export function appShellUsage(unit: GuideUnit,links: DocsLinks) {
     </Flow>
   </div>;
 }
-function compactArticleTargets(unit: GuideUnit, links: DocsLinks, sections: readonly Section[], prefix: string, gallery?: GalleryPresentation) {
+function compactArticleTargets(unit: GuideUnit | GalleryUnit, links: DocsLinks, sections: readonly Section[], prefix: string, gallery?: GalleryPresentation) {
   const targets: Record<string,string> = Object.create(null);
   const examples = links.studioPage?.current?.reference?.examples ?? [];
   const byId = new Map(examples.map(example => [example.id, example.href]));
@@ -219,12 +209,15 @@ function compactArticleTargets(unit: GuideUnit, links: DocsLinks, sections: read
   return targets;
 }
 
-function compactUsageArticle(unit: GuideUnit,links: DocsLinks,sections: readonly Section[],anchor: string,options: CompactOptions={}) {
-  return compactComponentGuide(unit,links,unit.title,options.attribute??'data-vf-docs-react-'+unit.id,anchor,{focusedTitle:true,...options,targets:compactArticleTargets(unit,links,sections,'react-'+unit.id,options.gallery)});
+function compactUsageArticle(unit: GuideUnit | GalleryUnit, links: DocsLinks, sections: readonly Section[], anchor: string, options: CompactOptions = {}) {
+  return <CompactStudioGuide unit={unit} links={links} title={unit.title} anchor={anchor}
+    attribute={options.attribute ?? 'data-vf-docs-react-' + unit.id} options={{ focusedTitle: true, ...options }}
+    targets={compactArticleTargets(unit, links, sections, 'react-' + unit.id, options.gallery)} />;
 }
 export function productUsageGuide(unit: GuideUnit,links: DocsLinks) {
   if(unit.id==='split-button') return compactComponentGuide(unit,links,unit.title,'data-vf-docs-react-'+unit.id,'react-'+unit.id+'-playground');
-  const hasStudio=hasDocumentationStudio(links.studioPage),compact=hasStudio&&compactWorkspaceUnits.has(unit.kind+':'+unit.id);
+  const compact = links.studioPage?.compact === true;
+  const hasStudio = compact || hasDocumentationStudio(links.studioPage);
   const prefix='react-'+unit.id;
   const hasReactTokens=unit.frameworkContent?.sections.some(section=>section.heading==='React tokens');
   const frameworkSections=unit.frameworkContent?.sections.filter(section=>!['React setup','React tokens'].includes(section.heading)).map(section=>section.heading)??[];
@@ -265,7 +258,7 @@ export function chipUsage(chip: GuideUnit | null | undefined,links: DocsLinks) {
   const topics=chip.sharedContent.sections.filter(section=>section.heading!=='Playground'&&examples.some(example=>example.documentationSection===section.heading));
   const setup={id:'react-chip-setup',heading:'Get started'},playground={id:'react-chip-playground',heading:'Playground'},related={id:'react-chip-related',heading:'Related components and API'};
   const sections=[setup,playground,...topics.map(section=>({id:'react-chip-'+slug(section.heading),heading:section.heading})),related];
-  if(compactWorkspaceUnits.has('component:chip'))return compactUsageArticle(chip,links,sections,playground.id);
+  if(links.studioPage?.compact === true)return compactUsageArticle(chip,links,sections,playground.id);
   return <div className="vf-docs-content-grid vf-docs-usage-guide-layout">
     {guideToc([playground,setup,...sections.slice(2)])}
     <Flow as="article" gap="2xl" className="vf-docs-article vf-docs-usage-guide" data-vf-docs-react-chip="">
@@ -278,55 +271,18 @@ export function chipUsage(chip: GuideUnit | null | undefined,links: DocsLinks) {
     </Flow>
   </div>;
 }
-function galleryExampleId(unit: GuideUnit,example: GuideExample,presentation: GalleryPresentation) {
+function galleryExampleId(unit: { id: string },example: { id: string },presentation: GalleryPresentation) {
   const slug=example.id.slice(unit.id.length+1);
   return presentation.legacyGroup==='typography'?presentation.anchorPrefix+'-'+unit.id+'-'+slug:presentation.anchorPrefix+'-example-'+slug;
 }
-function renderGalleryExample(unit: GalleryUnit,example: GalleryUnit['examples'][number]) {
-  const presentation=unit.gallery,options=presentation.examples,slug=example.id.slice(unit.id.length+1),id=galleryExampleId(unit,example,presentation);
-  const typography=presentation.legacyGroup==='typography',name=options.basicOwnerTitle&&slug==='basic'?unit.title:example.title,minRem=options.heights?.[slug]??options.minRem;
-  const Host=typography?'section':'article';
-  return <Host key={example.id} id={id} className="vf-docs-example" {...{['data-vf-docs-react-'+(presentation.legacyGroup??unit.id)+'-example']:example.id}} {...(typography?{'aria-labelledby':id+'-heading'}:{})}>
-    <Flow as="header" direction="inline" wrap="wrap" gap="lg" align="start" justify="space-between" className="vf-docs-example-header">
-      <div><Text as="h3" variant="heading-sm" {...(typography?{id:id+'-heading'}:{})}>{example.title}</Text><Text as="p">{example.description}</Text></div>
-    </Flow>
-    <ExampleFrame className="vf-docs-react-example-frame" title={'React '+name+(options.titleSuffix?' '+options.titleSuffix:'')+' example'} src={example.href}
-      sandbox={unit.exampleFrame.forms?'allow-scripts allow-forms':'allow-scripts'} loading={slug===options.eager?'eager':'lazy'} {...(typography?{'data-vf-docs-example-id':example.id}:{})} {...(minRem!==undefined?{style:{minBlockSize:minRem+'rem'}}:{})}/>
-    <ExampleSource source={example.source}/>
-  </Host>;
-}
-export function renderGalleryGuide(unit: GalleryUnit,links: DocsLinks) {
-  const presentation=unit.gallery,lead=presentation.examples.lead??[];
-  const examples=[...lead.map(slug=>required(unit.examples.find(example=>example.id===unit.id+'/'+slug),unit.id+'/'+slug+' gallery example')),...unit.examples.filter(example=>!lead.includes(example.id.slice(unit.id.length+1)))];
-  const ownerKey=unit.kind+':'+unit.id,compact=compactWorkspaceUnits.has(ownerKey),typography=presentation.legacyGroup==='typography';
-  if(compact)return compactUsageArticle(unit,links,presentation.sections,required(presentation.sections.find(section=>section.role==='playground'),'gallery playground section').id,{attribute:'data-vf-docs-react-'+(presentation.legacyGroup??unit.id),attributeValue:typography?unit.id:'',attributes:{'data-vf-docs-gallery':ownerKey},gallery:presentation});
-  const guideTopics=links.catalog.groups.flatMap(group=>group.items);
-  const related=presentation.related.flatMap(entry=>{
-    if(entry.unit==='library:icons')return [{href:links.icon.library,label:entry.label??'VyrnForge Icons'}];
-    const topic=guideTopics.find(topic=>topic.unit===entry.unit);
-    return topic?[{href:topic.href,label:entry.label??topicTitle(topic)}]:[];
+// Gallery metadata retains published anchors. Studio owns the interactive page.
+export function renderGalleryGuide(unit: GalleryUnit, links: DocsLinks) {
+  const { sections, legacyGroup } = unit.gallery;
+  const anchor = required(sections.find(section => section.role === 'playground'), 'gallery playground section').id;
+  return compactUsageArticle(unit, links, sections, anchor, {
+    attribute: 'data-vf-docs-react-' + (legacyGroup ?? unit.id),
+    attributeValue: legacyGroup ? unit.id : '',
+    attributes: { 'data-vf-docs-gallery': unit.kind + ':' + unit.id },
+    gallery: unit.gallery,
   });
-  const api=links.catalog.api.find(topic=>topic.unit===ownerKey);
-  const apiLink=api?<Link href={api.href}>{presentation.apiLabel??'View '+unit.title+' public React API'}</Link>:null;
-  const reference=related.length?[<Flow as="ul" gap="sm" className="vf-docs-related-links" key="related">{apiLink?<li key="api">{apiLink}</li>:null}{related.map(entry=><li key={entry.href}><Link href={entry.href}>{entry.label}</Link></li>)}</Flow>]:[apiLink];
-  const parts: Record<GalleryPresentation['sections'][number]['role'],()=>readonly ReactNode[]>={
-    playground:()=>[<DocumentationStudio key="studio" links={links} title={unit.title} explorer={compact} compact={compact} renderStandards={renderStandards}/>],
-    setup:()=>[...presentation.setup.headings.flatMap(heading=>guideBlocks(unit.frameworkContent,heading)),...(presentation.setup.note?[<Text as="p" key="shared-setup">For shared styling and server-rendering setup, see <Link href={links.home}>React overview</Link>.</Text>]:[])],
-    examples:()=>examples.map(example=>renderGalleryExample(unit,example)),
-    guidance:()=>presentation.guidance.flatMap(group=>{
-      const content=group.source==='shared'?unit.sharedContent:unit.frameworkContent;
-      return group.anchorPrefix?guideSubsections(content,group.headings,group.anchorPrefix):group.headings.flatMap(heading=>guideBlocks(content,heading));
-    }),
-    reference:()=>reference,
-  };
-  return <div className="vf-docs-content-grid vf-docs-usage-guide-layout">
-    {guideToc(presentation.sections,{label:unit.title,examples,getId:example=>galleryExampleId(unit,example,presentation)})}
-    <Flow as="article" gap="2xl" className="vf-docs-article vf-docs-usage-guide" {...{['data-vf-docs-react-'+(presentation.legacyGroup??unit.id)]:typography?unit.id:''}} data-vf-docs-gallery={ownerKey}>
-      {guideHeader(unit.sharedContent,'React · '+presentation.eyebrow,unit.standardReferences)}
-      {presentation.sections.flatMap(section=>{
-        const part=guidePart(section,parts[section.role](),typography&&section.role==='examples'?{'data-vf-docs-react-usage-gallery':unit.id}:{});
-        return section.role==='playground'&&!compact?[part,familyNavigation(links)]:[part];
-      })}
-    </Flow>
-  </div>;
 }

@@ -20,7 +20,7 @@ Native `<kbd>` conveys user keyboard input. Styling adds the canonical `data-vf-
 
 ## Visual styling
 
-`@vyrnforge/web/styles/kbd.css` supplies the keycap treatment, monospace identity, and shared theme/forced-colors behavior. An optional Text variant can be composed on the same native element when Text CSS is available. The visual keycap does not become an interactive control.
+`@vyrnforge/web/styles/kbd.css` supplies the keycap treatment, monospace identity, and shared theme/forced-colors behavior. Use `<kbd data-vf-kbd data-vf-typography="label-md">Ctrl</kbd>` to apply a shared role. The Kbd stylesheet includes role styling. The visual keycap does not become an interactive control.
 
 ## Accessibility
 

@@ -20,7 +20,7 @@ Inline Code is native `<code>`. Block Code is a native `<pre>` containing `<code
 
 ## Visual styling
 
-The canonical Code styling uses `@vyrnforge/web/styles/code.css` and preserves monospace identity. Shared Text variants may be composed on the same native code element when the applicable Text stylesheet is available. Code remains visually distinct from a normal paragraph and does not change the surrounding semantics.
+The canonical Code styling uses `@vyrnforge/web/styles/code.css` and preserves monospace identity. Use `<code data-vf-code data-vf-typography="body-sm">` to apply a shared role. The Code stylesheet includes role styling. Code remains visually distinct from a normal paragraph and does not change the surrounding semantics.
 
 ## Accessibility
 

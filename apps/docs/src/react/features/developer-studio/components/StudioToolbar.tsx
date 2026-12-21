@@ -1,3 +1,4 @@
+import { useStudioWorkspace } from '../state/StudioWorkspace.ts';
 import { sunIcon } from '@vyrnforge/icons/sun';
 import { moonIcon } from '@vyrnforge/icons/moon';
 import { chevronDownIcon } from '@vyrnforge/icons/chevron-down';
@@ -67,6 +68,7 @@ interface ToolbarProps {
   direct?: boolean;
 }
 export function StudioToolbar({ adapter, developerStudio, previewFirst, presentations, scenarios, placement = 'all', presentationPicker, direct = false }: ToolbarProps) {
+  const pinned = useStudioWorkspace();
   const id = useId();
   const scenario = useStudioSelector(state => state.scenario);
   const { restore } = useStudioActions();
@@ -91,7 +93,7 @@ export function StudioToolbar({ adapter, developerStudio, previewFirst, presenta
       <PopoverContent aria-label="Preview environment settings" className="vf-docs-preview-environment-popover">
         <Flow gap="sm">
           <Text as="h3" variant="heading-sm">Preview environment</Text>
-          {adapter.pinnedWorkspace && <>
+          {pinned && <>
             <label htmlFor={id + '-exact-width'}><Text variant="label-md">Viewport width</Text></label>
             <NativeSelect id={id + '-exact-width'} value={env.previewWidth} onChange={event => env.setPreviewWidth(event.currentTarget.value as PreviewWidth)}>
               <option value="fluid">Responsive</option>
@@ -109,14 +111,14 @@ export function StudioToolbar({ adapter, developerStudio, previewFirst, presenta
   </Flow>;
   const visualControls = visualTools && <Flow direction="inline" align="center" justify="space-between" wrap="wrap" gap="xs" className="vf-docs-quick-preview-tools" data-vf-docs-compact-preview-tools={direct ? '' : undefined}>
         <VisualChoiceGroup kind="preview-width" label="Quick preview width" id={id + '-width'} value={env.previewWidth}
-          options={adapter.pinnedWorkspace ? [
+          options={pinned ? [
             {value:'fluid', label:'Responsive', tooltip:'Responsive width'},
             {value:'768', label:'768 px', tooltip:'Tablet (768 px)'},
             {value:'320', label:'320 px', tooltip:'Phone (320 px)'},
             ...(['480','1024'].includes(env.previewWidth) ? [{value:env.previewWidth,label:env.previewWidth + ' px'}] : []),
           ] : [{value:'fluid',label:'Responsive',tooltip:'Responsive width'}, {value:'320',label:'320 px'}, {value:'480',label:'480 px'}, {value:'768',label:'768 px'}, ...(direct || adapter.canvas === 'wide' ? [{value:'1024',label:'1024 px'}] : [])]}
           disabled={!env.ready} onValueChange={value => env.setPreviewWidth(value as PreviewWidth)} compact />
-        {adapter.pinnedWorkspace ? <>
+        {pinned ? <>
           <NativeSelect variant="plain" fieldSize="sm"
             leading={<Icon icon={env.previewTheme === 'dark' ? moonIcon : sunIcon} />}
             indicator={<Icon icon={chevronDownIcon} />} aria-label="Quick preview appearance" value={env.previewTheme} disabled={!env.ready || Boolean(env.theme)}

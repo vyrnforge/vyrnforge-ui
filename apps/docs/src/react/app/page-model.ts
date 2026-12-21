@@ -23,8 +23,7 @@ export interface DocsLinks {
   themePropertyContracts?: Readonly<Record<string,{tokens:readonly {name:string;category:string}[]}>>;
   overlayComponentSource: Record<string,string>;
   motionButton: string; api: string; layoutApi: string;
-  buttonGroup: Pick<ExampleRoutes,'guide'|'examples'>;
-  toggle: ExampleRoutes & {api:string}; toggleGroup: ExampleRoutes & {api:string};
+  toggle: {guide:string}; toggleGroup: {guide:string};
   selection: Record<string,ExampleRoutes>;
   typography: Record<'text'|'code'|'kbd',ExampleRoutes & {api:string}> & Record<string,ExampleRoutes>;
   image: SpecializedRoute; avatar: SpecializedRoute; list: SpecializedRoute; badge: SpecializedRoute; chip: SpecializedRoute; divider: SpecializedRoute;

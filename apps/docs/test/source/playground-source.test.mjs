@@ -7,12 +7,34 @@ import ts from 'typescript';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { normalizeConfiguration, defaultsFor, configurationGroups, bindStudioConfiguration } from '../../playground-config.mjs';
-import { checkboxPlayground, radioPlayground, switchPlayground, sliderPlayground, ratingPlayground, tooltipPlayground, avatarPlayground, badgePlayground, chipPlayground, togglePlayground, dividerPlayground, listPlayground, loadingPlayground, backdropPlayground, inputPlayground, textareaPlayground, textFieldPlayground, sideNavPlayground } from '../../src/react/features/developer-studio/recipes/index.ts';
+import { checkboxPlayground, radioPlayground, switchPlayground, sliderPlayground, ratingPlayground, tooltipPlayground, avatarPlayground, badgePlayground, chipPlayground, dividerPlayground, listPlayground, loadingPlayground, backdropPlayground, inputPlayground, textareaPlayground, textFieldPlayground, sideNavPlayground } from '../../src/react/features/developer-studio/recipes/index.ts';
 
+import { compactStudioUnits, reviewUnits } from '../../src/react/features/developer-studio/review-admission.mjs';
+import { productStudioUnits } from '../../src/react/features/developer-studio/product-recipes.ts';
 import * as adapters from '../../src/react/features/developer-studio/recipes/index.ts';
 import { collectStudioRecipes, hasStudioRecipe, resolveStudioAdapter } from '../../src/react/features/developer-studio/recipe-registry.ts';
 import { compileFrameworkDocumentation } from '../../build-support/framework-documentation.mjs';
 import { paginationDefaults, pageWindow, validPageDraft, resultPageCount } from '../../../../product/components/composite-widgets/content-navigation/pagination/examples/basic/pagination-demo.tsx';
+
+const productRecipes = new Map();
+let studioPages;
+function productRecipe(unit) {
+  if (!productRecipes.has(unit)) {
+    studioPages ??= compileFrameworkDocumentation('react').studioPages;
+    const adapter = resolveStudioAdapter(studioPages.find(page => page.current.unit === unit).current);
+    expect(adapter, unit).not.toBeNull();
+    productRecipes.set(unit, adapter);
+  }
+  return productRecipes.get(unit);
+}
+
+it('discovers workspaces from recipes and example patterns independently of dedicated review URLs', () => {
+  const page = (unit, examples = []) => ({ current: { unit, examples } });
+  const pages = [page('component:new-control'), page('pattern:actions', [{ id: 'basic' }]), page('component:no-preview')];
+  const units = compactStudioUnits(pages, unit => unit === 'component:new-control');
+  expect([...units]).toEqual(['component:new-control', 'pattern:actions']);
+  expect(reviewUnits.has('component:new-control')).toBe(false);
+});
 
 it('Discovers every executable recipe by its declared product identity', () => {
   const registry = collectStudioRecipes(adapters);
@@ -27,7 +49,7 @@ it('Discovers every executable recipe by its declared product identity', () => {
   expect(hasStudioRecipe('component:app-shell')).toBe(true);
   expect(hasStudioRecipe('component:pagination')).toBe(true);
   const model = compileFrameworkDocumentation('react');
-  for (const unit of [...Object.keys(registry), 'component:app-shell', 'component:pagination']) {
+  for (const unit of [...Object.keys(registry), ...productStudioUnits, 'component:app-shell', 'component:pagination']) {
     expect(model.studioPages.find(page => page.current.unit === unit)?.current.configuration, unit).toBeTruthy();
   }
   expect(resolveStudioAdapter({unit:'component:unknown'})).toBeNull();
@@ -106,8 +128,11 @@ it('Pagination Studio uses the example defaults and bounds very large page windo
 });
 
 it('All existing Studio adapters have valid group and scenario metadata without orphaned fields', () => {
-  // Exported adapters are the authoring surface; no separate hand-counted registry.
+  const { studioPages } = compileFrameworkDocumentation('react');
   const entries = Object.entries(adapters).filter(([name]) => name.endsWith('Playground'));
+  for (const unit of productStudioUnits) {
+    entries.push([unit, resolveStudioAdapter(studioPages.find(page => page.current.unit === unit).current)]);
+  }
   expect(entries.length).toBeGreaterThan(0);
   for (const [name, adapter] of entries) {
     expect(adapter.studio, name).toBe(true);
@@ -127,8 +152,11 @@ it('All existing Studio adapters have valid group and scenario metadata without 
 
 it('Generated playground examples typecheck and bundle against installed public entrypoints', async () => {
   const root = fileURLToPath(new URL('../../../../', import.meta.url));
-  const buttonPage = compileFrameworkDocumentation('react').studioPages.find(page => page.current.unit === 'component:button');
-  const buttonPlayground = resolveStudioAdapter(buttonPage.current);
+  const buttonPlayground = productRecipe('component:button');
+  const textPlayground = productRecipe('component:text');
+  const imagePlayground = productRecipe('component:image');
+  const togglePlayground = productRecipe('component:toggle-button');
+  const splitButtonPlayground = productRecipe('component:split-button');
   const workspaceSource = await readFile(path.join(root, 'product/components/application-structures/app-shell/examples/adaptive-workspace/workspace.tsx'), 'utf8');
   const workspaceCss = await readFile(path.join(root, 'product/components/application-structures/app-shell/examples/adaptive-workspace/example.css'), 'utf8');
   const appShell = makeAppShellPlayground({ source: workspaceSource, styleSource: workspaceCss });
@@ -152,16 +180,18 @@ it('Generated playground examples typecheck and bundle against installed public 
     [adapters.autocompletePlayground, { multiple:true, selectedArtwork:true, initial:'id' }],
     [adapters.dialogPlayground, {}], [adapters.dialogPlayground, { initialFocus:'content', preventIncidentalDismissal:true, longContent:true, backdropDismiss:true }],
     [adapters.drawerPlayground, { initialFocus:'content', preventIncidentalDismissal:true, header:false, footer:false }],
-    [adapters.buttonGroupPlayground, {}], ...adapters.buttonGroupPlayground.presets.map(preset => [adapters.buttonGroupPlayground, preset.values]),
-    [adapters.toggleGroupPlayground, {}], [adapters.toggleGroupPlayground,{controlled:true,requiredSelection:true}], [adapters.toggleGroupPlayground,{controlled:true}], [adapters.toggleGroupPlayground,{controlled:true,type:'multiple'}], ...adapters.toggleGroupPlayground.presets.map(preset => [adapters.toggleGroupPlayground, preset.values]),
-    [adapters.additionalGuidePlaygrounds['split-button'], {}], [adapters.additionalGuidePlaygrounds['split-button'],{nativeType:'reset',artwork:'icon',trailing:true}], [adapters.additionalGuidePlaygrounds['split-button'],{nativeType:'submit',artwork:'icon only'}], ...adapters.additionalGuidePlaygrounds['split-button'].presets.map(preset => [adapters.additionalGuidePlaygrounds['split-button'], preset.values]),
-    [adapters.buttonGroupPlayground, { orientation:'vertical', items:[{id:'edit',values:{label:'<Edit>{x}',kind:'button',icon:'edit',disabled:false}},{id:'mark',values:{label:'Mark',kind:'toggle',icon:'bookmark',disabled:false}}], groupName:'A "group"' }],
+    [productRecipe('pattern:button-group'), {}], [productRecipe('pattern:button-group'), { artwork:'icon only', spacing:'separate' }],
+    [productRecipe('component:toggle-group'), {}], [productRecipe('component:toggle-group'), { controlled:true, requiredSelection:true }],
+    [productRecipe('component:toggle-group'), { controlled:true }], [productRecipe('component:toggle-group'), { controlled:true, type:'multiple', artwork:'icon' }],
+    [splitButtonPlayground, {}], [splitButtonPlayground,{nativeType:'reset',artwork:'icon',trailing:true}],
+    [splitButtonPlayground,{nativeType:'submit',artwork:'icon only'}],
+    [productRecipe('pattern:button-group'), { orientation:'vertical', items:[{id:'edit',values:{label:'<Edit>{x}',kind:'button',icon:'edit',disabled:false}},{id:'mark',values:{label:'Mark',kind:'toggle',icon:'bookmark',disabled:false}}], groupName:'A "group"' }],
     [buttonPlayground, {}], [buttonPlayground, { variant: 'secondary', size: 'lg', loading: true, disabled: true, label: '<Save>{x}' }],
     [checkboxPlayground, { selection: 'mixed', required: true }], [checkboxPlayground, { presentation: 'standalone' }], [checkboxPlayground, { presentation: 'icon label' }], [checkboxPlayground, { presentation: 'label and description', selection: 'mixed' }], [radioPlayground, { selection: 'express' }], [radioPlayground, { size: 'lg', selection: 'none', orientation: 'horizontal', invalid: true, required: true }], [radioPlayground, { presentation: 'label and description', size: 'sm' }], [radioPlayground, { presentation: 'icon label' }],
     [avatarPlayground, { appearance: 'icon', decorative: true, size: 'lg', shape: 'square' }],
     [avatarPlayground, { appearance:'image',sourceMode:'custom',src:'/assets/avatar.webp',srcSet:'/assets/avatar.webp 1x, /assets/avatar-2x.webp 2x',loading:'lazy',decoding:'async' }], [avatarPlayground, { initials: 'VF' }], [avatarPlayground, { mode:'group',size:'lg',shape:'square',spacing:'md' }],
-    [adapters.textPlayground,{tone:'onAccent',as:'figcaption'}], [adapters.textPlayground,{tone:'subtle',as:'abbr',abbreviationTitle:'Application programming interface'}], [adapters.textPlayground,{tone:'inherit',as:'time',dateTime:'2026-12-15'}],
-    [adapters.imagePlayground, {}], [adapters.imagePlayground, {aspectRatio:'1 / 1',objectFit:'cover',objectPosition:'right',width:240}], [adapters.imagePlayground, {decorative:true,sourceMode:'custom',src:'/assets/sample.webp',srcSet:'/assets/sample.webp 320w, /assets/large.webp 640w',sizes:'320px',loading:'lazy',decoding:'async'}], [badgePlayground, { presentation: 'dot', tone: 'danger' }],
+    [textPlayground,{tone:'onAccent',as:'figcaption'}], [textPlayground,{tone:'subtle',as:'abbr',abbreviationTitle:'Application programming interface'}], [textPlayground,{tone:'inherit',as:'time',dateTime:'2026-12-15'}],
+    [imagePlayground, {}], [imagePlayground, {aspectRatio:'1 / 1',objectFit:'cover',objectPosition:'right',width:240}], [imagePlayground, {decorative:true,sourceMode:'custom',src:'/assets/sample.webp',srcSet:'/assets/sample.webp 320w, /assets/large.webp 640w',sizes:'320px',loading:'lazy',decoding:'async'}], [badgePlayground, { presentation: 'dot', tone: 'danger' }],
     [badgePlayground, { count: 127, max: 50, placement: 'top-start', showZero: true }],
     [chipPlayground, {}], [chipPlayground, { mode: 'action', leadingArtwork: 'avatar', size: 'sm' }],
     [chipPlayground, { mode: 'selectable', selected: true, leadingArtwork: 'icon', trailingArtwork: true, removable: true, customRemove: true }],
@@ -169,7 +199,7 @@ it('Generated playground examples typecheck and bundle against installed public 
     [adapters.additionalGuidePlaygrounds['tag-group'], {}],
     [adapters.additionalGuidePlaygrounds['tag-group'], { removable:false, variant:'outlined', size:'lg', gap:'md', tags:[{id:'a',values:{label:'<Team>{x}',tone:'success'}},{id:'b',values:{label:'Review',tone:'inherit'}}] }],
     [adapters.additionalGuidePlaygrounds['tag-group'], { tags:[] }],
-    [buttonPlayground, { iconOnly: true }], ...buttonPlayground.presets.map(preset => [buttonPlayground, preset.values]), [togglePlayground, { artwork: 'icon only', pressed: true }], [togglePlayground,{artwork:'icon',trailing:true,nativeType:'reset',ownership:'uncontrolled'}], [togglePlayground,{nativeType:'submit'}],
+    [buttonPlayground, { iconOnly: true }], [buttonPlayground, {presentation:'fab',extended:true,ariaDisabled:true,placement:'bottom-end'}], [togglePlayground, { artwork: 'icon only', pressed: true }], [togglePlayground,{artwork:'icon',trailing:true,nativeType:'reset',ownership:'uncontrolled'}], [togglePlayground,{nativeType:'submit'}],
     [dividerPlayground, { orientation: 'vertical', textDirection: 'bottom-to-top', textAlign: 'end' }],
     [listPlayground, { as: 'ol', variant: 'divided', marker: 'auto', gutter: 'lg', dividerInset: 'gutter' }],
     [loadingPlayground, {}], [loadingPlayground, { presentation: 'progress', value: 72 }],
@@ -222,7 +252,7 @@ it('Generated playground examples typecheck and bundle against installed public 
 
 
 it('Button Group generates the same real composition without fixture bootstrap or invented APIs', () => {
-  const recipe = adapters.buttonGroupPlayground;
+  const recipe = productRecipe('pattern:button-group');
   const source = values => recipe.source(normalizeConfiguration(recipe.fields, values));
   expect(source({})).toContain('data-vf-button-group=""');
   expect(source({})).not.toContain('createRoot');
@@ -237,7 +267,7 @@ it('Button Group generates the same real composition without fixture bootstrap o
 });
 
 it('ToggleGroup reconciles selection and resolves duplicate or blank item values in source', () => {
-  const recipe=adapters.toggleGroupPlayground;
+  const recipe=productRecipe('component:toggle-group');
   const items=defaultsFor(recipe.fields).items.map(item=>({...item,values:{...item.values,selected:true,value:'same'}}));
   const single=normalizeConfiguration(recipe.fields,{type:'single',items});
   expect(single.items.map(item=>item.values.selected)).toEqual([true,false,false]);
@@ -264,7 +294,7 @@ it('ToggleGroup reconciles selection and resolves duplicate or blank item values
 });
 
 it('group Size uses the existing CSS scope rather than a fictitious typed prop', () => {
-  for (const recipe of [adapters.toggleGroupPlayground, adapters.additionalGuidePlaygrounds['segmented-control']]) {
+  for (const recipe of [productRecipe('component:toggle-group'), adapters.additionalGuidePlaygrounds['segmented-control']]) {
     const source = size => recipe.source(normalizeConfiguration(recipe.fields, {...defaultsFor(recipe.fields), size}));
     expect(source('inherit')).not.toContain('data-vf-control-size');
     for (const size of ['sm','md','lg']) expect(source(size)).toContain('data-vf-control-size="'+size+'"');
@@ -273,7 +303,7 @@ it('group Size uses the existing CSS scope rather than a fictitious typed prop',
 });
 
 it('Button Group exposes action emphasis only where a real Button member consumes it', () => {
-  const recipe = adapters.buttonGroupPlayground;
+  const recipe = productRecipe('pattern:button-group');
   const variant = recipe.fields.find(field=>field.key==='variant');
   const defaults = defaultsFor(recipe.fields);
   const toggles = defaults.items.map(item=>({...item,values:{...item.values,kind:'toggle'}}));
@@ -298,8 +328,8 @@ it('Button Group exposes action emphasis only where a real Button member consume
 
 it('uniform groups discard unauthored member sizes and generate only the group-selected size', () => {
   for (const [recipe, key, extra] of [
-    [adapters.buttonGroupPlayground, 'items', {}],
-    [adapters.toggleGroupPlayground, 'items', {}],
+    [productRecipe('pattern:button-group'), 'items', {}],
+    [productRecipe('component:toggle-group'), 'items', {}],
     [adapters.avatarPlayground, 'members', {mode:'group'}],
     [adapters.additionalGuidePlaygrounds['tag-group'], 'tags', {}],
   ]) {
@@ -310,13 +340,13 @@ it('uniform groups discard unauthored member sizes and generate only the group-s
     expect(config[key]).toEqual(expected[key]);
     const source = recipe.source(config);
     expect(source).toBe(recipe.source(expected));
-    if (recipe === adapters.toggleGroupPlayground) {
+    if (recipe === productRecipe('component:toggle-group')) {
       expect(source).toContain('data-vf-control-size="lg"');
       expect(source).not.toContain('data-vf-size=');
     } else {
       expect(source).toContain('size="lg"');
     }
-    if (recipe === adapters.buttonGroupPlayground) {
+    if (recipe === productRecipe('pattern:button-group')) {
       expect([...source.matchAll(/<(?:Button|ToggleButton)\b[^>]*\bsize="lg"/g)]).toHaveLength(config[key].length);
     }
   }

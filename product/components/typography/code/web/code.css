@@ -8,6 +8,7 @@
     border: 1px solid var(--vf-color-border);
     border-radius: 0.25rem;
     font-family: var(--vf-font-family-mono);
+    overflow-wrap: anywhere;
     padding-block: 0.1em;
     padding-inline: 0.35em;
   }
@@ -20,8 +21,11 @@
     background: var(--vf-color-surface-subtle);
     border: 1px solid var(--vf-color-border);
     border-radius: var(--vf-radius-surface);
+    box-sizing: border-box;
     font-family: var(--vf-font-family-mono);
     margin: 0;
+    min-inline-size: 0;
+    max-inline-size: 100%;
     overflow: auto;
     padding: var(--vf-space-md);
   }
@@ -29,10 +33,12 @@
   :where(pre[data-vf-code-block] > code) {
     background: transparent;
     border: 0;
+    font-family: inherit;
+    font-size: inherit;
     padding: 0;
   }
 
   @media (forced-colors: active) {
-    :where(pre[data-vf-code-block]) { border-color: CanvasText; }
+    :where([data-vf-code], pre[data-vf-code-block]) { border-color: CanvasText; }
   }
 }

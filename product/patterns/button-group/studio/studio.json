@@ -1,0 +1,152 @@
+{
+  "schemaVersion": 1,
+  "configuration": {
+    "sections": [
+      {
+        "label": "Content",
+        "fields": [
+          {
+            "kind": "text",
+            "key": "groupName",
+            "label": "Group name",
+            "default": "Document actions"
+          },
+          {
+            "contract": "artwork.action-preview",
+            "visual": "artwork"
+          },
+          {
+            "kind": "collection",
+            "key": "items",
+            "label": "Actions",
+            "minItems": 2,
+            "maxItems": 6,
+            "itemLabelKey": "label",
+            "itemFields": [
+              {
+                "contract": "forms.action-member-label-example"
+              },
+              {
+                "kind": "choice",
+                "key": "kind",
+                "label": "Action type",
+                "default": "button",
+                "options": [
+                  {
+                    "value": "button",
+                    "label": "Button"
+                  },
+                  {
+                    "value": "toggle",
+                    "label": "Toggle"
+                  }
+                ]
+              },
+              {
+                "kind": "choice",
+                "key": "icon",
+                "label": "Icon",
+                "default": "edit",
+                "options": [
+                  {
+                    "value": "edit",
+                    "label": "Edit"
+                  },
+                  {
+                    "value": "copy",
+                    "label": "Copy"
+                  },
+                  {
+                    "value": "bookmark",
+                    "label": "Bookmark"
+                  }
+                ]
+              },
+              {
+                "contract": "interaction.disabled"
+              },
+              {
+                "contract": "interaction.loading"
+              },
+              {
+                "kind": "boolean",
+                "key": "initialPressed",
+                "label": "Initially pressed",
+                "default": false,
+                "description": "Initial uncontrolled ToggleButton state. Changing this setting starts a fresh toggle."
+              }
+            ],
+            "default": [
+              {
+                "id": "edit",
+                "values": {
+                  "label": "Edit",
+                  "kind": "button",
+                  "icon": "edit",
+                  "disabled": false,
+                  "loading": false,
+                  "initialPressed": false
+                }
+              },
+              {
+                "id": "copy",
+                "values": {
+                  "label": "Copy",
+                  "kind": "button",
+                  "icon": "copy",
+                  "disabled": false,
+                  "loading": false,
+                  "initialPressed": false
+                }
+              },
+              {
+                "id": "bookmark",
+                "values": {
+                  "label": "Bookmark",
+                  "kind": "button",
+                  "icon": "bookmark",
+                  "disabled": true,
+                  "loading": false,
+                  "initialPressed": false
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Appearance",
+        "fields": [
+          {
+            "contract": "layout.group-orientation"
+          },
+          {
+            "kind": "choice",
+            "key": "spacing",
+            "label": "Spacing",
+            "default": "joined",
+            "options": [
+              {
+                "value": "joined",
+                "label": "Joined"
+              },
+              {
+                "value": "separate",
+                "label": "Separate"
+              }
+            ]
+          },
+          {
+            "contract": "geometry.control-size",
+            "visual": "control-size"
+          },
+          {
+            "contract": "appearance.group-action-variant",
+            "description": "Applies to ordinary Button members only. ToggleButton retains its pressed-state appearance.",
+            "visual": "action-variant"
+          }
+        ]
+      }
+    ]
+  }
+}

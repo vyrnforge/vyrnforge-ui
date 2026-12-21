@@ -29,6 +29,7 @@ type ButtonConfig = Configuration &
     disabled: boolean;
     ariaDisabled: boolean;
     presentation: 'button' | 'fab';
+    fabSize: 'sm' | 'md' | 'lg';
     fabVariant: NonNullable<FabProps['variant']>;
     fabShape: NonNullable<FabProps['shape']>;
     extended: boolean;
@@ -128,7 +129,6 @@ const buttonOnly = { hideWhenUnavailable: true, available: (c: Configuration) =>
 const fabOnly = { hideWhenUnavailable: true, available: (c: Configuration) => c.presentation === 'fab' };
 export default {
   studio: true,
-  pinnedWorkspace: true,
   railPresentation: {
     field: 'presentation',
     value: 'fab',
@@ -138,18 +138,20 @@ export default {
     purpose: 'Floating action button presentation',
   },
   measurementZoom: '2',
-  measurementControls: (c: Configuration) => [c.presentation === 'fab' ? 'fabVariant' : 'variant', 'size'],
+  measurementControls: (c: Configuration) =>
+    c.presentation === 'fab' ? ['fabVariant', 'fabSize'] : ['variant', 'size'],
   measurementToggles: (c: Configuration) =>
     c.presentation === 'fab' || c.iconOnly
       ? []
       : [{ key: 'leading', on: true, off: false, label: 'Icon', accessibleLabel: 'Measurement inline icon' }],
   configurationRules: {
     variant: buttonOnly,
+    size: buttonOnly,
+    fabSize: fabOnly,
     shape: buttonOnly,
     width: buttonOnly,
     elevation: buttonOnly,
     iconOnly: buttonOnly,
-    ariaDisabled: buttonOnly,
     fabVariant: fabOnly,
     fabShape: fabOnly,
     extended: fabOnly,
@@ -168,17 +170,17 @@ export default {
   },
 } as const;
 
-// FAB shares this entry point until it has its own owner.
 function fabSpecimen(config: ButtonConfig, activate: () => void) {
   const name = label(config, 'Save bookmark');
   const action = (
     <Fab
-      {...(config.size === 'inherit' ? {} : { size: config.size })}
-      type={config.nativeType ?? 'button'}
+      size={config.fabSize}
+      type={config.nativeType}
       variant={config.fabVariant}
       shape={config.fabShape}
       tone={config.tone}
       extended={config.extended}
+      aria-disabled={config.ariaDisabled || undefined}
       loading={config.loading}
       disabled={config.disabled}
       aria-label={config.extended ? undefined : name}
@@ -212,11 +214,12 @@ function fabSource(config: ButtonConfig) {
     'Fab',
     [
       attribute('type', config.nativeType, 'button'),
-      attribute('size', config.size, 'inherit'),
+      attribute('size', config.fabSize, 'md'),
       attribute('variant', config.fabVariant, 'primary'),
       attribute('shape', config.fabShape, 'rounded'),
       attribute('tone', config.tone, 'accent'),
       flag('extended', config.extended),
+      config.ariaDisabled && 'aria-disabled="true"',
       flag('disabled', config.disabled),
       flag('loading', config.loading),
       config.extended ? '' : attribute('aria-label', name),

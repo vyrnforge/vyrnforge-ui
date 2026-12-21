@@ -180,7 +180,12 @@ export function verifyReactDocumentationArtifacts(outRoot, channel, model, nativ
       }
     }
   }
-  assert.ok(read(routeFile(root, 'examples/toggle-button/basic/')).includes('react-toggle-button-basic.js'));
+  for (const id of ['button', 'toggle-button', 'toggle-group', 'split-button', 'button-group']) {
+    const owner = model.publicCatalog.find(entry => entry.id === id);
+    assert.ok(owner?.studio.configuration, 'Missing Studio configuration: ' + id);
+    assert.ok(read(routeFile(root, owner.showcaseRoute)).includes('data-vf-docs-family-studio'), id);
+    assert.deepEqual(owner.examples, [], id + ' should use Studio only');
+  }
   assert.ok(read(routeFile(root, 'components/button/')).includes('assets/docs.css'));
   const docsCss = read(path.join(outRoot, 'assets', 'docs.css'));
   assert.ok(!docsCss.includes('[data-vf-search-field-clear]'), 'Docs must not restyle public SearchField clear');

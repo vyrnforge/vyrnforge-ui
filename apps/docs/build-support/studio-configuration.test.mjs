@@ -1,9 +1,21 @@
 import { describe, expect, it } from 'vitest';
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { propertyContractProfile } from './property-contracts.mjs';
-import { studioField, studioFieldProfileNames, studioSizePresentation, resolveStudioConfiguration } from './studio-configuration.mjs';
+import { studioField, studioFieldProfileNames, studioSizePresentation, prepareStudioConfiguration, resolveStudioConfiguration } from './studio-configuration.mjs';
 
 describe('Shared Studio metadata', () => {
+  it('derives keys from grouped fields and keeps existing validation for contracts and family fields', () => {
+    const family = { variant: { kind: 'text', key: 'variant', label: 'Variant', default: 'solid' } };
+    const group = fields => prepareStudioConfiguration({ sections: [{ label: 'Options', fields }] }, family);
+    const disabled = { contract: 'interaction.disabled' };
+    const config = group([{ familyField: 'variant' }, disabled]);
+    expect(config.fields[1]).toEqual(disabled);
+    expect(resolveStudioConfiguration(config).sections).toEqual([{ label: 'Options', keys: ['variant', 'disabled'] }]);
+    expect(() => group([{ familyField: 'unknown' }])).toThrow('Invalid Studio family field');
+    expect(() => resolveStudioConfiguration(group([disabled, disabled]))).toThrow('Duplicate Studio field key');
+    expect(() => group([{ ...disabled, default: true }])).toThrow('Unexpected Studio profile override');
+  });
+
   const definition = () => ({fields:[{profile:'control-size'},{profile:'disabled'}],sections:[{label:'Appearance',keys:['size']},{label:'State',keys:['disabled']}],presets:[{label:'Large',values:{size:'lg'}}]});
   it('expands reusable fields without sharing mutable option arrays', () => {
     const first = resolveStudioConfiguration(definition());
@@ -131,12 +143,10 @@ it('all authored Studio configurations resolve and exact shared definitions are 
   const matches = [], legacyReferences = [], duplicateLocal = new Map(), used = new Set();
   const sizes = studioField('control-size').options.map(option=>option.value);
   for (const path of paths) {
-    const config = JSON.parse(readFileSync(new URL(path,root),'utf8')).configuration;
-    if (config?.fields.some(field => field.familyField)) {
-      const fields = JSON.parse(readFileSync(new URL('../../studio/fields.json', new URL(path,root)),'utf8'));
-      config.fields = config.fields.map(field => field.familyField ? fields[field.familyField] : field);
-    }
-    if (!config) continue; // checked-in example-only Studio metadata
+    const authored = JSON.parse(readFileSync(new URL(path,root),'utf8')).configuration;
+    if (!authored) continue; // checked-in example-only Studio metadata
+    const familyFile = new URL('../../studio/fields.json', new URL(path,root));
+    const config = prepareStudioConfiguration(authored, existsSync(familyFile) ? JSON.parse(readFileSync(familyFile,'utf8')) : {});
     expect(()=>resolveStudioConfiguration(config),path).not.toThrow();
     const inspect = (field,member=false) => {
       if (Object.hasOwn(field,'contract')) { used.add(propertyContractProfile(field.contract)); return; }
@@ -178,7 +188,7 @@ it('uses one size editor presentation for every supported size profile', () => {
 
 it('shares native image property definitions across Image and Avatar without inventing a public source mode prop', () => {
   const read=path=>JSON.parse(readFileSync(new URL('../../../'+path,import.meta.url),'utf8')).configuration;
-  const image=resolveStudioConfiguration(read('product/components/elemental-primitives/media/image/docs/studio.json'));
+  const image=resolveStudioConfiguration(prepareStudioConfiguration(read('product/components/media/image/studio/studio.json')));
   const avatar=resolveStudioConfiguration(read('product/components/composition-primitives/avatar/docs/studio.json'));
   for (const key of ['src','srcSet','sizes','loading','decoding']) expect(image.fields.find(field=>field.key===key)).toEqual(avatar.fields.find(field=>field.key===key));
   const source=fields=>fields.find(field=>field.key==='sourceMode');

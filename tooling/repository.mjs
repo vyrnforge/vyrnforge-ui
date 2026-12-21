@@ -120,7 +120,13 @@ function readUnits(root) {
 
 // Only component-local runtime helpers and the current port cross this boundary.
 export function familySources(root, unit, port) {
-  if (!unit.family || !existsSync(inside(root, unit.path + '/shared'))) return [];
+  if (!unit.family) return [];
+  // A port can use family hooks directly without an owner-local shared directory.
+  if (!existsSync(inside(root, unit.path + '/shared'))) {
+    const importsFamily = files(root, unit.path + '/' + port).some(file =>
+      /\.tsx?$/.test(file) && readFileSync(inside(root, file), 'utf8').includes('../../shared/'));
+    if (!importsFamily) return [];
+  }
   const folders = port === 'web' ? ['web', 'tokens'] : ['contracts', 'behaviors', port];
   const directories = folders.map(folder => unit.family.path + '/shared/' + folder);
   if (port !== 'web') directories.push(unit.path + '/shared');

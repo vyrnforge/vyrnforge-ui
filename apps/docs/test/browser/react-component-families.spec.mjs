@@ -15,7 +15,7 @@ test('Button family Studio switches actual component and composition recipes', a
     await expect(studio.locator('[data-vf-docs-preview-header]')).toHaveCount(1);
     await expect(studio.locator('[data-vf-docs-preview-panel]')).toHaveCount(1);
     await expect(studio.getByRole('radiogroup', { name: 'Quick preview width' })).toHaveCount(1);
-    await expect(studio.getByRole(unit === 'component:button' ? 'combobox' : 'radiogroup', { name: 'Quick preview appearance' })).toHaveCount(1);
+    await expect(studio.getByRole('combobox', { name: 'Quick preview appearance' })).toHaveCount(1);
   };
   await expect(choice('component:button')).toBeEnabled();
   await expect(studio).toHaveAttribute('data-vf-docs-family-rail', '');
@@ -30,6 +30,11 @@ test('Button family Studio switches actual component and composition recipes', a
   await expect(studio.locator('[data-vf-fab]')).toBeVisible();
   await expect(studio.getByRole('region', { name: 'Generated React usage' })).toContainText('Fab');
   await expect(studio.getByRole('radiogroup', { name: 'Presentation', exact: true })).toHaveCount(0);
+  const fabSize = studio.getByRole('radiogroup', { name: 'Size', exact: true });
+  await expect(fabSize.getByRole('radio')).toHaveCount(3);
+  await fabSize.getByRole('radio', { name: 'Large (lg)' }).check();
+  await expect(studio.locator('[data-vf-fab]')).toHaveCSS('height', '64px');
+  await expect(studio.getByRole('region', { name: 'Generated React usage' })).toContainText('size="lg"');
   const fabType = studio.getByRole('combobox', { name: 'Native type' });
   await expect(fabType).toHaveValue('button');
   await fabType.selectOption('reset');
@@ -159,7 +164,7 @@ test('Button family Studio switches actual component and composition recipes', a
   await splitProperties.getByRole('switch', { name: 'Disable primary action' }).click();
   await expect(splitPreview.getByRole('button', { name: 'Save', exact: true })).toBeDisabled();
   await expect(splitPreview.getByRole('button', { name: 'More save options' })).toBeEnabled();
-  await splitProperties.getByRole('checkbox', { name: 'Disable menu trigger' }).check();
+  await splitProperties.getByRole('switch', { name: 'Disable menu trigger' }).click();
   await expect(splitPreview.getByRole('button', { name: 'More save options' })).toBeDisabled();
   await studio.getByRole('button', { name: 'Reset playground' }).click();
   await expect(splitPreview.getByRole('button', { name: 'Save', exact: true })).toBeEnabled();
@@ -275,8 +280,8 @@ test('Button family Studio switches actual component and composition recipes', a
     await expect(template.locator('[data-vf-docs-preview-panel]')).toHaveCSS('grid-area', 'preview');
     await expect(template.locator('.vf-docs-workspace-inspector')).toHaveCSS('grid-area', 'config');
     await expect(template.getByRole('radiogroup', { name: 'Quick preview width' })).toHaveCount(1);
-    await expect(template.getByRole(unit === 'component:button' || unit === 'fab' ? 'combobox' : 'radiogroup', { name: 'Quick preview appearance' })).toHaveCount(1);
-    await expect(template.getByRole(unit === 'component:button' || unit === 'fab' ? 'combobox' : 'radiogroup', { name: 'Quick preview direction' })).toHaveCount(1);
+    await expect(template.getByRole('combobox', { name: 'Quick preview appearance' })).toHaveCount(1);
+    await expect(template.getByRole('combobox', { name: 'Quick preview direction' })).toHaveCount(1);
     await expect(template.getByRole('region', { name: 'Properties' })).toHaveCount(1);
     await expect(template.getByRole('region', { name: 'Preview controls' })).toHaveCount(0);
     await expect(template.locator('[data-vf-docs-preview-options]')).toHaveCount(0);
@@ -293,6 +298,7 @@ test('React primary family navigation retains deep links and distinct API links'
   await page.goto('/next/react/components/button/');
   const nav = page.getByRole('navigation', { name: 'Documentation', exact: true });
   await expect(nav.getByRole('link', { name: 'Button', exact: true })).toHaveAttribute('aria-current', 'page');
+  await nav.getByRole('button', { name: 'API Reference', exact: true }).click();
   for (const id of ['toggle-button', 'toggle-group', 'split-button']) {
     await expect(nav.locator('a[href="../' + id + '/"]')).toHaveCount(0);
     await expect(nav.locator('a[href="../../api/components/' + id + '/"]')).toBeVisible();
@@ -307,7 +313,7 @@ test('React primary family navigation retains deep links and distinct API links'
   await expect(artwork).toHaveAttribute('data-vf-docs-compact-choice', '');
   await expect(artwork.getByRole('radio', { name: 'Text', exact: true })).toBeChecked();
   await studio.getByRole('radiogroup', { name: 'Artwork', exact: true }).getByRole('radio', { name: 'Icon only', exact: true }).locator('xpath=ancestor::label[@data-vf-segmented-control-item][1]').click();
-  await expect(studio.getByRole('checkbox', { name: 'Show leading icon' })).toHaveCount(0);
+  await expect(studio.getByRole('switch', { name: 'Show leading icon' })).toHaveCount(0);
   await studio.getByRole('region', { name: 'ToggleButton preview' }).getByRole('button', { name: 'Bookmark article' }).click();
   await expect(studio.getByRole('switch', { name: 'Pressed' })).toBeChecked();
   // Editor selection is independent of the specimen's pressed appearance.
@@ -355,38 +361,15 @@ test('React primary family navigation retains deep links and distinct API links'
   await nativeType.selectOption('button');
   await expect(formValue).toHaveCount(0);
   await artwork.getByRole('radio',{name:'With icon',exact:true}).locator('xpath=ancestor::label[@data-vf-segmented-control-item][1]').click();
-  await studio.getByRole('checkbox',{name:'Trailing icon',exact:true}).check();
+  await studio.getByRole('switch',{name:'Trailing icon',exact:true}).click();
   await expect.poll(()=>toggleSpecimen.evaluate(node=>node.lastChild?.nodeType===Node.ELEMENT_NODE)).toBe(true);
   const trailingSource=await toggleSource.textContent();
   expect(trailingSource.indexOf('Bookmark article',trailingSource.indexOf('<ToggleButton'))).toBeLessThan(trailingSource.indexOf('<Icon icon=',trailingSource.indexOf('<ToggleButton')));
   await studio.getByRole('button',{name:'Reset playground'}).click();
-  await expect(studio.getByRole('checkbox',{name:'Trailing icon',exact:true})).toHaveCount(0);
+  await expect(studio.getByRole('switch',{name:'Trailing icon',exact:true})).toHaveCount(0);
 
   await expect(toggleGuide.locator('[data-vf-docs-studio-example]')).toHaveCount(0);
-  await page.goto('/next/react/examples/toggle-button/basic/');
-  const formatting = page;
-  await formatting.getByRole('button', { name: 'Bold', exact: true }).click();
-  await formatting.getByRole('button', { name: 'Italic', exact: true }).click();
-  await expect(formatting.locator('[data-example-preview="bold"]')).toHaveCSS('font-weight', '700');
-  await expect(formatting.locator('[data-example-preview="bold"]')).toHaveCSS('font-style', 'italic');
-  await page.mouse.move(0, 0);
-  const formattingPaint = await formatting.getByRole('button', { name: 'Bold', exact: true }).evaluate(el => getComputedStyle(el).backgroundColor);
-  const unpressedPaint = await formatting.getByRole('button', { name: 'Underline', exact: true }).evaluate(el => {
-    const probe = document.createElement('span');
-    probe.style.color = 'var(--vf-color-surface)';
-    el.parentElement.append(probe);
-    const expected = getComputedStyle(probe).color;
-    probe.remove();
-    return { actual: getComputedStyle(el).backgroundColor, expected };
-  });
-  expect(unpressedPaint.actual).toBe(unpressedPaint.expected);
-  expect(formattingPaint).not.toBe(unpressedPaint.actual);
-  if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await page.screenshot({ path: testInfo.outputPath('toggle-button-formatting-example.png') });
-  await page.goto('/next/react/examples/toggle-button/sizes/');
-  const sizes = page;
-  await sizes.getByRole('button', { name: 'Bookmark icon (lg)', exact: true }).click();
-  await expect(sizes.getByRole('button', { name: 'Bookmark icon (lg)', exact: true })).toHaveAttribute('aria-pressed', 'true');
-  await expect(sizes.getByRole('button', { name: 'Bookmark (sm)', exact: true })).toHaveAttribute('aria-pressed', 'false');
+  expect((await page.request.get('/next/react/examples/toggle-button/basic/')).status()).toBe(404);
   await page.goto('/next/react/components/toggle-group/');
   const groupGuide = page.locator('[data-vf-docs-react-toggle-group]');
   await expect(groupGuide.getByRole('tablist', { name: 'Playground sections' })).toBeVisible();
@@ -449,27 +432,27 @@ test('React primary family navigation retains deep links and distinct API links'
   await groupStudio.getByRole('button', { name: 'Reset playground' }).click();
   await expect(groupPreview.getByRole('button', { name: 'Day', exact: true })).toHaveAttribute('aria-pressed', 'true');
   await expect(groupPreview.getByRole('button', { name: 'Month', exact: true })).toBeEnabled();
-  const controlled=groupStudio.getByRole('checkbox',{name:'Controlled usage',exact:true});
+  const controlled=groupStudio.getByRole('switch',{name:'Controlled usage',exact:true});
   const groupSource=groupStudio.getByRole('region',{name:'Generated React usage'});
   await expect(controlled).not.toBeChecked();
   await expect(groupSource).toContainText('defaultValue=');
-  await controlled.check();
+  await controlled.click();
   await expect(groupSource).toContainText('value={value}');
   await expect(groupSource).toContainText('onValueChange={setValue}');
   await expect(groupSource).not.toContainText('defaultValue=');
   await groupPreview.getByRole('button',{name:'Week',exact:true}).click();
   await expect(groupPreview.getByRole('button',{name:'Week',exact:true})).toHaveAttribute('aria-pressed','true');
-  await controlled.uncheck();
+  await controlled.click();
   await expect(groupPreview.getByRole('button',{name:'Week',exact:true})).toHaveAttribute('aria-pressed','true');
   await groupPreview.getByRole('button',{name:'Week',exact:true}).focus();
   await groupPreview.getByRole('button',{name:'Week',exact:true}).press('Space');
   await expect(groupPreview.getByRole('button',{name:'Week',exact:true})).toHaveAttribute('aria-pressed','false');
   await expect(groupPreview.getByRole('button',{name:'Week',exact:true})).toBeFocused();
   await expect(groupSource).toContainText('defaultValue={""}');
-  const required=groupStudio.getByRole('checkbox',{name:'Keep one selected',exact:true});
+  const required=groupStudio.getByRole('switch',{name:'Keep one selected',exact:true});
   await expect(required).toHaveCount(0);
-  await controlled.check();
-  await required.check();
+  await controlled.click();
+  await required.click();
   await expect(day).toHaveAttribute('aria-pressed','true');
   await day.click();
   await expect(day).toHaveAttribute('aria-pressed','true');
@@ -523,10 +506,7 @@ test('React primary family navigation retains deep links and distinct API links'
   await expect.poll(() => mobileStandards.evaluate(node => node.parentElement.scrollWidth - node.parentElement.clientWidth)).toBeGreaterThan(0);
   if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await groupStudio.screenshot({ path: testInfo.outputPath('shared-reference-standards-mobile.png') });
   await page.setViewportSize({ width: 1440, height: 1000 });
-  await page.goto('/next/react/examples/toggle-group/basic/');
-  const groupExample = page;
-  await groupExample.getByRole('button', { name: 'Day', exact: true }).click();
-  await expect(groupExample.getByRole('button', { name: 'Day', exact: true })).toHaveAttribute('aria-pressed', 'false');
+  expect((await page.request.get('/next/react/examples/toggle-group/basic/')).status()).toBe(404);
   await page.goto('/next/react/patterns/button-group/');
   const pattern = page.locator('[data-vf-docs-react-button-group]');
   const focusedGroup = pattern.locator('[data-vf-docs-component-playground="Button Group"]');
@@ -595,10 +575,7 @@ test('React primary family navigation retains deep links and distinct API links'
   await page.mouse.move(0, 0);
   if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await focusedGroup.screenshot({ path: testInfo.outputPath('button-group-workspace-mobile.png') });
   await page.setViewportSize({ width: 1440, height: 1000 });
-  // The independent, executable formatting example remains available.
-  await page.goto('/next/react/examples/button-group/toggles/');
-  await page.getByRole('button', { name: 'Italic', exact: true }).click();
-  await expect(page.locator('[data-example-preview="formatting"]')).toHaveCSS('font-style', 'italic');
+  expect((await page.request.get('/next/react/examples/button-group/toggles/')).status()).toBe(404);
   await page.goto('/next/react/components/split-button/');
   const split = page.locator('[data-vf-docs-react-split-button]');
   await expect(split.getByRole('tablist', { name: 'Playground sections' })).toBeVisible();
@@ -649,7 +626,7 @@ test('React primary family navigation retains deep links and distinct API links'
   await splitNativeType.selectOption('button');
   await expect(splitFormValue).toHaveCount(0);
   await splitStudio.getByRole('radiogroup',{name:'Artwork',exact:true}).getByRole('radio',{name:'With icon',exact:true}).locator('xpath=ancestor::label[@data-vf-segmented-control-item][1]').click();
-  await splitStudio.getByRole('checkbox',{name:'Trailing icon',exact:true}).check();
+  await splitStudio.getByRole('switch',{name:'Trailing icon',exact:true}).click();
   await expect(primary.locator('svg')).toHaveCount(1);
   await splitStudio.getByRole('button',{name:'Edit item 1: Save as copy',exact:true}).click();
   await splitStudio.getByRole('textbox',{name:'Description',exact:true}).fill('Create a second document');
@@ -675,18 +652,11 @@ test('React primary family navigation retains deep links and distinct API links'
   await expect.poll(() => page.locator('html').evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
   if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await splitStudio.screenshot({ path: testInfo.outputPath('split-button-collection-mobile.png') });
   await page.setViewportSize({ width: 1440, height: 1000 });
-  await page.goto('/next/react/examples/split-button/basic/');
-  const save = page;
-  await save.getByRole('button', { name: 'Save', exact: true }).click();
-  await expect(save.getByRole('status')).toHaveText('Saved');
-  await save.getByRole('button', { name: 'More save options' }).click();
-  await save.getByRole('menuitem', { name: 'Save as copy' }).click();
-  await expect(save.getByRole('status')).toHaveText('Saved as copy');
-  if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await page.screenshot({ path: testInfo.outputPath('split-button-action-example.png') });
+  expect((await page.request.get('/next/react/examples/split-button/basic/')).status()).toBe(404);
   await page.goto('/next/react/components/toggle-group/');
-  await expect(nav.locator('a[aria-current="page"]')).toHaveText('Toggle Group');
+  await expect(nav.locator('a[aria-current="page"]')).toHaveText('Button family');
   await expect(nav.getByRole('link', { name: 'Button', exact: true })).toHaveAttribute('href', '../button/');
-  await page.locator('.vf-docs-workspace-header-tools > summary').click();
+  await expect(page.locator('[data-vf-docs-capability="component:toggle-group"]')).toHaveAttribute('aria-pressed', 'true');
   await page.getByRole('searchbox', { name: 'Search React documentation' }).fill('toggle group');
   await expect(page.locator('[data-vf-docs-react-results]').getByRole('link', { name: 'ToggleGroup', exact: true })).toBeVisible();
 });
@@ -846,13 +816,14 @@ async function chooseDistantStudioOption(page, option) {
   await expect(option).toBeHidden();
 }
 
-test('Typography family shares the integrated workspace without losing authored scenarios', async ({ page }, testInfo) => {
+test('Typography family keeps preview and generated usage synchronized across Text, Code and Kbd', async ({ page }, testInfo) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/next/react/components/text/');
   const studio = page.locator('[data-vf-docs-family-studio]');
   const choices = studio.getByRole('group', { name: 'Typography capability' });
   const properties = studio.getByRole('region', { name: 'Properties', exact: true });
-  await expect(page.locator('[data-vf-docs-workspace-shell]')).toHaveCount(1);
+  await expect(page.locator('[data-vf-docs-studio-shell]')).toHaveCount(1);
+  await expect(studio.locator('[data-vf-docs-pinned-workspace]')).toHaveCount(1);
   await expect(page.getByRole('navigation', { name: 'On this page' })).toHaveCount(0);
   await expect(studio).toHaveAttribute('data-vf-docs-family-rail', '');
   await expect(studio.locator('[data-vf-docs-preview-header]')).toHaveCount(1);
@@ -864,7 +835,11 @@ test('Typography family shares the integrated workspace without losing authored 
   const initialText = studio.locator('[data-vf-docs-specimen-content] [data-vf-text]');
   const normalColor = await initialText.evaluate(node=>getComputedStyle(node).color);
   const tone=properties.getByRole('button',{name:/^Tone/});
-  await expect(tone).toContainText('Inherit');
+  await expect(tone).toContainText('Default');
+  const inlineSelects = properties.locator('[data-vf-select-label-placement="inline"]');
+  await expect(inlineSelects).toHaveCount(3);
+  await expect(inlineSelects.locator('[data-vf-select-label]')).toHaveText(['Text style', 'Tone', 'Semantic element']);
+  await expect(tone.locator('[data-vf-docs-tone]')).toHaveAttribute('data-vf-docs-tone', 'inherit');
   await expect(initialText).not.toHaveAttribute('style',/color:/);
   await expect.poll(async()=>Math.abs((await style.boundingBox()).height-(await properties.getByRole('textbox',{name:'Content',exact:true}).boundingBox()).height)).toBeLessThanOrEqual(2);
   await style.click();
@@ -891,7 +866,10 @@ test('Typography family shares the integrated workspace without losing authored 
   await style.click();
   await expect(list).toBeVisible();
   await expect.poll(()=>page.locator('html').evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
-  await expect.poll(()=>list.evaluate(el=>{const r=el.getBoundingClientRect();return r.left>=-1 && r.right<=innerWidth+1 && r.top>=-1 && r.bottom<=innerHeight+1;})).toBe(true);
+  await expect.poll(() => list.evaluate(el => {
+    const r = el.getBoundingClientRect();
+    return r.height >= 160 && r.left >= -1 && r.right <= innerWidth + 1 && r.top >= -1 && r.bottom <= innerHeight + 1;
+  })).toBe(true);
   if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await page.screenshot({path:testInfo.outputPath('typography-style-picker-mobile.png'),animations:'disabled'});
   await page.keyboard.press('Escape');
   await expect(style).toBeFocused();
@@ -914,7 +892,7 @@ test('Typography family shares the integrated workspace without losing authored 
   await expect(preview.locator('time')).toHaveAttribute('datetime','2026-12-15');
   await expect(textSource).toContainText('dateTime="2026-12-15"');
   await tone.click();
-  await page.getByRole('listbox',{name:'Tone',exact:true}).getByRole('option',{name:'Inherit',exact:true}).click();
+  await page.getByRole('listbox',{name:'Tone',exact:true}).getByRole('option',{name:'Default',exact:true}).click();
   await expect(preview.locator('time')).not.toHaveAttribute('style',/color:/);
   await expect(textSource).not.toContainText('tone=');
   await studio.getByRole('tab', { name: 'API', exact: true }).click();
@@ -941,6 +919,11 @@ test('Typography family shares the integrated workspace without losing authored 
   await expect(properties.getByRole('combobox', { name: 'Scenario', exact: true })).toHaveCount(0);
   await properties.getByRole('textbox', { name: 'Key label', exact: true }).fill('Shift');
   await expect(preview.locator('kbd')).toHaveText('Shift');
+  await properties.getByRole('button', { name: /^Text style/ }).click();
+  await chooseDistantStudioOption(page, page.getByRole('listbox', { name: 'Text style', exact: true })
+    .getByRole('option', { name: 'Label medium', exact: true }));
+  await expect(preview.locator('kbd')).toHaveAttribute('data-vf-text-variant', 'label-md');
+  await expect(studio.getByRole('region', { name: 'Generated React usage' })).toContainText('variant="label-md"');
   await expect(studio.getByRole('region', { name: 'Generated React usage' })).toContainText('Shift');
   await properties.getByRole('button', { name: 'Reset playground' }).click();
   await expect(preview.locator('kbd')).toHaveText('Ctrl');
@@ -950,8 +933,8 @@ test('Typography family shares the integrated workspace without losing authored 
   await page.evaluate(() => window.scrollTo(0, 0));
   await expect.poll(() => preview.evaluate(node => node.getBoundingClientRect().bottom)).toBeLessThanOrEqual(844);
   if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await page.screenshot({ path: testInfo.outputPath('typography-family-mobile.png'), fullPage: true });
-  await studio.getByRole('radio', { name: 'Dark preview', exact: true }).check();
-  await studio.getByRole('radio', { name: 'RTL', exact: true }).check();
+  await studio.getByRole('combobox', { name: 'Quick preview appearance' }).selectOption('dark');
+  await studio.getByRole('combobox', { name: 'Quick preview direction' }).selectOption('rtl');
   await expect(studio.locator('.vf-docs-studio-viewport')).toHaveAttribute('dir', 'rtl');
   await expect(studio.locator('.vf-docs-studio-viewport')).toHaveAttribute('data-vf-theme', 'dark');
   await expect.poll(() => page.locator('html').evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
@@ -959,8 +942,10 @@ test('Typography family shares the integrated workspace without losing authored 
   await studio.getByRole('button', { name: 'Reset preview environment' }).click();
   await expect(preview.locator('kbd')).toHaveText('Ctrl');
   await page.goto('/next/react/components/code/');
+  await expect(page.locator('[data-vf-docs-studio-shell] [data-vf-docs-pinned-workspace]')).toHaveCount(1);
   await expect(page.locator('[data-vf-docs-capability="component:code"]')).toHaveAttribute('aria-pressed', 'true');
   await page.goto('/next/react/components/kbd/');
+  await expect(page.locator('[data-vf-docs-studio-shell] [data-vf-docs-pinned-workspace]')).toHaveCount(1);
   await expect(page.locator('[data-vf-docs-capability="component:kbd"]')).toHaveAttribute('aria-pressed', 'true');
 });
 
@@ -987,7 +972,7 @@ test('Media family preserves native image semantics and actual Avatar fallback',
   await expect(preview.locator('img')).toHaveAttribute('alt', 'Landscape example');
   await expect(source).toContainText('Landscape example');
   await expect(properties.getByRole('combobox', { name: 'Scenario' })).toHaveCount(0);
-  await properties.getByRole('checkbox', { name: 'Decorative image' }).check();
+  await properties.getByRole('switch', { name: 'Decorative image' }).click();
   await expect(properties.getByRole('textbox',{name:'Alternative text'})).toHaveCount(0);
   await properties.getByRole('radio',{name:'Square (1:1)',exact:true}).check();
   await expect(preview.locator('img')).toHaveCSS('aspect-ratio','1 / 1');
@@ -1000,6 +985,10 @@ test('Media family preserves native image semantics and actual Avatar fallback',
   await page.mouse.move(1,1);
   if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await page.screenshot({path:testInfo.outputPath('media-image-refined-desktop.png'),fullPage:true,animations:'disabled'});
   await expect(preview.locator('img')).toHaveAttribute('alt', '');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect.poll(() => page.locator('html').evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+  if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await page.screenshot({path:testInfo.outputPath('media-image-mobile.png'),fullPage:true,animations:'disabled'});
+  await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/next/react/components/avatar/');
   await expect(choices.locator('[data-vf-docs-capability="component:avatar"]')).toHaveAttribute('aria-pressed','true');
   await expect(properties.getByRole('combobox',{name:'Scenario'})).toHaveCount(0);
@@ -1038,8 +1027,9 @@ test('Media family preserves native image semantics and actual Avatar fallback',
   await overflowLabel.fill('{count} more reviewers');
   await expect(group.getByRole('img',{name:'3 more reviewers',exact:true})).toHaveText('+3');
   await expect(source).toContainText('formatOverflow={(count) => "{count} more reviewers"');
-  const limitMembers=properties.getByRole('checkbox',{name:'Limit visible members',exact:true});
-  await limitMembers.uncheck();
+  const limitMembers=properties.getByRole('switch',{name:'Limit visible members',exact:true});
+  await expect(limitMembers).toBeChecked();
+  await limitMembers.click();
   await expect(properties.getByRole('spinbutton',{name:'Maximum visible members'})).toHaveCount(0);
   await expect(group.getByRole('listitem')).toHaveCount(5);
   await expect(group.getByRole('img',{name:'2 more reviewers',exact:true})).toHaveText('+2');
@@ -1049,7 +1039,8 @@ test('Media family preserves native image semantics and actual Avatar fallback',
   await expect(group.locator('[data-vf-avatar-overflow]')).toHaveCount(0);
   await expect(source).not.toContainText('total={');
   await properties.getByRole('spinbutton',{name:'Additional members'}).fill('2');
-  await limitMembers.check();
+  await expect(limitMembers).not.toBeChecked();
+  await limitMembers.click();
   await properties.getByRole('spinbutton',{name:'Maximum visible members'}).fill('3');
   await overflowLabel.fill('');
   await expect(group.getByRole('img',{name:'+3',exact:true})).toBeVisible();

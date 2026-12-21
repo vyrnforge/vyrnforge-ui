@@ -3,7 +3,12 @@ import { Flow } from '@vyrnforge/react/layout';
 import { Input } from '@vyrnforge/react/input';
 const jsxText = (value: unknown) => '{' + JSON.stringify(value) + '}';
 export type Configuration = Record<string, unknown>;
-export type PreviewProps = { config: Configuration; report?: ActionReport | undefined };
+export type CollectionItem = { id: string; values: Record<string, string | number | boolean> };
+export type PreviewProps = {
+  config: Configuration;
+  update: (key: string, value: string | number | boolean | readonly CollectionItem[]) => void;
+  report?: ActionReport | undefined;
+};
 
 export const importLine = (component: string, path: string) => "import { " + component + " } from '@vyrnforge/react/" + path + "';";
 export const label = (config: Configuration, fallback: string) => typeof config.label === 'string' ? config.label.trim() || fallback : fallback;

@@ -1,3 +1,4 @@
+import { useStudioWorkspace } from '../state/StudioWorkspace.ts';
 import { useEffect, useId, useRef } from 'react';
 import { Flow } from '@vyrnforge/react/layout';
 import { Text } from '@vyrnforge/react/text';
@@ -100,6 +101,7 @@ interface ExplorerProps {
   presentationShortcuts?: readonly { id: string; label: string; unit: string; purpose: string; active: boolean; select: () => void }[] | undefined;
 }
 export function CapabilityExplorer({ members, active, currentUnit, familyLabel, explorer, ready, select, rail = false, presentationShortcuts = [] }: ExplorerProps) {
+  const pinned = useStudioWorkspace();
   const id = useId();
   const railRef = useRef<HTMLDivElement>(null);
   const activePresentation = presentationShortcuts.find(shortcut => shortcut.active)?.id;
@@ -167,10 +169,10 @@ export function CapabilityExplorer({ members, active, currentUnit, familyLabel, 
   ];
   return <Flow gap="xs" className={rail ? 'vf-docs-family-rail' : undefined}>
     {explorer ? <Flow gap="xs">
-      <Text as="span" id={id} variant={rail ? 'overline' : 'label-md'} tone="secondary" className={rail ? 'vf-docs-rail-heading' : undefined}>{rail ? 'Capabilities' : label}</Text>
-      <Flow ref={railRef} direction="inline" wrap="wrap" align="stretch" gap="xs" role="group" aria-label={rail ? label : undefined} aria-labelledby={rail ? undefined : id} className="vf-docs-capability-explorer">
+      {(!pinned || !rail) && <Text as="span" id={id} variant={rail ? 'overline' : 'label-md'} tone="secondary" className={rail ? 'vf-docs-rail-heading' : undefined}>{rail ? 'Capabilities' : label}</Text>}
+      <Flow ref={railRef} direction="inline" wrap={pinned ? 'nowrap' : 'wrap'} align={pinned ? 'center' : 'stretch'} gap={pinned ? 'sm' : 'xs'} role="group" aria-label={rail ? label : undefined} aria-labelledby={rail ? undefined : id} className="vf-docs-capability-explorer">
         {choices.map(choice => <Button key={choice.key} {...choice.attributes} type="button"
-          variant={currentUnit === 'component:button' ? choice.selected ? 'solid' : 'outline' : 'ghost'} tone={choice.selected ? 'accent' : 'neutral'} size="md"
+          variant={pinned ? choice.selected ? 'solid' : 'outline' : 'ghost'} tone={choice.selected ? 'accent' : 'neutral'} size="md"
           leading={rail ? <CapabilityGlyph unit={choice.key} /> : undefined}
           aria-pressed={choice.selected} aria-describedby={rail ? id + choice.key : undefined}
           disabled={!ready} onClick={choice.activate}>

@@ -1,0 +1,7 @@
+{
+  "documentation": {
+    "group": "content-disclosure",
+    "category": "content-media",
+    "purpose": "Render ordinary responsive native imagery with meaningful or decorative alternative text."
+  }
+}
