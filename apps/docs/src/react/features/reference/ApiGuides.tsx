@@ -105,7 +105,7 @@ export function toggleApi(toggle: SpecializedApi | null | undefined, links: ApiL
     {apiHeader(toggle,'ToggleButton API','Native pressed button with controlled or uncontrolled state and shared Button sizes.')}
     <ApiSection id="react-toggle-api-entry" title="Public entrypoint"><ApiEntries entries={toggle.publicEntrypoints} /><Text as="p">Canonical styling: <Code>@vyrnforge/web/styles/toggle-button.css</Code></Text></ApiSection>
     <ApiSection id="react-toggle-api-props" title="Source-backed React props"><Source>{toggle.publicToggleTypes}</Source></ApiSection>
-    <Link href={links.toggle.guide}>View ToggleButton examples</Link>
+    <Link href={links.toggle.guide}>Open ToggleButton Studio</Link>
   </article>;
 }
 interface StandardApiPresentation { id: string; title: string; description: string; entryId: string; typesId: string; typesTitle: string; types: string | undefined; entryNote?: ReactNode; css?: {id: string; title: string; content: ReactNode}; guideHref: string; guideLabel: string }

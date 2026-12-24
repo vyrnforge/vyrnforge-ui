@@ -1,0 +1,105 @@
+{
+  "schemaVersion": 1,
+  "configuration": {
+    "fields": [
+      {
+        "kind": "text",
+        "key": "label",
+        "label": "Label",
+        "default": "Notes"
+      },
+      {
+        "kind": "text",
+        "key": "placeholder",
+        "label": "Placeholder",
+        "default": "Add a note"
+      },
+      {
+        "contract": "forms.initial-text"
+      },
+      {
+        "contract": "geometry.textarea-fixed-rows"
+      },
+      {
+        "contract": "appearance.native-editor-variant"
+      },
+      {
+        "contract": "geometry.editor-size"
+      },
+      {
+        "contract": "typography.editor-alignment"
+      },
+      {
+        "contract": "geometry.full-width"
+      },
+      {
+        "contract": "geometry.textarea-autosize"
+      },
+      {
+        "contract": "geometry.textarea-min-rows-two"
+      },
+      {
+        "contract": "geometry.textarea-max-rows-eight"
+      },
+      {
+        "contract": "geometry.textarea-resize"
+      },
+      {
+        "contract": "interaction.disabled"
+      },
+      {
+        "contract": "interaction.read-only"
+      },
+      {
+        "contract": "forms.required"
+      },
+      {
+        "contract": "forms.invalid"
+      }
+    ],
+    "sections": [
+      {
+        "label": "Appearance",
+        "keys": ["variant", "fieldSize", "textAlign", "fullWidth"]
+      },
+      {
+        "label": "Content",
+        "keys": ["label", "placeholder", "initial"]
+      },
+      {
+        "label": "Editing",
+        "keys": ["rows", "autosize", "minRows", "maxRows", "resize"]
+      },
+      {
+        "label": "State",
+        "keys": ["disabled", "readOnly", "required", "invalid"]
+      }
+    ],
+    "presets": [
+      {
+        "label": "Auto-expanding notes",
+        "values": {
+          "autosize": true,
+          "fullWidth": true
+        }
+      },
+      {
+        "label": "Unstyled textarea",
+        "values": {
+          "variant": "unstyled"
+        }
+      }
+    ]
+  },
+  "themeContracts": [
+    "geometry.nominal-control-height",
+    "geometry.editor-radius",
+    "typography.editor-base",
+    "typography.editor-content",
+    "typography.textarea-content",
+    "appearance.editor-paint",
+    "appearance.disabled-paint",
+    "appearance.focus-paint",
+    "layout.editor-spacing"
+  ]
+}

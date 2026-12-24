@@ -1,3 +1,4 @@
+import type { IconEntry } from '../features/icons/icon-model.ts';
 import type { SpecializedApi } from '../features/reference/ApiGuides.tsx';
 import type { GuideUnit, GalleryUnit, ProductRoute } from '../features/reference/reference-model.ts';
 import type { StudioPageModel } from '../features/developer-studio/model.ts';
@@ -22,9 +23,7 @@ export interface DocsLinks {
   themePropertyContracts?: Readonly<Record<string,{tokens:readonly {name:string;category:string}[]}>>;
   overlayComponentSource: Record<string,string>;
   motionButton: string; api: string; layoutApi: string;
-  buttonExamples: Record<string,string>;
-  buttonGroup: Pick<ExampleRoutes,'guide'|'examples'>;
-  toggle: ExampleRoutes & {api:string}; toggleGroup: ExampleRoutes & {api:string};
+  toggle: {guide:string}; toggleGroup: {guide:string};
   selection: Record<string,ExampleRoutes>;
   typography: Record<'text'|'code'|'kbd',ExampleRoutes & {api:string}> & Record<string,ExampleRoutes>;
   image: SpecializedRoute; avatar: SpecializedRoute; list: SpecializedRoute; badge: SpecializedRoute; chip: SpecializedRoute; divider: SpecializedRoute;
@@ -37,9 +36,10 @@ export interface DocsLinks {
   familyDiscovery?: { canonical: FamilyMember; children: FamilyMember[] }[];
 }
 export interface PageData {
+  iconEntries?: readonly IconEntry[];
   view: string; links: DocsLinks;
   button?: GuideUnit | null; toggle?: GuideUnit | null; buttonGroup?: GuideUnit | null; toggleGroup?: GuideUnit | null;
-  layout?: Omit<SpecializedApi,'title'> | null; typography?: SpecializedApi | null; icon?: SpecializedApi | null;
+  layout?: Omit<SpecializedApi,'title'> | null; typography?: GuideUnit | null; icon?: GuideUnit | null;
   image?: GuideUnit | null; avatar?: GuideUnit | null; divider?: SpecializedApi | null; badge?: SpecializedApi | null;
   chip?: GuideUnit | null; list?: SpecializedApi | null;
   overlayGuide?: UtilityGuide | null; motionGuide?: UtilityGuide | null; requestedTopic?: string | null;

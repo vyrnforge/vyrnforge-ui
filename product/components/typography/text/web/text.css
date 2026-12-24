@@ -1,0 +1,25 @@
+@layer vyrnforge.reset, vyrnforge.tokens, vyrnforge.themes, vyrnforge.foundation, vyrnforge.components;
+
+@import "@vyrnforge/web/styles/typography.css";
+
+/* Text owns its semantic component presentation, not the shared role scale. */
+@layer vyrnforge.foundation {
+  [data-vf-text] {
+    color: var(--vf-color-text);
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+
+  :where(mark[data-vf-text]) {
+    background: var(--vf-color-accent-subtle);
+    color: var(--vf-color-text);
+    padding-inline: 0.15em;
+  }
+
+  @media (forced-colors: active) {
+    mark[data-vf-text] {
+      background: Highlight;
+      color: HighlightText;
+    }
+  }
+}

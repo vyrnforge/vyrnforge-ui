@@ -1,0 +1,75 @@
+@layer vyrnforge.components {
+  /* The inline-flex layout must not override the native hidden state. */
+  :where([data-vf-action], [data-vf-button])[hidden]:not([hidden='until-found']) {
+    display: none;
+  }
+
+  :where([data-vf-action]) {
+    /* Native control normalization */
+
+    appearance: none;
+    box-sizing: border-box;
+    margin: 0;
+
+    /* Layout */
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    vertical-align: middle;
+
+    /* Geometry */
+
+    min-block-size: var(--_vf-action-block-size);
+    inline-size: var(--_vf-action-inline-size);
+    min-inline-size: var(--_vf-action-min-inline-size);
+    max-inline-size: var(--_vf-action-max-inline-size);
+
+    padding-block: var(--_vf-action-padding-block);
+    padding-inline: var(--_vf-action-padding-inline);
+    gap: var(--_vf-action-gap);
+
+    /* Color */
+
+    background-color: var(--_vf-action-resolved-background);
+
+    color: var(--_vf-action-resolved-foreground);
+
+    border: 1px solid var(--_vf-action-resolved-border);
+
+    border-radius: var(--_vf-action-radius);
+
+    /* Typography */
+
+    font-family: var(--_vf-action-font-family);
+    font-size: var(--_vf-action-font-size);
+    font-weight: var(--_vf-action-font-weight);
+    line-height: var(--_vf-action-line-height);
+
+    text-align: center;
+    text-decoration: none;
+
+    /* Elevation */
+
+    box-shadow: var(--_vf-action-resolved-shadow);
+
+    /* Interaction defaults */
+
+    cursor: pointer;
+    user-select: none;
+  }
+
+  /* Text actions may grow with their content. */
+
+  :where([data-vf-action]:not([data-vf-icon-only])) {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  /* Icon-only actions retain square geometry. */
+
+  :where([data-vf-action][data-vf-icon-only]) {
+    block-size: var(--_vf-action-block-size);
+    flex: none;
+  }
+}

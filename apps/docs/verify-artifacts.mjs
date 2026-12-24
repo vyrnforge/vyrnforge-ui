@@ -48,7 +48,7 @@ export function verifyNativeDocumentationArtifacts(channelRoot, model) {
       assert.match(html, /class="vf-docs-standards-primary"[^>]*\bdata-vf-flow\b/, guide.slug + ': standards links');
     }
     if (guide.kind !== 'pattern') {
-      assert.match(html, /class="vf-docs-example-header"[^>]*\bdata-vf-flow\b/, guide.slug + ': example layout');
+      if (guide.examples.length) assert.match(html, /class="vf-docs-example-header"[^>]*\bdata-vf-flow\b/, guide.slug + ': example layout');
       assert.match(html, /<ol\b[^>]*\bdata-vf-flow\b/, guide.slug + ': contents layout');
     }
   }
@@ -180,13 +180,18 @@ export function verifyReactDocumentationArtifacts(outRoot, channel, model, nativ
       }
     }
   }
-  assert.ok(read(routeFile(root, 'examples/toggle-button/basic/')).includes('react-toggle-button-basic.js'));
+  for (const id of ['button', 'toggle-button', 'toggle-group', 'split-button', 'button-group']) {
+    const owner = model.publicCatalog.find(entry => entry.id === id);
+    assert.ok(owner?.studio.configuration, 'Missing Studio configuration: ' + id);
+    assert.ok(read(routeFile(root, owner.showcaseRoute)).includes('data-vf-docs-family-studio'), id);
+    assert.deepEqual(owner.examples, [], id + ' should use Studio only');
+  }
   assert.ok(read(routeFile(root, 'components/button/')).includes('assets/docs.css'));
   const docsCss = read(path.join(outRoot, 'assets', 'docs.css'));
   assert.ok(!docsCss.includes('[data-vf-search-field-clear]'), 'Docs must not restyle public SearchField clear');
   assert.ok(!docsCss.includes('.vf-docs-icon-grid [data-vf-button]'), 'Icon grid must not restyle public Button');
   assert.ok(docsCss.includes('[data-vf-docs-icon-card]'), 'Docs-owned icon presentation missing');
-  for (const route of ['examples/button-basic/', 'examples/typography/text/', 'examples/list/rich/']) {
+  for (const route of ['examples/typography/text/', 'examples/list/rich/']) {
     const html = read(routeFile(root, route));
     assert.ok(!html.includes('docs.css') && html.includes('vyrnforge-web/'), route + ': independent example must use public CSS');
   }

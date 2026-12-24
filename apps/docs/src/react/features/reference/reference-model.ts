@@ -18,20 +18,13 @@ export interface GuideUnit extends SpecializedApi {
 }
 export interface GalleryPresentation {
   anchorPrefix: string;
-  legacyGroup?: string;
-  eyebrow: string;
   sections: readonly (GuideSectionLink & {role: 'playground' | 'setup' | 'examples' | 'guidance' | 'reference'})[];
-  examples: {lead?: readonly string[]; heights?: Record<string, number>; minRem?: number; basicOwnerTitle?: boolean; titleSuffix?: string; eager?: string};
-  setup: {headings: readonly string[]; note?: boolean};
   guidance: readonly {source: string; headings: readonly string[]; anchorPrefix?: string}[];
-  related: readonly {unit: string; label?: string}[];
-  apiLabel?: string;
 }
-export interface GalleryUnit extends GuideUnit {
+export interface GalleryUnit extends Pick<GuideUnit, 'id' | 'title' | 'sharedContent' | 'frameworkContent'> {
+  examples: readonly Pick<GuideExample, 'id' | 'documentationSection'>[];
   kind: string;
   gallery: GalleryPresentation;
-  exampleFrame: {forms?: boolean};
-  examples: readonly (GuideExample & {href: string})[];
 }
 export interface ProductRoute { guide: string; api: string | null; exampleBase: string }
 export function required<T>(value: T | null | undefined, description: string): T {

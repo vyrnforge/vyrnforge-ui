@@ -454,3 +454,83 @@ test('manifest dependency deltas trigger early audit; formatting retains packed 
   assert.deepEqual(changed.baseline[0],['audit','--audit-level','high']);
   assert.equal(changed.packed,true);
 });
+
+test('a component cannot hide a family manifest below its ownership boundary', t => {
+  const { root, write } = fixture(t);
+  const file = 'product/components/button/controls/family.json';
+  write(file, { schemaVersion: 1, id: 'controls', name: 'Controls', defaultComponent: 'save' });
+  assert.throws(() => discover(root), { message: 'Nested family inside component:button: ' + file });
+});
+
+test('family internals project into the consuming port and stay private', t => {
+  const { root, write } = fixture(t);
+  const family = 'product/components/actions';
+  write(family + '/family.json', { schemaVersion: 1, id: 'actions', name: 'Actions', defaultComponent: 'save' });
+  write(family + '/shared/react/context.ts', 'export const context = 1;');
+  write(family + '/shared/react/other.ts', 'export const other = 1;');
+  write(family + '/shared/react/context.test.ts', "import 'vitest';");
+  write(family + '/shared/vue/context.ts', 'export const context = 2;');
+  write(family + '/studio/fields.json', {});
+  for (const member of ['save', 'cancel']) {
+    const unit = family + '/' + member;
+    write(unit + '/component.json', { id: member, publish: ['react'] });
+    write(unit + '/react/index.ts', "export { value } from '../shared/value.js';");
+    write(unit + '/shared/value.ts', "export { context as value } from '../../shared/react/context.js';");
+    write(unit + '/studio/react.tsx', 'export default {};');
+  }
+  const repo = discover(root);
+  assert.equal(repo.units.filter(unit => unit.family?.id === 'actions').length, 2);
+  assert.equal(graph(repo).complete, true);
+  const impact = plan(repo, [family + '/shared/react/context.ts']);
+  assert.ok(impact.affectedPackages.includes('react'));
+  assert.ok(impact.affectedApps.includes('docs'));
+  const staged = path.join(root, stage(repo, 'react'));
+  const base = path.join(staged, 'src/_families/actions');
+  assert.ok(existsSync(path.join(base, 'shared/react/context.ts')));
+  for (const file of ['shared/vue', 'shared/react/other.ts', 'shared/react/context.test.ts', 'save/studio']) {
+    assert.ok(!existsSync(path.join(base, file)));
+  }
+  const manifest = JSON.parse(readFileSync(path.join(staged, 'package.json'), 'utf8'));
+  assert.ok(!Object.keys(manifest.exports).some(key => key.includes('_families')));
+  write(family + '/save/react/index.ts', "export * from '../../cancel/react/index.js';");
+  assert.ok(graph(discover(root)).issues.some(issue => issue.message.includes('Cross-owner')));
+});
+
+test('CSS-only members follow nested family imports without projecting unused helpers', t => {
+  const { root, write } = fixture(t);
+  const family = 'product/components/controls';
+  write(family + '/family.json', { schemaVersion: 1, id: 'controls', name: 'Controls', defaultComponent: 'save' });
+  write(family + '/shared/web/base.css', "@import url('../tokens/space.css');");
+  write(family + '/shared/tokens/space.css', ':root { --space: 1rem; }');
+  write(family + '/shared/web/unused.css', '.unused {}');
+  for (const id of ['save', 'cancel', 'plain']) {
+    write(family + '/' + id + '/component.json', { id, publish: ['web'] });
+    write(family + '/' + id + '/web/style.css', id === 'plain'
+      ? "/* @import '../../shared/web/base.css'; */"
+      : "@import '../../shared/web/base.css';");
+  }
+  const repo = discover(root);
+  assert.equal(graph(repo).complete, true);
+  const src = path.join(root, stage(repo, 'web'), 'src');
+  for (const id of ['save', 'cancel']) {
+    const wrapper = readFileSync(path.join(src, 'components', id, 'style.css'), 'utf8');
+    assert.ok(wrapper.includes('_families/controls/' + id + '/web/style.css'));
+  }
+  const base = path.join(src, '_families/controls');
+  assert.ok(existsSync(path.join(base, 'shared/web/base.css')));
+  assert.ok(existsSync(path.join(base, 'shared/tokens/space.css')));
+  assert.ok(!existsSync(path.join(base, 'shared/web/unused.css')));
+  assert.ok(!existsSync(path.join(base, 'plain')));
+  assert.ok(existsSync(path.join(src, 'components/plain/style.css')));
+});
+
+test('duplicate family IDs identify both grouping paths before staging', t => {
+  const { root, write } = fixture(t);
+  for (const group of ['first', 'second']) {
+    const family = 'product/components/' + group + '/actions';
+    write(family + '/family.json', { schemaVersion: 1, id: 'actions', name: 'Actions', defaultComponent: group });
+    write(family + '/' + group + '/component.json', { id: group, publish: ['react'] });
+    write(family + '/' + group + '/react/index.ts', 'export {};');
+  }
+  assert.throws(() => discover(root), /Duplicate family ID actions: .*first\/actions and .*second\/actions/);
+});

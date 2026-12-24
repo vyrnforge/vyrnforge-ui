@@ -1,3 +1,7 @@
+import { useStudioWorkspace } from '../state/StudioWorkspace.ts';
+import { sunIcon } from '@vyrnforge/icons/sun';
+import { moonIcon } from '@vyrnforge/icons/moon';
+import { chevronDownIcon } from '@vyrnforge/icons/chevron-down';
 import { useId } from 'react';
 import type { ReactNode } from 'react';
 import { Flow } from '@vyrnforge/react/layout';
@@ -5,6 +9,7 @@ import { Text } from '@vyrnforge/react/text';
 import { Button } from '@vyrnforge/react/button';
 import { NativeSelect } from '@vyrnforge/react/native-select';
 import { Icon } from '@vyrnforge/react/icon';
+import { refreshIcon } from '@vyrnforge/icons/refresh';
 import { settingsIcon } from '@vyrnforge/icons/settings';
 import { PopoverRoot, PopoverTrigger, PopoverContent } from '@vyrnforge/react/popover';
 import { VisualChoiceGroup } from '../fields/VisualChoiceField.tsx';
@@ -63,6 +68,7 @@ interface ToolbarProps {
   direct?: boolean;
 }
 export function StudioToolbar({ adapter, developerStudio, previewFirst, presentations, scenarios, placement = 'all', presentationPicker, direct = false }: ToolbarProps) {
+  const pinned = useStudioWorkspace();
   const id = useId();
   const scenario = useStudioSelector(state => state.scenario);
   const { restore } = useStudioActions();
@@ -83,10 +89,17 @@ export function StudioToolbar({ adapter, developerStudio, previewFirst, presenta
       </Flow>;
   const secondaryEnvironment = direct && placement === 'preview' && <Flow direction="inline" gap="xs" align="center" role="group" aria-label="Preview environment actions">
     <PopoverRoot placement="bottom-end">
-      <PopoverTrigger data-vf-button="" data-vf-variant="ghost" data-vf-size="sm" disabled={!env.ready} aria-label="Preview environment settings"><Icon icon={settingsIcon} /> Settings</PopoverTrigger>
+      <PopoverTrigger data-vf-button="" data-vf-variant="ghost" data-vf-size="sm" data-vf-icon-only="" disabled={!env.ready} title="Preview settings" aria-label="Preview environment settings"><Icon icon={settingsIcon} /></PopoverTrigger>
       <PopoverContent aria-label="Preview environment settings" className="vf-docs-preview-environment-popover">
         <Flow gap="sm">
           <Text as="h3" variant="heading-sm">Preview environment</Text>
+          {pinned && <>
+            <label htmlFor={id + '-exact-width'}><Text variant="label-md">Viewport width</Text></label>
+            <NativeSelect id={id + '-exact-width'} value={env.previewWidth} onChange={event => env.setPreviewWidth(event.currentTarget.value as PreviewWidth)}>
+              <option value="fluid">Responsive</option>
+              {['320','480','768','1024'].map(width => <option key={width} value={width}>{width} px</option>)}
+            </NativeSelect>
+          </>}
           <Text variant="label-md">Density</Text>
           {environment}
           <Text variant="label-md">Theme source</Text>
@@ -94,18 +107,36 @@ export function StudioToolbar({ adapter, developerStudio, previewFirst, presenta
         </Flow>
       </PopoverContent>
     </PopoverRoot>
-    <Button type="button" size="sm" variant="ghost" disabled={!env.ready || !modified} onClick={env.resetPreview} className="vf-docs-preview-reset" aria-label="Reset preview environment">Reset</Button>
+    <Button type="button" size="sm" variant="ghost" disabled={!env.ready || !modified} onClick={env.resetPreview} iconOnly title="Reset preview environment" aria-label="Reset preview environment"><Icon icon={refreshIcon} /></Button>
   </Flow>;
-  const visualControls = visualTools && <Flow direction="inline" align="center" wrap="wrap" gap="xs" className="vf-docs-quick-preview-tools" data-vf-docs-compact-preview-tools={direct ? '' : undefined}>
+  const visualControls = visualTools && <Flow direction="inline" align="center" justify="space-between" wrap="wrap" gap="xs" className="vf-docs-quick-preview-tools" data-vf-docs-compact-preview-tools={direct ? '' : undefined}>
         <VisualChoiceGroup kind="preview-width" label="Quick preview width" id={id + '-width'} value={env.previewWidth}
-          options={[{value:'fluid',label:'Responsive',tooltip:'Responsive width'}, {value:'320',label:'320 px'}, {value:'480',label:'480 px'}, {value:'768',label:'768 px'}, ...(direct || adapter.canvas === 'wide' ? [{value:'1024',label:'1024 px'}] : [])]}
+          options={pinned ? [
+            {value:'fluid', label:'Responsive', tooltip:'Responsive width'},
+            {value:'768', label:'768 px', tooltip:'Tablet (768 px)'},
+            {value:'320', label:'320 px', tooltip:'Phone (320 px)'},
+            ...(['480','1024'].includes(env.previewWidth) ? [{value:env.previewWidth,label:env.previewWidth + ' px'}] : []),
+          ] : [{value:'fluid',label:'Responsive',tooltip:'Responsive width'}, {value:'320',label:'320 px'}, {value:'480',label:'480 px'}, {value:'768',label:'768 px'}, ...(direct || adapter.canvas === 'wide' ? [{value:'1024',label:'1024 px'}] : [])]}
           disabled={!env.ready} onValueChange={value => env.setPreviewWidth(value as PreviewWidth)} compact />
+        {pinned ? <>
+          <NativeSelect variant="plain" fieldSize="sm"
+            leading={<Icon icon={env.previewTheme === 'dark' ? moonIcon : sunIcon} />}
+            indicator={<Icon icon={chevronDownIcon} />} aria-label="Quick preview appearance" value={env.previewTheme} disabled={!env.ready || Boolean(env.theme)}
+            onChange={event => env.setPreviewTheme(event.currentTarget.value as PreviewAppearance)}>
+            <option value="inherit">Page</option><option value="light">Light</option><option value="dark">Dark</option>
+          </NativeSelect>
+          <NativeSelect variant="plain" fieldSize="sm" indicator={<Icon icon={chevronDownIcon} />} aria-label="Quick preview direction" value={env.previewDirection} disabled={!env.ready}
+            onChange={event => env.setPreviewDirection(event.currentTarget.value as PreviewDirection)}>
+            <option value="inherit">Auto</option><option value="ltr">LTR</option><option value="rtl">RTL</option>
+          </NativeSelect>
+        </> : <>
         <VisualChoiceGroup kind="preview-theme" label="Quick preview appearance" id={id + '-appearance'} value={env.previewTheme}
           options={[{value:'inherit',label:'Page appearance',tooltip:'Follow the documentation page theme'}, {value:'light',label:'Light preview'}, {value:'dark',label:'Dark preview'}]}
           disabled={!env.ready || Boolean(env.theme)} onValueChange={value => env.setPreviewTheme(value as PreviewAppearance)} compact />
         {direct && <VisualChoiceGroup kind="preview-direction" label="Quick preview direction" id={id + '-direction'} value={env.previewDirection}
           options={[{value:'inherit',label:'Page direction',tooltip:'Follow the page direction'}, {value:'ltr',label:'LTR',tooltip:'Left to right'}, {value:'rtl',label:'RTL',tooltip:'Right to left'}]}
           disabled={!env.ready} onValueChange={value => env.setPreviewDirection(value as PreviewDirection)} compact />}
+        </>}
         {secondaryEnvironment}
       </Flow>;
   const status = <Flow direction="inline" align="center" wrap="wrap" gap="xs" className="vf-docs-studio-environment-status" aria-label="Preview environment">
@@ -114,7 +145,7 @@ export function StudioToolbar({ adapter, developerStudio, previewFirst, presenta
         <Text as="span" variant="body-sm" tone="secondary">{(env.previewDirection === 'inherit' ? env.documentDirection : env.previewDirection).toUpperCase()}</Text>
         {env.previewDensity !== 'inherit' && <Text as="span" variant="body-sm" tone="secondary">{env.previewDensity}</Text>}
       </Flow>;
-  if (developerStudio && placement === 'preview') return visualTools ? <Flow direction="inline" gap="xs" wrap="wrap" align="center" className="vf-docs-priority-preview-tools">{visualControls}</Flow> : null;
+  if (developerStudio && placement === 'preview') return visualControls || null;
   if (developerStudio && placement === 'settings') return <details data-vf-docs-preview-options="" className="vf-docs-preview-options">
     <summary><Icon icon={settingsIcon} /> {direct ? 'Preview settings' : 'Presets & preview settings'}{modified ? ' (modified)' : ''}</summary>
     <Flow gap="sm" className="vf-docs-preview-options-body">
@@ -161,7 +192,7 @@ export function PresentationPicker({ presets, fields, developerStudio }: { prese
   return <Flow gap="xs" className="vf-docs-presentation-presets">
     <Text as="span" variant="label-md" id={id}>{developerStudio ? 'Presentation' : 'Try a presentation'}</Text>
     <Flow direction="inline" wrap="wrap" gap="xs" role="group" aria-labelledby={id} className="vf-docs-studio-presentation-options">
-      {presets.map(preset => <Button key={preset.label} type="button" size="sm" variant={developerStudio ? active === preset.label ? 'primary' : 'ghost' : 'secondary'}
+      {presets.map(preset => <Button key={preset.label} type="button" size="sm" variant={developerStudio ? 'ghost' : 'outline'} tone={active === preset.label ? 'accent' : 'neutral'}
         {...(developerStudio ? { 'aria-pressed': active === preset.label } : {})} disabled={!ready} onClick={() => restore(preset.values, preset.label)}>{preset.label}</Button>)}
     </Flow>
     {!developerStudio && <Text variant="body-sm" tone="secondary">Presets replace the current configuration.</Text>}

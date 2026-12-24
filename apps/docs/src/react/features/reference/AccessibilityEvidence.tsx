@@ -10,6 +10,8 @@ interface CriterionReference { id: string; label?: string | null; url?: string |
 export interface AccessibilityReferences {
   standards: readonly StandardReference[];
   criteria?: readonly CriterionReference[];
+  ownership?: { library?: readonly string[]; consumer?: readonly string[] };
+  evidence?: { browser?: string; assistiveTechnology?: string };
   hasNativeReference?: boolean;
   nativeBaseline?: string | null;
   mappingStatus: string;
@@ -34,6 +36,22 @@ export function accessibilityEvidence(references: AccessibilityReferences | null
     <Text variant="body-sm" tone="secondary">{'Recorded mapping: ' + references.mappingStatus + ' · Review: ' + references.reviewStatus}</Text>
     {references.nativeBaseline ? <Text variant="body-sm">{standardsCopy.baselineLabel + ': ' + references.nativeBaseline}</Text> : null}
     <StandardLinks standards={references.standards} />
+    {references.ownership?.consumer?.length ? <details>
+      <summary>Library and application responsibilities</summary>
+      <Flow gap="sm">
+        {references.ownership.library?.length ? <>
+          <Text as="h4" variant="label-md">Library</Text>
+          <ul>{references.ownership.library.map(item => <li key={item}>{item}</li>)}</ul>
+        </> : null}
+        <Text as="h4" variant="label-md">Application</Text>
+        <ul>{references.ownership.consumer.map(item => <li key={item}>{item}</li>)}</ul>
+      </Flow>
+    </details> : null}
+    {references.evidence?.browser && references.evidence.assistiveTechnology ? (
+      <Text variant="body-sm" tone="secondary">
+        Browser evidence · {references.evidence.browser} · Assistive technology · {references.evidence.assistiveTechnology}
+      </Text>
+    ) : null}
     {criteria.length ? <ReferenceTable label="WCAG requirements" columns={['Criterion', 'Requirement', 'Application guidance']}
       rows={criteria.map(criterion => ({ key: criterion.id, cells: [
         <Code key="id">{criterion.id}</Code>,

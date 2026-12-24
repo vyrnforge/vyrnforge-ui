@@ -1,8 +1,11 @@
+import { colors } from '@vyrnforge/react';
 import { Icon, SvgIcon } from '@vyrnforge/react/icon';
 import { Text } from '@vyrnforge/react/text';
 import { sunIcon } from '@vyrnforge/icons/sun';
 import { moonIcon } from '@vyrnforge/icons/moon';
-import { maximizeIcon } from '@vyrnforge/icons/maximize';
+import { monitorIcon } from '@vyrnforge/icons/monitor';
+import { tabletIcon } from '@vyrnforge/icons/tablet';
+import { smartphoneIcon } from '@vyrnforge/icons/smartphone';
 import { minusIcon } from '@vyrnforge/icons/minus';
 import { bookmarkIcon } from '@vyrnforge/icons/bookmark';
 import { studioSizePresentation } from '../../../../../build-support/studio-configuration.mjs';
@@ -11,12 +14,22 @@ import type { Field } from '../../../../../playground-config.mjs';
 export type VisualChoiceKind = NonNullable<Field['visual']> | 'preview-width' | 'preview-theme' | 'preview-direction';
 interface GlyphProps { kind: VisualChoiceKind; value: string }
 
+const toneColors: Readonly<Record<string, string>> = {
+  accent: colors.accent, success: colors.successForeground, danger: colors.dangerForeground,
+  warning: colors.warningForeground, info: colors.infoForeground, text: colors.text,
+  muted: colors.muted, subtle: colors.subtle, onAccent: colors.onAccent,
+};
+
 /** Schematic editor artwork, never an interactive or measured specimen. */
 export function ChoiceGlyph({ kind, value }: GlyphProps) {
   if (kind === 'control-size') return <Text as="span" variant="label-md" aria-hidden="true">
     {studioSizePresentation(value)?.short ?? value}
   </Text>;
-  if (kind === 'preview-width' && value === 'fluid') return <Icon icon={maximizeIcon} />;
+  if (kind === 'preview-width') {
+    if (value === 'fluid') return <Icon icon={monitorIcon} />;
+    if (value === '320') return <Icon icon={smartphoneIcon} />;
+    if (value === '768') return <Icon icon={tabletIcon} />;
+  }
   if (kind === 'preview-theme') return value === 'inherit' ?
     <Text as="span" variant="label-md" aria-hidden="true">Page</Text> :
     <Icon icon={value === 'light' ? sunIcon : moonIcon} />;
@@ -75,10 +88,14 @@ export function ChoiceGlyph({ kind, value }: GlyphProps) {
   return <SvgIcon size="lg" viewBox="0 0 40 28"
     fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
     {kind === 'action-variant' && <>
-      <rect x="4" y="6" width="32" height="16" rx="3" className={'vf-docs-glyph-variant-' + value} stroke={value === 'ghost' ? 'none' : 'currentColor'} />
-      <path d="M13 14h14" className={value === 'primary' ? 'vf-docs-glyph-on-fill' : undefined} strokeWidth="2.5" />
+      {value !== 'text' && <rect x="4" y="6" width="32" height="16" rx="3"
+        className={'vf-docs-glyph-variant-' + (value === 'solid' ? 'primary' : value)}
+        fill={value === 'soft' ? 'currentColor' : undefined} fillOpacity={value === 'soft' ? 0.25 : undefined}
+        stroke={value === 'soft' ? 'none' : 'currentColor'} strokeDasharray={value === 'ghost' ? '3 3' : undefined} />}
+      <path d="M13 14h14" className={value === 'primary' || value === 'solid' ? 'vf-docs-glyph-on-fill' : undefined} strokeWidth="2.5" />
     </>}
-    {kind === 'tone' && <circle cx="20" cy="14" r="9" className="vf-docs-tone-swatch" data-vf-docs-tone={value} />}
+    {kind === 'tone' && <circle cx="20" cy="14" r="9" data-vf-docs-tone={value}
+      fill={toneColors[value] ?? colors.muted} stroke={value === 'onAccent' ? colors.accent : 'none'} />}
     {kind === 'placement' && <>
       <rect x="4" y="3" width="32" height="22" rx="2" opacity=".55" />
       <circle className="vf-docs-glyph-logical" cx={value === 'inline' ? 20 : placement[1] === 'start' ? 11 : 29}

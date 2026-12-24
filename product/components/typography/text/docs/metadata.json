@@ -1,0 +1,7 @@
+{
+  "documentation": {
+    "group": "content-disclosure",
+    "category": "content-media",
+    "purpose": "Apply shared visual type roles while preserving the meaning of the authored HTML host."
+  }
+}

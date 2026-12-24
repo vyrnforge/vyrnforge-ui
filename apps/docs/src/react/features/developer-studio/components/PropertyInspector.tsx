@@ -1,8 +1,13 @@
+import { useStudioWorkspace } from '../state/StudioWorkspace.ts';
+import { DisclosureRoot, DisclosureTrigger, DisclosurePanel } from '@vyrnforge/react/disclosure';
 import { useEffect, useId, useState } from 'react';
 import type { ReactNode } from 'react';
 import { Flow, AutoGrid } from '@vyrnforge/react/layout';
 import { Text } from '@vyrnforge/react/text';
 import { Input } from '@vyrnforge/react/input';
+import { Icon } from '@vyrnforge/react/icon';
+import { undoIcon } from '@vyrnforge/icons/undo';
+import { chevronDownIcon } from '@vyrnforge/icons/chevron-down';
 import { Button } from '@vyrnforge/react/button';
 import { Link } from '@vyrnforge/react/link';
 import { TooltipRoot, TooltipTrigger, TooltipContent } from '@vyrnforge/react/tooltip';
@@ -33,6 +38,7 @@ interface PropertyInspectorProps {
 }
 
 export function PropertyInspector({ fields, sections = [], presets = [], studio, developerStudio, compact = false, compactPresets = false, ownedFields = [], quickFields = [], quickId, previewFirst, ready, direction, themeControls, openPlayground }: PropertyInspectorProps) {
+  const pinned = useStudioWorkspace();
   const id = useId();
   const revision = useStudioSelector(state => state.revision);
   const scenario = useStudioSelector(state => state.scenario);
@@ -52,14 +58,14 @@ export function PropertyInspector({ fields, sections = [], presets = [], studio,
   useEffect(() => { if (category !== activeCategory) setCategory(activeCategory); }, [category, activeCategory]);
   const match = (field: Field) => !search.trim() || (field.label + ' ' + field.key + ' ' + (field.description ?? '')).toLowerCase().includes(search.trim().toLowerCase());
   const compactEditors = developerStudio && fields.some(field => field.visual !== undefined);
-  const renderFields = (items: readonly Field[]) => items.map(field => <PropertyField key={field.key} field={field} disabled={!ready} compactHelp={compactEditors} visualCards={compact && developerStudio} quietHelp={compact} compactSize={compact} compactChoices={direct} immediate={direct && field.kind === 'boolean' && ['loading', 'pressed', 'disabled'].includes(field.key)} />);
+  const renderFields = (items: readonly Field[]) => items.map(field => <PropertyField key={field.key} field={field} pinned={pinned} disabled={!ready} compactHelp={compactEditors} visualCards={compact && developerStudio} quietHelp={compact} compactSize={compact} compactChoices={direct} immediate={direct && field.kind === 'boolean' && (pinned || ['loading', 'pressed', 'disabled'].includes(field.key))} />);
   const quickMatches = search.trim() ? allVisible.filter(field => quickKeys.has(field.key) && match(field)) : [];
   const activeGroups = (activeCategory === 'all' ? groups : groups.filter(group => group.id === activeCategory)).map(group => {
     const items = group.items.filter(match);
     return items.length ? (
       <Flow as="fieldset" gap="sm" key={group.id} className={'vf-docs-playground-options' + (developerStudio && activeCategory !== 'all' ? ' vf-docs-review-group-single' : '')}>
         <legend><Text as="span" variant="body-sm" tone="secondary">{group.label}</Text></legend>
-        <AutoGrid minItemSize={developerStudio ? '14rem' : '20rem'} gap={developerStudio ? 'sm' : 'md'}>{renderFields(items)}</AutoGrid>
+        <AutoGrid minItemSize={developerStudio ? '14rem' : '20rem'} gap={pinned ? 'none' : developerStudio ? 'sm' : 'md'}>{renderFields(items)}</AutoGrid>
       </Flow>
     ) : null;
   }).filter(Boolean);
@@ -77,17 +83,17 @@ export function PropertyInspector({ fields, sections = [], presets = [], studio,
     onChange={event => { setSearch(event.currentTarget.value); setCategory('all'); }} />;
   const booleanFields = visible.filter(field => field.kind === 'boolean');
   const matchingCount = visible.filter(field => match(field) && (activeCategory === 'all' || groups.some(group => group.id === activeCategory && group.keys.includes(field.key)))).length;
+  const reset = <Button type="button" size="sm" variant="ghost" leading={pinned ? <Icon icon={undoIcon} /> : undefined}
+    disabled={!ready} onClick={() => restore()} aria-label="Reset playground">Reset</Button>;
   return (
-    <Flow as="section" className="vf-docs-playground-configuration" gap={developerStudio ? 'sm' : 'md'} aria-labelledby={id + '-config'}>
+    <Flow as="section" className="vf-docs-playground-configuration" gap={pinned ? 'none' : developerStudio ? 'sm' : 'md'} aria-labelledby={id + '-config'}>
       <Flow direction="inline" align="center" justify="space-between" wrap="wrap" gap="xs" className="vf-docs-studio-properties-heading">
-        <Text as="h3" id={id + '-config'} variant="heading-sm">{developerStudio ? 'Properties' : 'Configuration'}</Text>
-        {compactEditors ? <TooltipRoot><TooltipTrigger>
-          <Button type="button" size="sm" variant="ghost" disabled={!ready} onClick={() => restore()} aria-label="Reset playground">Reset</Button>
-        </TooltipTrigger><TooltipContent>Reset component properties to defaults</TooltipContent></TooltipRoot> :
-        <Button type="button" size="sm" variant="ghost" disabled={!ready} onClick={() => restore()} aria-label="Reset playground">Reset</Button>}
+        <Text as="h3" id={id + '-config'} variant={pinned ? 'title-md' : direct ? 'label-md' : 'heading-sm'}>{developerStudio ? 'Properties' : 'Configuration'}</Text>
+        {compactEditors ? <TooltipRoot><TooltipTrigger>{reset}</TooltipTrigger>
+          <TooltipContent>Reset component properties to defaults</TooltipContent></TooltipRoot> : reset}
       </Flow>
       {!previewFirst && themeControls}
-      {direct ? <Flow gap="sm" className="vf-docs-direct-properties" data-vf-docs-direct-properties="">
+      {direct ? <Flow gap={pinned ? 'none' : 'sm'} className="vf-docs-direct-properties" data-vf-docs-direct-properties="">
         {compactPresets && presets.length > 0 && <Flow gap="xs">
           <label htmlFor={id + '-scenario'}><Text as="span" variant="body-sm">Scenario</Text></label>
           <NativeSelect id={id + '-scenario'} disabled={!ready}
@@ -98,7 +104,10 @@ export function PropertyInspector({ fields, sections = [], presets = [], studio,
             {presets.map(preset => <option key={preset.label} value={preset.label}>{preset.label}</option>)}
           </NativeSelect>
         </Flow>}
-        {groups.map(group => <Flow as="fieldset" key={group.id} gap="sm" className="vf-docs-playground-options vf-docs-review-group-single">
+        {groups.map(group => pinned ? <DisclosureRoot key={group.id} defaultOpen className="vf-studio-property-group">
+          <DisclosureTrigger><Text variant="title-sm">{group.label}</Text><Icon icon={chevronDownIcon} /></DisclosureTrigger>
+          <DisclosurePanel><Flow gap="sm">{renderFields(group.items)}</Flow></DisclosurePanel>
+        </DisclosureRoot> : <Flow as="fieldset" key={group.id} gap="sm" className="vf-docs-playground-options vf-docs-review-group-single">
           <legend><Text as="span" variant="label-md" tone="secondary">{group.label}</Text></legend>
           {renderFields(group.items)}
         </Flow>)}

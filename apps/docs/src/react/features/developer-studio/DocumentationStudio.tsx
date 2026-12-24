@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Flow } from '@vyrnforge/react/layout';
-import { reviewUnits, compactWorkspaceUnits } from './review-admission.mjs';
+import { reviewUnits } from './review-admission.mjs';
 import { hasStudioRecipe, resolveStudioAdapter } from './recipe-registry.ts';
 import { DeveloperStudio } from './DeveloperStudio.tsx';
 import { CapabilityExplorer } from './components/CapabilityExplorer.tsx';
@@ -39,7 +39,7 @@ function ComponentFamilyStudio({ members, familyLabel, relatedLinks, explorer, d
   const presentations = rail ? available.flatMap(member => {
     const ownerAdapter = member === active ? adapter : adapterFor(member);
     const entry = ownerAdapter?.railPresentation;
-    const preset = entry && ownerAdapter?.presets?.find(candidate =>
+    const preset = entry?.initialValues ? { label: entry.presetLabel, values: entry.initialValues } : entry && ownerAdapter?.presets?.find(candidate =>
       candidate.kind === 'presentation' && candidate.label === entry.presetLabel && candidate.values[entry.field] === entry.value);
     return entry && preset ? [{...entry,unit:member.unit,preset}] : [];
   }) : [];
@@ -86,7 +86,7 @@ export function DocumentationStudio({ links, title, explorer = false, standalone
     setReady(true);
   }, []);
   if (!model) return null;
-  const developerStudio = (compact && compactWorkspaceUnits.has(model.current.unit)) || ((standalone || review) && reviewUnits.has(model.current.unit));
+  const developerStudio = compact || ((standalone || review) && reviewUnits.has(model.current.unit));
   const useExplorer = explorer || developerStudio;
   if (model.family && model.family.members.filter(admitted).length > 1) {
     return <ComponentFamilyStudio key={developerStudio ? 'review' : 'default'} members={model.family.members}

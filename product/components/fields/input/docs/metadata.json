@@ -1,0 +1,7 @@
+{
+  "documentation": {
+    "group": "form-controls",
+    "category": "forms-inputs",
+    "purpose": "Edit a single native value with the appropriate input type."
+  }
+}

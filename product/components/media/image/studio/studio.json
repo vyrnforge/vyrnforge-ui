@@ -1,0 +1,73 @@
+{
+  "schemaVersion": 1,
+  "configuration": {
+    "sections": [
+      {
+        "label": "Content",
+        "fields": [
+          {
+            "contract": "media.image-source-example"
+          },
+          {
+            "contract": "media.source"
+          },
+          {
+            "contract": "media.source-set"
+          },
+          {
+            "contract": "media.source-sizes"
+          },
+          {
+            "kind": "boolean",
+            "key": "decorative",
+            "label": "Decorative image",
+            "default": false,
+            "description": "Use empty alternative text only when the image conveys no additional meaning."
+          },
+          {
+            "kind": "text",
+            "key": "alt",
+            "label": "Alternative text",
+            "description": "Describe the image's purpose in context. Update the sample text when using a custom source.",
+            "default": "Illustration of green hills beneath a yellow sun"
+          }
+        ]
+      },
+      {
+        "label": "Appearance",
+        "fields": [
+          {
+            "kind": "number",
+            "key": "width",
+            "label": "Width (px)",
+            "default": 320,
+            "min": 80,
+            "max": 640,
+            "step": 8,
+            "description": "Requested image width, constrained by the available container."
+          },
+          {
+            "contract": "media.image-aspect-ratio"
+          },
+          {
+            "contract": "media.object-fit"
+          },
+          {
+            "contract": "media.object-position"
+          }
+        ]
+      },
+      {
+        "label": "Loading",
+        "fields": [
+          {
+            "contract": "media.loading"
+          },
+          {
+            "contract": "media.decoding"
+          }
+        ]
+      }
+    ]
+  }
+}

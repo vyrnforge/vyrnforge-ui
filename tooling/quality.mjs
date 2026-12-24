@@ -59,6 +59,13 @@ export function plan(repository, changed = [], { admission = false, model = grap
       // Contract, lock and project definition changes may affect build tools
       // and the global dependency graph, including tasks outside the port.
       if (file === pkg.path + '/package.json' || file === pkg.path + '/project.json') full = true;
+    } else if (!unit && repository.units.some(member => member.family && file.startsWith(member.family.path + '/'))) {
+      surfaceOnly = false;
+      for (const member of repository.units.filter(member => member.family && file.startsWith(member.family.path + '/'))) {
+        owners.push({ id: member.id });
+        for (const surface of model.affectedSurfaces(member.id)) seeds.add(surface);
+      }
+      for (const app of repository.apps) appProjects.add(app.project);
     } else if (unit) {
       // Product metadata, shared code, tests and unknown unit paths fan out
       // across every implemented surface and dependent product unit.
@@ -70,7 +77,7 @@ export function plan(repository, changed = [], { admission = false, model = grap
           || !/^product\/components\//.test(file) || !/\.(?:ts|tsx|vue)$/.test(file)
           || /(?:^|\/)(?:test|tests|__tests__|docs|examples)\//.test(file)
           || /\.(?:test|spec|d)\.tsx?$/.test(file)) surfaceOnly = false;
-      if (file.startsWith(unit.path + '/examples/') || file.startsWith(unit.path + '/docs/')) {
+      if (file.startsWith(unit.path + '/studio/') || file.startsWith(unit.path + '/examples/') || file.startsWith(unit.path + '/docs/')) {
         for (const app of repository.apps) appProjects.add(app.project);
       }
       // An exact surface change can preserve port scope; metadata, contracts,

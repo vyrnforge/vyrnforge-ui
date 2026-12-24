@@ -1,0 +1,6 @@
+{
+  "schemaVersion": 1,
+  "id": "media",
+  "name": "Media",
+  "defaultComponent": "image"
+}

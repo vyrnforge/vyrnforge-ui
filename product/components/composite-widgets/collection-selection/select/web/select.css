@@ -44,6 +44,26 @@
         var(--vf-control-font-family)
     );
   }
+  /* Keep label and picker together on short rows, then stack when space runs out. */
+  :where([data-vf-select-field][data-vf-select-label-placement='inline']) {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: var(--vf-space-sm);
+  }
+  :where([data-vf-select-field][data-vf-select-label-placement='inline'] > [data-vf-select-label]) {
+    flex: 1 0 4.75rem;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    font-weight: var(--vf-font-weight-regular);
+  }
+  :where([data-vf-select-field][data-vf-select-label-placement='inline'] > [data-vf-select-control]) {
+    flex: 2 1 8.5rem;
+    max-inline-size: 100%;
+  }
+  :where([data-vf-select-field][data-vf-select-label-placement='inline'] > [data-vf-select-message]) {
+    flex-basis: 100%;
+  }
   :where([data-vf-select-field][data-vf-editor-full-width]) {
     inline-size: 100%;
   }
@@ -217,8 +237,10 @@
      imports shared selection.css after Select. Keep the specificity limited
      to the composed-popup marker; consumer layers can still override it. */
   :where([data-vf-select-content][popover])[data-vf-select-popup-width] {
+    /* An area cap alone can shrink the list to a few pixels and prevent
+       flip-block. Request room for options without stretching short lists. */
     max-block-size: min(
-      calc(100% - 2 * var(--_vf-select-offset, var(--vf-space-xs))),
+      max(min(12rem, 30dvh), 100% - 2 * var(--_vf-select-offset, var(--vf-space-xs))),
       var(--_vf-select-max-height, 100dvh),
       calc(100dvh - 1rem)
     );
@@ -262,6 +284,7 @@
     visibility: visible;
   }
   :where([data-vf-select-content] [data-vf-select-option]) {
+    padding-inline: var(--vf-space-sm);
     /* Preserve the existing option recipe; resolve inherited selection on
        each option so local tokens and native popup DOM inheritance work. */
     --_vf-select-option-padding-sm: var(--_vf-resolved-control-size-sm) var(--vf-space-xs);

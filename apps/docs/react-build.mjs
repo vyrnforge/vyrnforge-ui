@@ -4,21 +4,23 @@ import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
+import { studioRegistryPlugin } from './build-support/studio-discovery.mjs';
 import { createElement } from 'react';
 import { renderToString } from 'react-dom/server';
 import { compileFrameworkDocumentation, parseMarkdownDocument, projectGenericGuideRoutes, projectRenderedDocumentationCatalog } from './build-support/framework-documentation.mjs';
 import { discoverProductGraph } from './build-support/product-documentation.mjs';
 import { projectComponentInsights } from './component-insights.mjs';
 import { readDocumentationMeasurements } from './public-build-insights.mjs';
-import { projectStudioApi } from './build-support/studio-api-reference.mjs';
+import { projectStudioApi, publicButtonTypesFromSource } from './build-support/studio-api-reference.mjs';
 import { compileNativeDocumentation } from './build-support/native-documentation.mjs';
 import { documentationShellStyleSpecifiers, resolvePublicWebStyleAsset } from './build-support/public-shell-styles.mjs';
 import { registerReactSource } from './build-support/register-react-source.mjs';
 import { reactConsumerSections, reactConsumerBlocks } from './react-content-policy.mjs';
-import { reviewUnits, compactWorkspaceUnits } from './src/react/features/developer-studio/review-admission.mjs';
+import { reviewUnits, compactStudioUnits } from './src/react/features/developer-studio/review-admission.mjs';
 
 const sourceHook = registerReactSource();
 const { hasStudioRecipe } = await import('./src/react/features/developer-studio/recipe-registry.ts');
+const { iconEntries } = await import('./src/react/features/icons/catalog.ts');
 const { ReactReferencePage } = await import('./src/react/app/DocumentationPage.tsx');
 // All static presentation imports are loaded. Keep the hook scoped to the build,
 // including any future lazy server-side source imports.
@@ -31,6 +33,11 @@ const reactRoot = path.join(outRoot, channel, 'react');
 const productGraph = discoverProductGraph(root);
 const {measurements:publicMeasurements,origins:measurementOrigins} = await readDocumentationMeasurements(root,productGraph);
 const reactModel = compileFrameworkDocumentation('react', root, productGraph);
+const compactWorkspaceUnits = compactStudioUnits(reactModel.studioPages, hasStudioRecipe);
+// A pattern's Studio recipe is also a direct consumer of public entrypoints.
+const patternSources = new Map(await Promise.all(productGraph.patterns
+  .filter(owner => owner.facets.studio && hasStudioRecipe(owner.id))
+  .map(async owner => [owner.id, await readFile(path.join(root, owner.facets.studio, 'react.tsx'), 'utf8')])));
 const webModel = compileFrameworkDocumentation('native-web', root, productGraph);
 const nativeModel = compileNativeDocumentation(root, productGraph);
 const overlayGuide = parseMarkdownDocument(await readFile(path.join(root, 'documentation/utilities/overlay.md'), 'utf8'));
@@ -58,37 +65,27 @@ for (const id of overlayComponentIds) {
 }
 const overlayStyles = ['popover', 'tooltip', 'preview-card', 'dialog', 'drawer'].map((id) =>
   resolvePublicWebStyleAsset(webModel.packageManifest, '@vyrnforge/web/styles/' + id + '.css').assetPath);
-const button = reactModel.componentCatalog.find((entry) => entry.id === 'button');
-if (!button?.showcaseAvailable || !button.apiAvailable || !button.frameworkContent) {
-  throw new Error('React documentation pilot requires real public Button API, shared and React-authored content');
+function reactSourcePath(unit) {
+  const key = unit.kind + ':' + unit.id;
+  const source = productGraph.units.find(entry => entry.id === key)?.surfaces.react?.authoringPaths?.[0];
+  if (!source || !unit.publicEntrypoints.length) throw new Error('Missing React API source: ' + key);
+  return path.posix.join(source, 'index.ts');
 }
-const buttonExamples = button.examples.slice().sort((a, b) => a.id.localeCompare(b.id));
-const basicExample = buttonExamples.find((entry) => entry.id === 'button/basic');
-if (buttonExamples.length !== 8 ||
-    !buttonExamples.every((entry) => entry.sourcePath.endsWith('/react.tsx') &&
-      entry.source.includes("'@vyrnforge/react/button'"))) {
-  throw new Error('React Button guide needs eight standalone product-owned runnable examples');
+function requireStudioComponent(id) {
+  const owner = reactModel.componentCatalog.find(entry => entry.id === id);
+  if (!owner?.showcaseAvailable || !owner.apiAvailable || !owner.sharedContent ||
+      !owner.studio?.configuration || !hasStudioRecipe('component:' + id) ||
+      !owner.publicEntrypoints.includes('@vyrnforge/react/' + id) ||
+      !webModel.packageManifest.exports?.['./styles/' + id + '.css']) {
+    throw new Error('Missing public component API, Web styles or React Studio: ' + id);
+  }
+  return owner;
 }
-if (!basicExample?.sourcePath.endsWith('/react.tsx')) {
-  throw new Error('React documentation requires the checked-in executable Button example');
-}
-const toggle = reactModel.componentCatalog.find((entry) => entry.id === 'toggle-button');
-const toggleExamples = toggle?.examples.slice().sort((a, b) => a.id.localeCompare(b.id)) ?? [];
-if (!toggle?.showcaseAvailable || !toggle.apiAvailable || !toggle.sharedContent ||
-    !toggle.frameworkContent || toggleExamples.length !== 7 ||
-    !toggle.publicEntrypoints.includes('@vyrnforge/react/toggle-button') ||
-    !webModel.packageManifest.exports?.['./styles/toggle-button.css'] ||
-    toggleExamples[0]?.id !== 'toggle-button/basic' ||
-    !toggleExamples.every((entry) => entry.sourcePath.endsWith('/react.tsx') &&
-      entry.source.includes("'@vyrnforge/react/toggle-button'")))
-  throw new Error('React ToggleButton needs public API, canonical CSS and runnable source');
-
-const toggleGroup = reactModel.componentCatalog.find((entry) => entry.id === 'toggle-group');
-if (!toggleGroup?.showcaseAvailable || !toggleGroup.apiAvailable || !toggleGroup.frameworkContent ||
-    toggleGroup.examples.length !== 4 || !toggleGroup.publicEntrypoints.includes('@vyrnforge/react/toggle-group')) {
-  throw new Error('React ToggleGroup requires its real public API and four product-owned examples');
-}
-const toggleGroupSourcePath = path.join(root, path.dirname(path.dirname(toggleGroup.frameworkSourcePath)), 'index.ts');
+const button = requireStudioComponent('button');
+const toggle = requireStudioComponent('toggle-button');
+const toggleGroup = requireStudioComponent('toggle-group');
+requireStudioComponent('split-button');
+const toggleGroupSourcePath = path.join(root, reactSourcePath(toggleGroup));
 const toggleGroupSource = await readFile(toggleGroupSourcePath, 'utf8');
 const groupRootStart = toggleGroupSource.indexOf('export interface ToggleGroupSingleProps');
 const groupRootEnd = toggleGroupSource.indexOf('function normalize(', groupRootStart);
@@ -102,7 +99,9 @@ const toggleGroupTypes = toggleGroupSource.slice(groupRootStart, groupRootEnd).t
 
 const buttonGroup = reactModel.patternCatalog.find((entry) => entry.id === 'button-group');
 if (!buttonGroup?.showcaseAvailable || !buttonGroup.guideOnly || buttonGroup.apiAvailable ||
-    buttonGroup.examples.length !== 6) throw new Error('Button Group requires a guide-only pattern with six real examples');
+    !buttonGroup.studio?.configuration || !hasStudioRecipe('pattern:button-group')) {
+  throw new Error('Button Group requires a Studio composition without a standalone API');
+}
 
 const selectionIds = ['checkbox', 'radio', 'switch', 'slider', 'rating', 'checkbox-group', 'radio-group'];
 const selection = Object.fromEntries(await Promise.all(selectionIds.map(async (id) => {
@@ -118,8 +117,7 @@ const selection = Object.fromEntries(await Promise.all(selectionIds.map(async (i
   return [id, { ...owner, publicTypes }];
 })));
 
-const togglePublicSourcePath = path.join(root,
-  path.dirname(path.dirname(toggle.frameworkSourcePath)), 'index.ts');
+const togglePublicSourcePath = path.join(root, reactSourcePath(toggle));
 const togglePublicSource = await readFile(togglePublicSourcePath, 'utf8');
 const toggleTypeStart = togglePublicSource.indexOf('export interface ToggleButtonProps');
 const toggleTypeEnd = togglePublicSource.indexOf('export const ToggleButton', toggleTypeStart);
@@ -129,22 +127,17 @@ if (toggleTypeStart < 0 || toggleTypeEnd < 0 ||
 const publicToggleTypes = togglePublicSource.slice(toggleTypeStart, toggleTypeEnd).trim();
 
 const layout = reactModel.componentCatalog.find((entry) => entry.id === 'layout');
-// Extend the existing bounded React pilot from real Product Graph owners.
 const typographyIds = ['text', 'code', 'kbd'];
 const typography = Object.fromEntries(await Promise.all(typographyIds.map(async (id) => {
-  const owner = reactModel.componentCatalog.find((entry) => entry.id === id);
-  const examples = owner?.examples.slice().sort((a, b) => a.id.localeCompare(b.id)) ?? [];
+  const owner = requireStudioComponent(id);
+  const examples = owner.examples.slice().sort((a, b) => a.id.localeCompare(b.id));
   const basic = examples.find((example) => example.id === id + '/basic');
-  if (!owner?.showcaseAvailable || !owner.apiAvailable || !owner.sharedContent ||
-      !owner.frameworkContent || !basic?.sourcePath.endsWith('/react.tsx') ||
+  if (!basic?.sourcePath.endsWith('/react.tsx') ||
       !examples.every((example) => example.sourcePath.endsWith('/react.tsx') &&
-        example.source.includes("'@vyrnforge/react/" + id + "'")) ||
-      !owner.publicEntrypoints.includes('@vyrnforge/react/' + id) ||
-      !webModel.packageManifest.exports?.['./styles/' + id + '.css']) {
-    throw new Error('React Typography guide needs real ' + id + ' source, CSS and authored React example');
+        example.source.includes("'@vyrnforge/react/" + id + "'"))) {
+    throw new Error('React Typography guide needs an authored React example for ' + id);
   }
-  const publicSourcePath = path.join(
-    path.dirname(path.dirname(owner.frameworkSourcePath)), 'index.ts');
+  const publicSourcePath = reactSourcePath(owner);
   const publicSource = await readFile(path.join(root, publicSourcePath), 'utf8');
   if (!publicSource.includes('export ')) {
     throw new Error('React Typography ' + id + ' has no public TypeScript source');
@@ -186,34 +179,13 @@ if (new Set(layoutSlugs).size !== 7 || !layoutSlugs.includes('basic')) {
 }
 
 // Verify reference types against the product-owned public React source, not a hand-maintained API table.
-const reactButtonTypePath = path.join(root, path.dirname(path.dirname(button.frameworkSourcePath)), 'index.ts');
-const reactButtonAuthoredSource = await readFile(reactButtonTypePath, 'utf8');
-// The Button family owns these shared public type declarations. Follow the
-// Product Graph's private source facet; retain the same public API specimen.
-const buttonSharedRoot = productGraph.components.find(owner => owner.unitId === 'button').facets.shared;
-const buttonTypeExport = "export type { ButtonVariant, ButtonSize } from './property-types.js';";
-if (!buttonSharedRoot || !reactButtonAuthoredSource.includes(buttonTypeExport)) throw new Error('Missing Button shared type projection');
-const buttonSharedTypes = await readFile(path.join(root, buttonSharedRoot, 'property-types.ts'), 'utf8');
-const reactButtonSource = reactButtonAuthoredSource.replace(buttonTypeExport, buttonSharedTypes.trim());
-const publicTypesStart = reactButtonSource.indexOf('export type ButtonVariant');
-const publicTypesEnd = reactButtonSource.indexOf('export const Button =', publicTypesStart);
-if (publicTypesStart < 0 || publicTypesEnd < 0 ||
-  !reactButtonSource.slice(publicTypesStart, publicTypesEnd).includes('interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement>') ||
-  !reactButtonSource.includes('forwardRef<HTMLButtonElement, ButtonProps>')) {
-  throw new Error('React Button type contract changed; review the public documentation reference');
-}
-const fabTypesStart = reactButtonSource.indexOf('export type FabShape');
-const fabTypesEnd = reactButtonSource.indexOf('export const Fab =', fabTypesStart);
-if (fabTypesStart < 0 || fabTypesEnd < 0) throw new Error('React FAB public contract changed');
-const publicButtonTypes = reactButtonSource.slice(publicTypesStart, publicTypesEnd).trim() + '\n\n' + reactButtonSource.slice(fabTypesStart, fabTypesEnd).trim();
+const buttonOwner = productGraph.components.find(owner => owner.id === 'component:button');
+const reactButtonSource = publicButtonTypesFromSource(path.join(root, buttonOwner.facets.root, 'react/index.ts'));
+const publicButtonTypes = reactButtonSource;
 // Product Graph-derived Icon surface: no second catalog or parallel semantic contract.
-const icon = reactModel.componentCatalog.find((entry) => entry.id === 'icon');
-const iconExamples = icon?.examples.slice().sort((a, b) => a.id.localeCompare(b.id)) ?? [];
-if (!icon?.showcaseAvailable || !icon.apiAvailable ||
-    !icon.sharedContent || !icon.frameworkContent ||
-    !icon.publicEntrypoints.includes('@vyrnforge/react/icon') ||
-    !webModel.packageManifest.exports?.['./styles/icon.css'] ||
-    !iconExamples.some((example) => example.id === 'icon/basic') ||
+const icon = requireStudioComponent('icon');
+const iconExamples = icon.examples.slice().sort((a, b) => a.id.localeCompare(b.id));
+if (!iconExamples.some((example) => example.id === 'icon/basic') ||
     iconExamples.length !== 8 ||
     !iconExamples.every((example) => example.sourcePath.endsWith('/react.tsx') &&
       (example.id === 'icon/inline-svg'
@@ -222,10 +194,9 @@ if (!icon?.showcaseAvailable || !icon.apiAvailable ||
           ? example.source.includes("'@vyrnforge/react'") &&
             example.source.includes('createSvgIcon')
           : example.source.includes("'@vyrnforge/react/icon'")))) {
-  throw new Error('React Icon documentation requires public renderer, shared CSS, adaptation and eight owned examples');
+  throw new Error('React Icon documentation requires eight owned examples');
 }
-const iconPublicSourcePath = path.join(root,
-  path.dirname(path.dirname(icon.frameworkSourcePath)), 'index.ts');
+const iconPublicSourcePath = path.join(root, reactSourcePath(icon));
 const iconPublicSource = await readFile(iconPublicSourcePath, 'utf8');
 const iconTypeStart = iconPublicSource.indexOf('export type { IconDefinition');
 const iconTypeEnd = iconPublicSource.indexOf('export const Icon =', iconTypeStart);
@@ -321,13 +292,10 @@ function publicStylesheetFor(id) {
 }
 async function loadGuideOwner(unit) {
   const key = unit.kind + ':' + unit.id;
-  if (!unit.sharedContent || !unit.examples.length) throw new Error('Missing executable React guide: ' + key);
-  const owner = productGraph.units.find(entry => entry.id === key);
+  if (!unit.sharedContent || (!unit.examples.length && !(unit.studio?.configuration && hasStudioRecipe(key)))) throw new Error('Missing executable React guide: ' + key);
   let publicTypes;
   if (unit.apiAvailable) {
-    const source = owner?.surfaces.react?.authoringPaths?.[0];
-    if (!source || !unit.publicEntrypoints.length) throw new Error('Missing React API source: ' + key);
-    publicTypes = await readFile(path.join(root, source, 'index.ts'), 'utf8');
+    publicTypes = await readFile(path.join(root, reactSourcePath(unit)), 'utf8');
   }
   let examples = unit.examples;
   let recipeInput;
@@ -418,21 +386,16 @@ if (avatarTypeStart < 0 || avatarTypeEnd < 0 ||
 const publicAvatarTypes = avatarPublicSource.slice(avatarTypeStart, avatarTypeEnd).trim();
 
 // Preserve Image's native HTML semantics and canonical Web CSS.
-const image = reactModel.componentCatalog.find((entry) => entry.id === 'image');
-const imageExamples = image?.examples.slice().sort((a, b) => a.id.localeCompare(b.id)) ?? [];
-if (!image?.showcaseAvailable || !image.apiAvailable ||
-    !image.sharedContent || !image.frameworkContent ||
-    !image.publicEntrypoints.includes('@vyrnforge/react/image') ||
-    !webModel.packageManifest.exports?.['./styles/image.css'] ||
-    imageExamples.length !== 4 ||
+const image = requireStudioComponent('image');
+const imageExamples = image.examples.slice().sort((a, b) => a.id.localeCompare(b.id));
+if (imageExamples.length !== 4 ||
     !imageExamples.some((example) => example.id === 'image/basic') ||
     !imageExamples.every((example) => example.sourcePath.endsWith('/react.tsx') &&
       example.source.includes("'@vyrnforge/react/image'") &&
       example.source.includes("'@vyrnforge/web/styles/image.css'"))) {
   throw new Error('React Image requires a public component, canonical Web CSS and four owned examples');
 }
-const imagePublicSourcePath = path.join(root,
-  path.dirname(path.dirname(image.frameworkSourcePath)), 'index.ts');
+const imagePublicSourcePath = path.join(root, reactSourcePath(image));
 const imagePublicSource = await readFile(imagePublicSourcePath, 'utf8');
 const imageTypeStart = imagePublicSource.indexOf('export type ImageProps');
 const imageTypeEnd = imagePublicSource.indexOf('export const Image =', imageTypeStart);
@@ -489,6 +452,7 @@ const themeStudioStyles = [
   '@vyrnforge/web/styles/textarea.css',
   '@vyrnforge/web/styles/text-field.css',
   '@vyrnforge/web/styles/number-field.css',
+  '@vyrnforge/web/styles/list.css',
   '@vyrnforge/web/styles/select.css',
   '@vyrnforge/web/styles/combobox.css',
   '@vyrnforge/web/styles/native-select.css',
@@ -496,6 +460,7 @@ const themeStudioStyles = [
   '@vyrnforge/web/styles/loading.css',
   '@vyrnforge/web/styles/radio.css',
   '@vyrnforge/web/styles/alert.css',
+  '@vyrnforge/web/styles/status-indicator.css',
   '@vyrnforge/web/styles/progress.css',
   '@vyrnforge/web/styles/tooltip.css',
   '@vyrnforge/web/styles/segmented-control.css',
@@ -541,7 +506,10 @@ function linksFor(route, guideRoute = route) {
     const data = projectComponentInsights(productGraph,publicMeasurements,'component:'+candidate.id,'react',candidate.examples.length,measurementOrigins);
     return data ? {...data,libraryHref:relative(dir,channel+'/insights/',true)} : null;
   };
-  const bindSpecimen = model => {
+  const familyMembers = studio?.family?.members.filter(member => renderedRoutes.has(member.route)) ?? [];
+  // Family studios render the selected member. Avoid duplicating its full catalog in current.
+  const familyHasIcon = familyMembers.length > 1 && familyMembers.some(member => member.unit === 'component:icon');
+  const bindSpecimen = (model, includeCatalog = true) => {
     const owner = genericGuideById.get(model.unit);
     const compact = compactWorkspaceUnits.has(studio.current.unit) && compactWorkspaceUnits.has(model.unit);
     const catalogOwner = compact ? reactModel.publicCatalog.find(unit => unit.kind + ':' + unit.id === model.unit) : null;
@@ -581,7 +549,7 @@ function linksFor(route, guideRoute = route) {
       reference = referenceFor(catalogOwner);
       reference.insights = insightsFor(catalogOwner);
       // The compact component's authored references stay discoverable without rendering a second article.
-      if (catalogOwner.kind === 'component' && (catalogOwner.gallery || genericGuideById.has(model.unit) || selection[catalogOwner.id] || ['button','toggle-button','toggle-group','split-button','slider','dialog','combobox','app-shell','chip','tag-group','image','avatar'].includes(catalogOwner.id))) {
+      if (catalogOwner.kind === 'component' && (catalogOwner.gallery || genericGuideById.has(model.unit) || selection[catalogOwner.id] || compactWorkspaceUnits.has(model.unit))) {
         const sections = [catalogOwner.sharedContent, catalogOwner.frameworkContent].filter(Boolean)
           .flatMap(guide => reactConsumerSections(guide).map(section => ({ ...section, blocks: reactConsumerBlocks(section.blocks) })))
           .filter(section => section.blocks.length && !/^(Playground|Interactive studio|Framework boundary|Native Web)$/i.test(section.heading));
@@ -623,19 +591,18 @@ function linksFor(route, guideRoute = route) {
         });
       }
       const composition = catalogOwner.kind === 'pattern' && !catalogOwner.apiAvailable && catalogOwner.sharedContent;
-      // Checked-in examples are actual direct consumers, not a manually maintained
-      // dependency registry. Component references use existing Product Graph edges.
-      const imports = new Set(composition ? catalogOwner.examples.flatMap(example =>
-        [...example.source.matchAll(/(?:from\s+|import\s*)['"](@vyrnforge\/react\/[^'"]+)['"]/g)].map(match => match[1])) : []);
+      const sources = composition ? catalogOwner.examples.map(example => example.source) : [];
+      if (composition && patternSources.has(model.unit)) sources.push(patternSources.get(model.unit));
+      const imports = new Set(sources.flatMap(source =>
+        [...source.matchAll(/(?:from\s+|import\s*)['"](@vyrnforge\/react\/[^'"]+)['"]/g)].map(match => match[1])));
       const targets = new Set((catalogOwner.componentRelations ?? []).map(relation => relation.target));
       const related = reactModel.publicCatalog.filter(candidate => candidate !== catalogOwner && candidate.apiAvailable &&
         (targets.has(candidate.id) || candidate.publicEntrypoints.some(entry => imports.has(entry))))
         .map(candidate => ({ unit: candidate.kind + ':' + candidate.id, title: candidate.title, reference: referenceFor(candidate) }));
       if (related.length) reference.related = related;
       if (composition) {
-        if (selection[catalogOwner.id] || catalogOwner.id === 'button-group') reference.examples = catalogOwner.examples.map(example => {
+        if (selection[catalogOwner.id]) reference.examples = catalogOwner.examples.map(example => {
           const route=exampleRouteFor(catalogOwner,example);
-          if (catalogOwner.id==='button-group' && !writtenExampleRoutes.has(route)) throw new Error('Button Group references an unpublished example: '+route);
           return {id:example.id,title:example.title,href:relative(dir,react+route,true)};
         });
         const text = JSON.stringify(composition);
@@ -644,7 +611,7 @@ function linksFor(route, guideRoute = route) {
       }
     }
     return { ...model, href: relative(dir, react + model.route, true),
-      recipeInput: owner?.recipeInput, reference,
+      recipeInput: includeCatalog && model.unit === 'component:icon' ? iconEntries : owner?.recipeInput, reference,
       examples: model.examples.map(example => ({ ...example, href: relative(dir, react + 'examples/' + example.id + '/', true) })) };
   };
   const topicLink = topic => ({ ...topic, href: relative(dir, react + topic.route, true) });
@@ -672,8 +639,9 @@ function linksFor(route, guideRoute = route) {
     componentFamily: family?.members
       .filter(member => renderedRoutes.has(member.route))
       .map(member => ({ ...member, href: relative(dir, react + member.route, true), current: member.route === guideRoute })) ?? [],
-    studioPage: studio ? { ...studio, current: bindSpecimen(studio.current),
-      family: studio.family ? { ...studio.family, members: studio.family.members.filter(member => renderedRoutes.has(member.route)).map(bindSpecimen) } : null } : null,
+    studioPage: studio ? { ...studio, compact: route === guideRoute && compactWorkspaceUnits.has(studio.current.unit),
+      current: bindSpecimen(studio.current, !familyHasIcon),
+      family: studio.family ? { ...studio.family, members: familyMembers.map(member => bindSpecimen(member)) } : null } : null,
     studioReview: studioReviewPages.map(page => ({ unit: page.unit, title: page.componentTitle,
       href: relative(dir, react + page.route, true), guideHref: relative(dir, react + page.guideRoute, true),
       apiHref: page.apiRoute && renderedRoutes.has(page.apiRoute) ? relative(dir, react + page.apiRoute, true) : null })),
@@ -715,33 +683,14 @@ function linksFor(route, guideRoute = route) {
     })),
     self: relative(dir, react + route, true),
     guide: relative(dir, react + 'components/button/', true),
-    toggle: {
-      guide: relative(dir, react + toggle.showcaseRoute, true),
-      api: relative(dir, react + toggle.apiRoute, true),
-      example: relative(dir, react + 'examples/toggle-button/basic/', true),
-      examples: Object.fromEntries(toggleExamples.map((entry) => [entry.id, relative(dir, react + 'examples/' + entry.id + '/', true)])),
-    },
-    toggleGroup: {
-      guide: relative(dir, react + toggleGroup.showcaseRoute, true),
-      api: relative(dir, react + toggleGroup.apiRoute, true),
-      examples: Object.fromEntries(toggleGroup.examples.map((entry) => [entry.id, relative(dir, react + 'examples/' + entry.id + '/', true)])),
-    },
+    toggle: { guide: relative(dir, react + toggle.showcaseRoute, true) },
+    toggleGroup: { guide: relative(dir, react + toggleGroup.showcaseRoute, true) },
     selection: Object.fromEntries(selectionIds.map(id => [id, {
       guide: relative(dir, react + selection[id].showcaseRoute, true),
       api: selection[id].apiRoute ? relative(dir, react + selection[id].apiRoute, true) : null,
       examples: Object.fromEntries(selection[id].examples.map(entry => [entry.id, relative(dir, react + 'examples/' + entry.id + '/', true)])),
     }])),
-    buttonGroup: {
-      guide: relative(dir, react + buttonGroup.showcaseRoute, true),
-      examples: Object.fromEntries(buttonGroup.examples.map((entry) => [entry.id, relative(dir, react + 'examples/' + entry.id + '/', true)])),
-    },
     api: relative(dir, react + 'api/components/button/', true),
-    example: relative(dir, react + 'examples/button-basic/', true),
-    buttonExamples: Object.fromEntries(buttonExamples.map((entry) => {
-      const slug = entry.id.slice('button/'.length);
-      return [slug, relative(dir, react + (slug === 'basic'
-        ? 'examples/button-basic/' : 'examples/button/' + slug + '/'), true)];
-    })),
     layout: relative(dir, react + layout.showcaseRoute, true),
     layoutApi: relative(dir, react + layout.apiRoute, true),
     layoutExampleBase: relative(dir, react + 'examples/layout/', true),
@@ -839,17 +788,13 @@ await build({
 });
 await writeFile(path.join(outRoot, 'assets/react-app-shell-workspace.css'), genericGuideById.get('component:app-shell').recipeInput.styleSource);
 await build({
+  plugins: [studioRegistryPlugin],
   entryPoints: [path.join(root, 'apps/docs/src/react/app/hydrate.tsx')],
   bundle: true, platform: 'browser', format: 'esm', target: 'es2022', jsx: 'automatic',
-  outfile: path.join(outRoot, 'assets/react-reference.js'), logLevel: 'silent',
+  splitting: true, chunkNames: 'chunks/[name]-[hash]',
+  outdir: path.join(outRoot, 'assets'), entryNames: 'react-reference', logLevel: 'silent',
 });
 const docsBuild = createHash('sha256').update(await readFile(path.join(outRoot, 'assets/react-reference.js'))).digest('hex');
-await build({
-  entryPoints: [path.join(root, basicExample.sourcePath)],
-  bundle: true, platform: 'browser', format: 'iife', target: 'es2022',
-  jsx: 'automatic',
-  outfile: path.join(outRoot, 'assets/react-button-basic.js'), logLevel: 'silent',
-});
 await build({
   entryPoints: [path.join(root, 'apps/docs/react-layout-examples.tsx')],
   bundle: true, platform: 'browser', format: 'iife', target: 'es2022',
@@ -977,7 +922,7 @@ for (const example of [...genericGuideUnits.flatMap(unit => unit.examples), ...b
   const asset = 'react-' + component + '-' + slug;
   const additionalOwner = additionalUnits.find(unit => unit.id === component);
   await build({
-    ...(['input', 'textarea'].includes(component) || (additionalOwner&&!example.source.includes('createRoot(')) ? { stdin: {
+    ...(additionalOwner && !example.source.includes('createRoot(') ? { stdin: {
       contents: (additionalOwner?.publicStylesheet?'import '+JSON.stringify(additionalOwner.publicStylesheet)+'; ':'')+"import { createRoot } from 'react-dom/client'; import { createElement } from 'react'; import " +(additionalOwner&&/export\s+default\b/.test(example.source)?'Example':'{ Example }')+" from " +
         JSON.stringify('./' + path.relative(root, path.join(root, example.sourcePath))) + "; createRoot(document.querySelector('#root')).render(createElement(Example));",
       resolveDir: root, sourcefile: 'field-example.tsx', loader: 'tsx',
@@ -1065,45 +1010,6 @@ for (const example of dividerExamples) {
     escapeHtml(relative(dir, 'assets/' + asset + '.js')) + '"></script></body></html>');
 }
 
-const exampleDir = directory('examples/button-basic/');
-const exampleStyles = shellStyles.map((asset) =>
-  '  <link rel="stylesheet" href="' + escapeHtml(relative(exampleDir, asset)) + '">').join('\n');
-await writePage('examples/button-basic/', '<!doctype html><html lang="en" data-vf-theme="light"><head>' +
-  '<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
-  '<title>React Button example · VyrnForge</title>\n' + exampleStyles +
-  '\n<style>body{margin:0;padding:1rem;min-width:0}</style>' +
-  '</head><body><div id="root"></div><script src="' +
-  escapeHtml(relative(exampleDir, 'assets/react-button-basic.js')) + '"></script></body></html>');
-
-// Keep the original Button basic route, then bundle remaining checked-in
-// examples through the same public React entrypoint and extracted Web CSS.
-for (const entry of buttonExamples.filter((example) => example.id !== 'button/basic')) {
-  const slug = entry.id.slice('button/'.length);
-  const asset = 'react-button-' + slug;
-  await build({
-    entryPoints: [path.join(root, entry.sourcePath)],
-    bundle: true, platform: 'browser', format: 'iife', target: 'es2022',
-    jsx: 'automatic', logLevel: 'silent',
-    outfile: path.join(outRoot, 'assets', asset + '.js'),
-  });
-  if (!(await stat(path.join(outRoot, 'assets', asset + '.css')).catch(() => null))?.isFile()) {
-    throw new Error('React ' + entry.id + ' must extract canonical browser CSS');
-  }
-  const route = 'examples/button/' + slug + '/';
-  const dir = directory(route);
-  const styles = shellStyles.map((file) =>
-    '<link rel="stylesheet" href="' + escapeHtml(relative(dir, file)) + '">').join('\n');
-  await writePage(route, '<!doctype html><html lang="en" data-vf-theme="light"><head>' +
-    '<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
-    '<title>React ' + escapeHtml(entry.title) + ' example · VyrnForge</title>' +
-    styles + '<link rel="stylesheet" href="' +
-    escapeHtml(relative(dir, 'assets/' + asset + '.css')) + '">' +
-    '<style>body{margin:0;padding:1rem;min-width:0;overflow-wrap:anywhere}' +
-    '#root{min-width:0}input{max-width:100%;box-sizing:border-box}</style>' +
-    '</head><body><div id="root"></div><script src="' +
-    escapeHtml(relative(dir, 'assets/' + asset + '.js')) + '"></script></body></html>');
-}
-
 // One checked-in React example component per iframe; the application adapter
 // composes the product-owned examples without adding public React layout wrappers.
 for (const slug of layoutSlugs) {
@@ -1120,7 +1026,7 @@ for (const slug of layoutSlugs) {
 }
 
 // Render the checked-in ToggleButton React example with its canonical Web CSS.
-for (const entry of [...toggleExamples, ...toggleGroup.examples, ...buttonGroup.examples, ...selectionIds.flatMap(id => selection[id].examples)]) {
+for (const entry of selectionIds.flatMap(id => selection[id].examples)) {
   const asset = 'react-' + entry.id.replace('/', '-');
   await build({
     entryPoints: [path.join(root, entry.sourcePath)],
@@ -1268,8 +1174,7 @@ for (const owner of reactModel.showcasePages.filter(owner => retiredLearningUnit
     '">Open the ' + escapeHtml(owner.title) + ' Playground and API</a></body></html>');
 }
 function exampleRouteFor(owner, example) {
-  if (example.id === 'button/basic') return 'examples/button-basic/';
-  if (owner.gallery?.legacyGroup === 'typography') {
+  if (typographyIds.includes(owner.id)) {
     const slug = example.id.slice(owner.id.length + 1);
     return 'examples/typography/' + owner.id + (slug === 'basic' ? '/' : '/' + slug + '/');
   }
@@ -1301,14 +1206,14 @@ const pageData = {
   frameworkContent: button.frameworkContent,
   standardReferences: button.standardReferences,
   publicButtonTypes,
-  examples: buttonExamples,
+  examples: button.examples,
 };
 const toggleData = {
   id: toggle.id, title: toggle.title,
   sharedContent: toggle.sharedContent, frameworkContent: toggle.frameworkContent,
   standardReferences: toggle.standardReferences,
   publicEntrypoints: toggle.publicEntrypoints,
-  publicToggleTypes, examples: toggleExamples,
+  publicToggleTypes, examples: toggle.examples,
 };
 const layoutData = {
   id: layout.id,
@@ -1322,7 +1227,7 @@ const layoutData = {
   examples: layoutExamples,
 };
 const iconData = {
-  id: icon.id, title: icon.title,
+  id: icon.id, kind: icon.kind, title: icon.title, apiAvailable: icon.apiAvailable,
   sharedContent: icon.sharedContent, frameworkContent: icon.frameworkContent,
   standardReferences: icon.standardReferences,
   publicEntrypoints: icon.publicEntrypoints,
@@ -1372,18 +1277,16 @@ const imageData = {
 for (const page of pageViews) {
   const dir = directory(page.route);
   const owner = reactModel.showcasePages.find(unit => unit.route === page.route && unit.gallery);
+  // The gallery contributes legacy destinations only. Studio already carries
+  // the source and example links for the selected member.
   const gallery = owner ? {
-    id: owner.id, kind: owner.kind, title: owner.title, gallery: owner.gallery,
+    id: owner.id, kind: owner.kind, title: owner.title,
+    gallery: {
+      anchorPrefix: owner.gallery.anchorPrefix,
+      sections: owner.gallery.sections, guidance: owner.gallery.guidance,
+    },
     sharedContent: owner.sharedContent, frameworkContent: owner.frameworkContent,
-    standardReferences: owner.standardReferences, apiAvailable: owner.apiAvailable,
-    exampleFrame: owner.studio.exampleFrame,
-    examples: owner.examples.slice().sort((a,b) => a.id.localeCompare(b.id)).map(example => {
-      const slug = example.id.slice(owner.id.length + 1);
-      const route = owner.gallery.legacyGroup === 'typography'
-        ? 'examples/typography/' + owner.id + (slug === 'basic' ? '/' : '/' + slug + '/')
-        : 'examples/' + example.id + '/';
-      return { ...example, href: relative(dir, channel + '/react/' + route, true) };
-    }),
+    examples: owner.examples.map(({ id, documentationSection }) => ({ id, documentationSection })),
   } : null;
   const props = { view: page.view, links: linksFor(page.route, page.guideRoute), button: pageData, gallery,
     toggle: page.view === 'toggle' || page.view === 'toggle-api' ? toggleData : null,
@@ -1392,6 +1295,7 @@ for (const page of pageViews) {
     toggleGroup: ['toggle-group', 'toggle-group-api'].includes(page.view) ? { ...toggleGroup, publicTypes: toggleGroupTypes } : null,
     layout: (page.view === 'layout' || page.view === 'layout-api') ? layoutData : null,
     typography: page.topic ? typography[page.topic] : null,
+    iconEntries: page.view === 'icon-library' ? iconEntries : undefined,
     icon: page.view === 'icon' || page.view === 'icon-api' ? iconData : null,
     image: page.view === 'image' || page.view === 'image-api' ? imageData : null,
     avatar: page.view === 'avatar' || page.view === 'avatar-api' ? avatarData : null,
@@ -1596,15 +1500,15 @@ await writeFile(path.join(reactRoot, 'site-manifest.json'), JSON.stringify({
     sharedSourcePath: toggle.sharedSourcePath,
     frameworkSourcePath: toggle.frameworkSourcePath,
     publicSourcePath: path.relative(root, togglePublicSourcePath).replaceAll('\\', '/'),
-    examples: toggleExamples.map(example => ({ id: example.id, sourcePath: example.sourcePath })),
+    examples: toggle.examples.map(example => ({ id: example.id, sourcePath: example.sourcePath })),
   },
   button: {
+    guideRoute: button.showcaseRoute, apiRoute: button.apiRoute,
+    examples: button.examples.map(({ id, sourcePath }) => ({ id, sourcePath })),
     publicEntrypoints: button.publicEntrypoints,
     sharedSourcePath: button.sharedSourcePath,
     frameworkSourcePath: button.frameworkSourcePath,
-    executableExampleSource: basicExample.sourcePath,
     relationshipsRoute: button.showcaseRoute + 'relationships.json',
-    examples: buttonExamples.map((example) => ({ id: example.id, sourcePath: example.sourcePath })),
   },
 }, null, 2) + '\n');
 verifyReactDocumentationArtifacts(outRoot, channel, reactModel, nativeModel);

@@ -9,7 +9,7 @@
  *   itemFields?: readonly Field[], minItems?: number, maxItems?: number, itemLabelKey?: string,
  *   itemPreviewOwnedKeys?: readonly string[], normalizeItems?: (items: readonly CollectionItem[], config: Configuration) => readonly CollectionItem[],
  *   options?: readonly {value: string, label: string}[],
- *   editor?: 'select',
+ *   editor?: 'select' | 'icon', suggestedLabel?: { source: string, format: (value: string) => string },
  *   visual?: 'indicator-content' | 'pill-variant' | 'leading-adornment' | 'avatar-content' | 'avatar-shape' | 'avatar-spacing' | 'image-ratio' | 'image-fit' | 'image-position' | 'typography-role' | 'text-tone' | 'action-variant' | 'control-size' | 'shape' | 'tone' | 'placement' | 'artwork' | 'action-presentation',
  *   min?: number, max?: number, minFor?: (config: Configuration) => number, maxFor?: (config: Configuration) => number, step?: number,
  *   stepFor?: (config: Configuration) => number | 'any', normalizeNumber?: (value: number, config: Configuration) => number,

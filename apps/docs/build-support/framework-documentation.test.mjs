@@ -61,52 +61,38 @@ describe('React documentation compiler preflight', () => {
     expect(button.sharedSourcePath).toBe(nativeButton.sharedSourcePath);
     expect(button.sharedContent).toEqual(nativeButton.sharedContent);
 
-    expect(button.frameworkSourcePath).toBe('product/components/interactive-controls/button/react/docs/index.md');
-    expect(button.frameworkContent?.title).toBe('React Button');
-    expect(button.frameworkContent?.sections.map((section) => section.heading))
-      .toEqual(['React setup', 'Icon actions', 'Floating Action Button']);
-    expect(JSON.stringify(button.frameworkContent)).toContain("@vyrnforge/react/button");
-    expect(nativeButton.frameworkSourcePath).not.toBe(button.frameworkSourcePath);
+    expect(button.studio.configuration.fields.map(field => field.key)).toContain('variant');
+    expect(button.sharedContent.sections.some(section => section.heading === 'Developer Studio')).toBe(true);
   });
 
-  it('parses the checked-in React Button examples without substituting Native Web HTML', async () => {
+  it('uses one guide and Studio per migrated component without framework-local docs', () => {
     const model = documentationModel('react');
-    const button = model.componentCatalog.find((component) => component.id === 'button');
-    const examples = button.examples.filter((example) => ['button/basic', 'button/variants', 'button/sizes', 'button/states', 'button/forms'].includes(example.id));
+    for (const id of ['button', 'toggle-button', 'toggle-group', 'split-button', 'text', 'code', 'kbd', 'image', 'icon', 'input', 'textarea']) {
+      const owner = model.componentCatalog.find(unit => unit.id === id);
+      expect(owner, id).toMatchObject({
+        sharedSourcePath: expect.stringContaining('/' + id + '/docs/index.md'),
+        frameworkSourcePath: null, frameworkContent: null, gallery: null,
+        showcaseRoute: 'components/' + id + '/', showcaseAvailable: true, apiAvailable: true,
+      });
+      expect(owner.studio.configuration, id).toBeTruthy();
+    }
+  });
 
-    expect(examples).toHaveLength(5);
-    for (const example of examples) {
-      expect(example.language).toBe('tsx');
-      expect(example.sourcePath).toMatch(/\/react\.tsx$/);
-      expect(example.source).toContain("from '@vyrnforge/react/button'");
-      expect(example.source).toContain('<Button');
-      const compiled = await transform(example.source, { loader: 'tsx', format: 'esm', jsx: 'automatic', target: 'es2022' });
-      expect(compiled.code).toContain('@vyrnforge/react/button');
-    }
-    expect(button.examples.every((example) => example.sourcePath.endsWith('/react.tsx'))).toBe(true);
-    const placements = new Map([
-      ['button/variants', 'Variants'],
-      ['button/sizes', 'Sizes'],
-      ['button/states', 'States and async work'],
-      ['button/icons', 'Accessible icon actions'],
-      ['button/fab', 'Floating Action Button'],
-      ['button/forms', 'Forms'],
-      ['button/density', 'Density and target sizing'],
-    ]);
-    const reactIds = new Set(button.examples.map((example) => example.id));
-    expect(reactIds).toEqual(new Set(['button/basic', ...placements.keys()]));
-    const headings = new Set(button.sharedContent.sections.map((section) => section.heading));
-    for (const example of button.examples) {
-      expect(example.documentationSection, example.id)
-        .toBe(example.id === 'button/basic' ? null : placements.get(example.id));
-      if (example.documentationSection) expect(headings.has(example.documentationSection)).toBe(true);
-    }
-    const nativeButton = documentationModel('native-web').componentCatalog
-      .find((component) => component.id === 'button');
-    for (const example of nativeButton.examples) {
-      if (example.id === 'button/basic') expect(example.documentationSection).toBeNull();
-      else expect(example.documentationSection).toBe(placements.get(example.id));
-    }
+  it('loads Image measurements from the same owner as the interactive recipe', () => {
+    const image = documentationModel('react').componentCatalog.find(owner => owner.id === 'image');
+    expect(image.measurements.sourcePath.replaceAll('\\', '/')).toMatch(/image\/studio\/measurements\.json$/);
+    expect(image.measurements.rootSelector).toBe('[data-vf-image]');
+  });
+
+  it('discovers Button Studio without standalone example routes', () => {
+    const button = documentationModel('react').componentCatalog.find(owner => owner.id === 'button');
+    expect(button.examples).toEqual([]);
+    expect(button.measurements.sourcePath.replaceAll('\\','/')).toContain('button/studio/measurements.json');
+    const fields = button.studio.configuration.fields;
+    expect(fields.find(field => field.key === 'variant').options.map(option => option.value))
+      .toEqual(['solid', 'soft', 'outline', 'ghost', 'text']);
+    expect(fields.find(field => field.key === 'size').options.map(option => option.value))
+      .toEqual(['inherit', 'xs', 'sm', 'md', 'lg', 'xl']);
   });
 
   it('separates action, pressed-state and composition example owners without inventing a Button Group API', () => {
@@ -120,23 +106,18 @@ describe('React documentation compiler preflight', () => {
         publicEntrypoints: [], showcaseRoute: 'patterns/button-group/' });
       expect(model.componentCatalog.some((owner) => owner.id === 'button-group')).toBe(false);
       expect(model.apiPages.some((owner) => owner.id === 'button-group')).toBe(false);
-      expect(group.examples.map((example) => example.id).sort()).toEqual([
-        'button-group/horizontal', 'button-group/icons',
-        ...(framework === 'react' ? ['button-group/mixed'] : []), 'button-group/separate',
-        ...(framework === 'react' ? ['button-group/toggles'] : []), 'button-group/vertical',
-      ]);
-      for (const example of group.examples) {
-        expect(group.sharedContent.sections.some((section) => section.heading === example.documentationSection)).toBe(true);
-      }
       if (framework === 'react') {
-        expect(toggle.examples.map((example) => example.id).sort()).toEqual(['toggle-button/basic', 'toggle-button/controlled', 'toggle-button/icon-text', 'toggle-button/icons', 'toggle-button/sizes', 'toggle-button/states', 'toggle-button/text-only']);
-        expect(toggle.examples.find((example) => example.id === 'toggle-button/icons').documentationSection).toBe('Icon-only toggles');
-        const toggleGroup = model.componentCatalog.find((owner) => owner.id === 'toggle-group');
-        expect(toggleGroup.showcaseAvailable).toBe(true);
-        expect(toggleGroup.apiAvailable).toBe(true);
-        expect(toggleGroup.examples.map((example) => example.id).sort()).toEqual(['toggle-group/basic', 'toggle-group/icons', 'toggle-group/multiple', 'toggle-group/required']);
-        for (const example of toggleGroup.examples) {
-          expect(toggleGroup.sharedContent.sections.some((section) => section.heading === example.documentationSection)).toBe(true);
+        for (const owner of [group, toggle, ...model.componentCatalog.filter(unit => ['split-button','toggle-group'].includes(unit.id))]) {
+          expect(owner.showcaseAvailable, owner.id).toBe(true);
+          expect(owner.studio.configuration.fields.length, owner.id).toBeGreaterThan(0);
+          expect(owner.examples, owner.id).toEqual([]);
+        }
+      } else {
+        expect(group.examples.map(example => example.id).sort()).toEqual([
+          'button-group/horizontal', 'button-group/icons', 'button-group/separate', 'button-group/vertical',
+        ]);
+        for (const example of group.examples) {
+          expect(group.sharedContent.sections.some(section => section.heading === example.documentationSection)).toBe(true);
         }
       }
     }
@@ -275,10 +256,9 @@ describe('React Typography uses Native Web contracts for Text, Code and Kbd', ()
       expect(product).toBeDefined();
       expect(product.publicEntrypoints).toContain(`@vyrnforge/react/${id}`);
       expect(product.sharedContent).toEqual(baseline.sharedContent);
-      expect(product.frameworkSourcePath).toBe(`product/components/elemental-primitives/typography/${id}/react/docs/index.md`);
       expect(product.examples).toHaveLength(1);
       const example = product.examples[0];
-      expect(example.sourcePath).toBe(`product/components/elemental-primitives/typography/${id}/examples/basic/react.tsx`);
+      expect(example.sourcePath).toBe(`product/components/typography/${id}/examples/basic/react.tsx`);
       expect(example.source).toContain(`from '@vyrnforge/react/${id}'`);
       for (const name of imports) expect(example.source).toContain(`<${name}`);
       expect(example.source).not.toContain("@vyrnforge/web/styles/");
@@ -294,12 +274,7 @@ describe('React Typography uses Native Web contracts for Text, Code and Kbd', ()
     }
     const text = react.componentCatalog.find((component) => component.id === 'text');
     expect(text.publicEntrypoints).toContain('@vyrnforge/react/text');
-    expect(text.frameworkSourcePath).toBe('product/components/elemental-primitives/typography/text/react/docs/index.md');
-    for (const id of ['text', 'code', 'kbd']) {
-      const component = react.componentCatalog.find((entry) => entry.id === id);
-      expect(component.frameworkContent.sections.find((section) => section.heading === 'React setup')).toBeDefined();
-      expect(JSON.stringify(component.frameworkContent)).not.toContain('@vyrnforge/web/styles.css');
-    }
+    expect(text.sharedContent).toEqual(native.componentCatalog.find(owner => owner.id === 'text').sharedContent);
   });
 });
 
@@ -313,13 +288,8 @@ describe('React Text consumer-first guide examples', () => {
     ]);
     expect(text.sharedContent.sections.map((section) => section.heading)).toContain('When to use');
     expect(text.sharedContent.sections.map((section) => section.heading)).toContain('When not to use');
-    expect(text.frameworkContent.sections.map((section) => section.heading)).toEqual([
-      'React setup', 'Semantic colors and custom themes', 'Choosing a semantic host',
-    ]);
-    expect(text.frameworkContent.sections.find((section) => section.heading === 'React setup')?.blocks
-      .some((block) => block.type === 'code' && block.language === 'tsx' &&
-        block.text.includes('<Text as="h2" variant="heading-md">'))).toBe(true);
-    expect(text.frameworkContent.sections.find((section) => section.heading === 'Choosing a semantic host')?.blocks
+    expect(text.sharedContent.sections.map(section => section.heading)).toContain('Semantic colors and custom themes');
+    expect(text.sharedContent.sections.find((section) => section.heading === 'Choosing a semantic host')?.blocks
       .some((block) => block.type === 'paragraph' && block.text.includes('as="h2"'))).toBe(true);
     for (const example of examples) {
       expect(example.sourcePath.endsWith('/react.tsx')).toBe(true);
@@ -464,6 +434,31 @@ describe('Modal and anchored-overlay families', () => {
 });
 
 describe('Input and field family', () => {
+  it('uses Studio for React fields and publishes traceable WCAG mappings and responsibilities', () => {
+    const model = documentationModel('react');
+    const family = model.componentFamilies.find(entry => entry.id === 'input-field');
+    for (const member of family.members.filter(entry => ['component:input', 'component:textarea'].includes(entry.unit))) {
+      const owner = model.componentCatalog.find(entry => 'component:' + entry.id === member.unit);
+      expect(owner.examples, member.unit).toEqual([]);
+      expect(owner.studio.exampleFrame.forms, member.unit).toBe(false);
+      expect(owner.accessibility.wcag.target, member.unit).toBe('2.2 AA');
+      const references = owner.standardReferences;
+      expect(references.ownership.library.length, member.unit).toBeGreaterThan(0);
+      expect(references.ownership.consumer.length, member.unit).toBeGreaterThan(0);
+      expect(references.evidence.assistiveTechnology, member.unit).toBeTruthy();
+      const criteria = references.criteria.map(item => item.id);
+      expect(criteria, member.unit).toEqual(expect.arrayContaining([
+        '1.3.1', '1.4.3', '1.4.10', '1.4.11', '2.1.1', '2.4.7', '2.4.11', '2.5.3', '2.5.8', '3.3.2', '4.1.2',
+      ]));
+      expect(references.criteria.filter(item => !item.label || !item.url), member.unit).toEqual([]);
+    }
+    const native = documentationModel('native-web');
+    for (const id of ['input', 'textarea', 'text-field']) {
+      const owner = native.componentCatalog.find(entry => entry.id === id);
+      expect(owner.examples.some(example => example.id === id + '/basic'), id).toBe(true);
+    }
+  });
+
   it('retains distinct native controls and compound field APIs with accurate framework routes', () => {
     const ids = ['input', 'textarea', 'text-field', 'password-field', 'search-field', 'number-field', 'otp-field'];
     for (const framework of ['native-web', 'react']) {
@@ -567,7 +562,7 @@ describe('Portable Studio page projection', () => {
 describe('Product-owned example frame capabilities', () => {
   it('projects form-enabled previews without broadening the default sandbox', () => {
     const model = documentationModel('react');
-    for (const id of ["input","textarea","text-field","number-field","native-select","select","combobox","multi-select","file-uploader","password-field","otp-field","search-field","file-input"]) {
+    for (const id of ["text-field","number-field","native-select","select","combobox","multi-select","file-uploader","password-field","otp-field","search-field","file-input"]) {
       expect(model.componentCatalog.find(unit => unit.id === id).studio.exampleFrame.forms, id).toBe(true);
     }
     expect(model.componentCatalog.find(unit => unit.id === 'tooltip').studio.exampleFrame.forms).toBe(false);
@@ -615,15 +610,15 @@ describe('Rendered documentation catalog projection', () => {
 });
 
 describe('Portable gallery presentation', () => {
-  it('compiles retained source-owned galleries and compact media routes', () => {
+  it('compiles retained source-owned galleries and compact media and typography routes', () => {
     const model = documentationModel('react');
-    for (const id of ["badge","divider","layout","list","icon","code","kbd","text"]) {
+    for (const id of ['badge','divider','layout','list']) {
       const unit = model.componentCatalog.find(entry => entry.id === id);
       expect(unit.gallery, id).toBeTruthy();
       expect(unit.gallery.sections.map(section => section.role)).toEqual(['playground','setup','examples','guidance','reference']);
       expect(unit.showcaseRoute).toBe('components/' + id + '/');
     }
-    for (const id of ['image','avatar']) {
+    for (const id of ['image','avatar','text','code','kbd','icon']) {
       const unit = model.componentCatalog.find(entry => entry.id === id);
       expect(unit.gallery, id).toBeNull();
       expect(unit.showcaseRoute).toBe('components/' + id + '/');

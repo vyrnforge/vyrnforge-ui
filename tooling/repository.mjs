@@ -64,8 +64,22 @@ export function files(root, relative) {
 function readUnits(root) {
   const units = [];
   const keys = new Set();
+  const families = new Map();
   for (const [folder, definition] of Object.entries(kinds)) {
-    function visit(relative) {
+    function visit(relative, family) {
+      const familyPath = relative + '/family.json';
+      if (existsSync(inside(root, familyPath))) {
+        const data = json(root, familyPath);
+        if (family || folder !== 'components' || data.schemaVersion !== 1 ||
+            id(data.id) !== relative.split('/').at(-1) || typeof data.name !== 'string' || !data.name.trim() ||
+            !id(data.defaultComponent, 'family default component') ||
+            existsSync(inside(root, relative + '/' + definition.file))) throw new Error('Invalid family: ' + relative);
+        if (families.has(data.id)) {
+          throw new Error('Duplicate family ID ' + data.id + ': ' + families.get(data.id) + ' and ' + relative);
+        }
+        families.set(data.id, relative);
+        family = { ...data, path: relative };
+      }
       const manifestPath = relative + '/' + definition.file;
       for (const candidate of ['component.json','pattern.json','unit.json']) {
         if (candidate !== definition.file && existsSync(inside(root, relative + '/' + candidate))) throw new Error('Wrong product manifest type: ' + relative);
@@ -78,9 +92,10 @@ function readUnits(root) {
         const key = definition.kind + ':' + unitId;
         if (keys.has(key)) throw new Error('Duplicate product unit: ' + key);
         keys.add(key);
-        units.push({ id: key, unitId, kind: definition.kind, path: relative, manifest });
+        units.push({ id: key, unitId, kind: definition.kind, path: relative, manifest, ...(family && { family }) });
         // A unit is an ownership boundary, not another grouping directory.
         for (const file of files(root, relative)) {
+          if (file.endsWith('/family.json')) throw new Error('Nested family inside ' + key + ': ' + file);
           if (file !== manifestPath && Object.values(kinds).some(type => file.endsWith('/' + type.file))) {
             throw new Error('Nested product owner: ' + file);
           }
@@ -91,7 +106,17 @@ function readUnits(root) {
         if (packageIds.includes(child) || ['contract','docs','examples','test'].includes(child)) {
           throw new Error('Missing product manifest at ' + relative);
         }
-        visit(relative + '/' + child);
+        if (family?.path === relative && ['shared', 'studio'].includes(child)) {
+          if (files(root, relative + '/' + child).some(file => /\/(component|unit|pattern|family)\.json$/.test(file))) {
+            throw new Error('Nested owner in family internals: ' + relative);
+          }
+          continue;
+        }
+        visit(relative + '/' + child, family);
+      }
+      if (family?.path === relative && family.defaultComponent &&
+          !units.some(unit => unit.family === family && unit.unitId === family.defaultComponent)) {
+        throw new Error('Unknown family default: ' + relative);
       }
     }
     visit('product/' + folder);

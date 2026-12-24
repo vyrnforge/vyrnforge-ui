@@ -3,6 +3,12 @@ import { discover, inside, json } from '../../../tooling/repository.mjs';
 import { entries, projectionPath } from '../../../tooling/product.mjs';
 import { graph } from '../../../tooling/graph.mjs';
 
+export function documentationIdentity(unit, metadata) {
+  return metadata.documentation?.showAs === 'component'
+    ? { id: 'component:' + unit.unitId, kind: 'component' }
+    : { id: unit.id, kind: unit.kind };
+}
+
 export function discoverProductGraph(root) {
   const repository = discover(root);
   const publicEntries = entries(repository);
@@ -26,15 +32,17 @@ export function discoverProductGraph(root) {
     return {
       ...unit,
       ownerId: unit.id,
-      ...(metadata.documentation?.showAs === 'component' ? { id: 'component:' + unit.unitId, kind: 'component' } : {}),
+      ...documentationIdentity(unit, metadata),
       name: unit.manifest.title ?? unit.unitId.split('-').map(word => word[0].toUpperCase() + word.slice(1)).join(' '),
       status: Object.keys(surfaces).length ? 'implemented' : 'documented',
       documentationGroup: metadata.documentation?.group,
       documentationCategory: metadata.documentation?.category,
       documentationAvailable: Boolean(unit.docs),
       responsibility: members[0],
-      family: members[1],
-      facets: { root: unit.path + '/', docs: facet('docs'), shared: facet('shared') },
+      family: unit.family?.id ?? members[1],
+      componentFamily: unit.family,
+      familyPurpose: metadata.documentation?.purpose,
+      facets: { root: unit.path + '/', docs: facet('docs'), studio: facet('studio'), shared: facet('shared') },
       surfaces,
       exampleReferences: metadata.exampleReferences ?? [],
     };

@@ -1,0 +1,13 @@
+@import "@vyrnforge/web/styles/tokens.css";
+
+@layer vyrnforge.components {
+  :where(img[data-vf-image]) {
+    block-size: auto;
+    border-radius: var(--vf-radius-surface);
+    max-inline-size: 100%;
+  }
+
+  :where(img[data-vf-image]:not([hidden])) {
+    display: block;
+  }
+}

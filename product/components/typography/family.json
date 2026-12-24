@@ -1,0 +1,6 @@
+{
+  "schemaVersion": 1,
+  "id": "typography",
+  "name": "Typography family",
+  "defaultComponent": "text"
+}

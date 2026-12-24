@@ -1,21 +1,34 @@
+import { useStudioWorkspace } from '../state/StudioWorkspace.ts';
 import { useEffect, useId, useRef } from 'react';
 import { Flow } from '@vyrnforge/react/layout';
 import { Text } from '@vyrnforge/react/text';
 import { Button } from '@vyrnforge/react/button';
 import { NativeSelect } from '@vyrnforge/react/native-select';
 import { Link } from '@vyrnforge/react/link';
-import { SvgIcon } from '@vyrnforge/react/icon';
+import { Icon, SvgIcon } from '@vyrnforge/react/icon';
+import { lightningIcon } from '@vyrnforge/icons/lightning';
+import { addIcon } from '@vyrnforge/icons/add';
+import { toggleSwitchIcon } from '@vyrnforge/icons/toggle-switch';
+import { gridIcon } from '@vyrnforge/icons/grid';
+import { buttonGroupIcon } from '@vyrnforge/icons/button-group';
+import { splitButtonIcon } from '@vyrnforge/icons/split-button';
 import type { StudioMember } from '../model.ts';
+
+const actionIcons = new Map([
+  ['component:button', lightningIcon],
+  ['presentation:fab', addIcon],
+  ['component:toggle-button', toggleSwitchIcon],
+  ['component:toggle-group', gridIcon],
+  ['pattern:button-group', buttonGroupIcon],
+  ['component:split-button', splitButtonIcon],
+]);
 
 /** Schematic, decorative component anatomy; the compiler owns identity. */
 function CapabilityGlyph({ unit }: { unit: string }) {
+  const actionIcon = actionIcons.get(unit);
+  if (actionIcon) return <Icon icon={actionIcon} />;
   return <SvgIcon size="lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
-    {unit === 'presentation:fab' ? <><circle cx="12" cy="12" r="9" /><path d="M8 12h8m-4-4v8" /></> :
-      unit === 'component:toggle-button' ? <><rect x="3" y="6" width="18" height="12" rx="3" /><path d="m8 12 3 3 5-6" /></> :
-      unit === 'component:toggle-group' ? <><rect x="2" y="6" width="20" height="12" rx="2" /><path d="M9 6v12m6-12v12m-11-6 1.5 1.5L8 10" /></> :
-      unit === 'pattern:button-group' ? <><rect x="2" y="6" width="6" height="12" rx="1" /><rect x="9" y="6" width="6" height="12" rx="1" /><rect x="16" y="6" width="6" height="12" rx="1" /></> :
-      unit === 'component:split-button' ? <><rect x="2" y="6" width="20" height="12" rx="2" /><path d="M14 6v12M5 12h6m5-1 2 2 2-2" /></> :
-      unit === 'component:app-shell' ? <><rect x="2" y="2" width="20" height="20" rx="2" /><path d="M2 7h20M8 7v15M4 11h2m-2 4h2m-2 4h2M11 11h8m-8 4h5" /></> :
+    {unit === 'component:app-shell' ? <><rect x="2" y="2" width="20" height="20" rx="2" /><path d="M2 7h20M8 7v15M4 11h2m-2 4h2m-2 4h2M11 11h8m-8 4h5" /></> :
       unit === 'pattern:settings-navigation' ? <><rect x="2" y="3" width="20" height="18" rx="2" /><path d="M9 3v18M4 7h3M4 12h3M4 17h3M12 8h7m-7 4h4m-4 4h7" /></> :
       unit === 'component:layout' ? <><rect x="2" y="2" width="9" height="8" rx="1" /><rect x="13" y="2" width="9" height="8" rx="1" /><rect x="2" y="12" width="20" height="10" rx="1" /></> :
       unit === 'component:divider' ? <><path d="M2 12h8m4 0h8" /><path d="M12 10v4" /></> :
@@ -88,6 +101,7 @@ interface ExplorerProps {
   presentationShortcuts?: readonly { id: string; label: string; unit: string; purpose: string; active: boolean; select: () => void }[] | undefined;
 }
 export function CapabilityExplorer({ members, active, currentUnit, familyLabel, explorer, ready, select, rail = false, presentationShortcuts = [] }: ExplorerProps) {
+  const pinned = useStudioWorkspace();
   const id = useId();
   const railRef = useRef<HTMLDivElement>(null);
   const activePresentation = presentationShortcuts.find(shortcut => shortcut.active)?.id;
@@ -134,32 +148,40 @@ export function CapabilityExplorer({ members, active, currentUnit, familyLabel, 
     };
   }, [rail, ready, active.unit, activePresentation]);
   const label = familyLabel.replace(/ family$/, '') + ' capability';
-  const isActive = (member: StudioMember) => member.unit === active.unit && !presentationShortcuts.some(shortcut=>shortcut.active && member.unit === shortcut.unit);
   const compactNames: Record<string, string> = { 'component:toggle-button': 'ToggleButton', 'component:toggle-group': 'ToggleGroup', 'component:split-button': 'SplitButton' };
+  const choices = [
+    ...members.map(member => ({
+      key: member.unit,
+      name: rail ? compactNames[member.unit] ?? member.title : member.title,
+      purpose: member.purpose,
+      selected: member.unit === active.unit && !activePresentation,
+      activate: () => select(member.unit),
+      attributes: { 'data-vf-docs-capability': member.unit },
+    })),
+    ...(rail ? presentationShortcuts.map(shortcut => ({
+      key: 'presentation:' + shortcut.id,
+      name: shortcut.label,
+      purpose: shortcut.purpose,
+      selected: shortcut.active,
+      activate: shortcut.select,
+      attributes: { 'data-vf-docs-capability-presentation': shortcut.id },
+    })) : []),
+  ];
   return <Flow gap="xs" className={rail ? 'vf-docs-family-rail' : undefined}>
     {explorer ? <Flow gap="xs">
-      <Text as="span" id={id} variant="label-md" className={rail ? 'vf-docs-rail-heading' : undefined}>{rail ? 'Capabilities' : label}</Text>
-      <Flow ref={railRef} direction="inline" wrap="wrap" gap="xs" role="group" aria-label={rail ? label : undefined} aria-labelledby={rail ? undefined : id} className="vf-docs-capability-explorer">
-        {members.map(member => <Button key={member.unit} type="button" size="md" variant={isActive(member) ? 'secondary' : 'ghost'}
-          aria-pressed={isActive(member)} data-vf-docs-capability={member.unit} disabled={!ready} onClick={() => select(member.unit)}
-          aria-label={rail ? compactNames[member.unit] ?? member.title : undefined} aria-describedby={rail ? id + '-' + member.unit : undefined}>
-          {rail ? <span className="vf-docs-family-rail-label">
-            <span className="vf-docs-capability-glyph" aria-hidden="true"><CapabilityGlyph unit={member.unit} /></span>
-            <Text as="span" variant="label-md">{compactNames[member.unit] ?? member.title}</Text>
-            <span className="vf-docs-capability-description" id={id + '-' + member.unit}>{member.purpose}</span>
-          </span> : member.title}</Button>)}
-        {rail && presentationShortcuts.map(shortcut => <Button key={shortcut.id} type="button" size="md" variant={shortcut.active ? 'secondary' : 'ghost'}
-          aria-pressed={shortcut.active} data-vf-docs-capability-presentation={shortcut.id} disabled={!ready}
-          onClick={shortcut.select} aria-label={shortcut.label} aria-describedby={id + '-' + shortcut.id + '-purpose'}>
-          <span className="vf-docs-family-rail-label">
-            <span className="vf-docs-capability-glyph" aria-hidden="true"><CapabilityGlyph unit={'presentation:' + shortcut.id} /></span>
-            <Text as="span" variant="label-md">{shortcut.label}</Text>
-            <span className="vf-docs-capability-description" id={id + '-' + shortcut.id + '-purpose'}>{shortcut.purpose}</span>
-          </span>
+      {(!pinned || !rail) && <Text as="span" id={id} variant={rail ? 'overline' : 'label-md'} tone="secondary" className={rail ? 'vf-docs-rail-heading' : undefined}>{rail ? 'Capabilities' : label}</Text>}
+      <Flow ref={railRef} direction="inline" wrap={pinned ? 'nowrap' : 'wrap'} align={pinned ? 'center' : 'stretch'} gap={pinned ? 'sm' : 'xs'} role="group" aria-label={rail ? label : undefined} aria-labelledby={rail ? undefined : id} className="vf-docs-capability-explorer">
+        {choices.map(choice => <Button key={choice.key} {...choice.attributes} type="button"
+          variant={pinned ? choice.selected ? 'solid' : 'outline' : 'ghost'} tone={choice.selected ? 'accent' : 'neutral'} size="md"
+          leading={rail ? <CapabilityGlyph unit={choice.key} /> : undefined}
+          aria-pressed={choice.selected} aria-describedby={rail ? id + choice.key : undefined}
+          disabled={!ready} onClick={choice.activate}>
+          {choice.name}
         </Button>)}
+        {rail && choices.map(choice => <span key={choice.key} hidden id={id + choice.key}>{choice.purpose}</span>)}
       </Flow>
     </Flow> : <Flow gap="xs">
-      <label htmlFor={id} data-vf-text="" data-vf-text-variant="label-md">{label}</label>
+      <label htmlFor={id}><Text as="span" variant="label-md">{label}</Text></label>
       <NativeSelect id={id} value={active.unit} disabled={!ready} onChange={event => select(event.currentTarget.value)}>
         {members.map(member => <option key={member.unit} value={member.unit}>{member.title}</option>)}
       </NativeSelect>

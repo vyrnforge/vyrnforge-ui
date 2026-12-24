@@ -109,12 +109,53 @@ export function createAnalyzers(root) {
   };
 }
 
-function resolveLocal(root, file, specifier, ownerPath) {
+function localCandidates(file, specifier) {
   const resolved = path.posix.normalize(path.posix.join(path.posix.dirname(file), specifier));
-  if (!resolved.startsWith(ownerPath + '/')) throw new Error('Cross-owner relative import: ' + file + ' -> ' + specifier);
   const candidates = [resolved, resolved.replace(/\.js$/, '.ts'), resolved.replace(/\.js$/, '.tsx'), resolved.replace(/\.mjs$/, '.mts'), resolved.replace(/\.cjs$/, '.cts')];
   if (!path.posix.extname(resolved)) candidates.push(...['.ts','.tsx','.js','.jsx','.vue'].map(ext => resolved + ext), ...['index.ts','index.tsx','index.js'].map(name => resolved + '/' + name));
+  return candidates;
+}
+
+function resolveLocal(root, file, specifier, ownerPath, allowed) {
+  const candidates = localCandidates(file, specifier);
+  if (!candidates[0].startsWith(ownerPath + '/')) {
+    if (candidates.some(candidate => allowed?.has(candidate))) return true;
+    throw new Error('Cross-owner relative import: ' + file + ' -> ' + specifier);
+  }
   return candidates.some(candidate => existsSync(inside(root, candidate)) && lstatSync(inside(root, candidate)).isFile());
+}
+
+function localSpecifier({ specifier, css }) {
+  if (specifier.startsWith('.')) return specifier;
+  if (css && !/^[@#/]/.test(specifier) && !specifier.includes(':')) return './' + specifier;
+}
+
+// Walk the same import edges for graph analysis and staging. Only reachable
+// private files are projected, even when several siblings share one module.
+export function familySources(root, unit, port, analyzer = createAnalyzers(root)) {
+  if (!unit.family) return [];
+  const folders = ['contracts', 'behaviors', port];
+  if (port === 'web') folders.push('tokens');
+  const directories = folders.map(folder => unit.family.path + '/shared/' + folder);
+  directories.push(unit.path + '/shared');
+  const runtime = file => !/(?:\/(?:docs|studio|test|tests|__tests__|examples)\/|\.(?:test|spec)\.)/.test(file);
+  const allowed = new Set(directories.flatMap(folder => files(root, folder)).filter(file =>
+    runtime(file) && (/\.tsx?$/.test(file) || (port === 'web' && file.endsWith('.css')))));
+  if (!allowed.size) return [];
+  const pending = files(root, unit.path + '/' + port).filter(file => runtime(file) && sourcePattern.test(file));
+  const selected = new Set();
+  for (const file of pending) {
+    const result = analyzer(readFileSync(inside(root, file), 'utf8'), file, port);
+    for (const dependency of result.imports) {
+      const local = localSpecifier(dependency);
+      if (!local) continue;
+      const target = localCandidates(file, local).find(candidate => allowed.has(candidate));
+      if (!target || selected.has(target)) continue;
+      selected.add(target);
+      pending.push(target);
+    }
+  }
+  return [...selected].sort();
 }
 
 export function scanImports(repository, { analyzer = createAnalyzers(repository.root) } = {}) {
@@ -129,7 +170,7 @@ export function scanImports(repository, { analyzer = createAnalyzers(repository.
     if (surface.generated && !existsSync(inside(repository.root, surface.path))) continue;
     const pkg = repository.packages.find(pkg => pkg.id === surface.package);
     const shared = unit.path + '/shared';
-    sources.push({ unit: unit.id, port: surface.package, ownerPath: surface.path, shared, published: surface.published });
+    sources.push({ unit: unit.id, port: surface.package, allowed: new Set(familySources(repository.root, unit, surface.package, analyzer)), ownerPath: surface.path, shared: unit.family ? null : shared, published: surface.published });
     if (surface.published) {
       const destination = pkg.path + '/' + projectionPath(pkg, unit);
       for (const entry of published.filter(entry => entry.unit === unit.id && entry.package === pkg.id)) {
@@ -155,7 +196,7 @@ export function scanImports(repository, { analyzer = createAnalyzers(repository.
   for (const item of sources) {
     const pkg = repository.packages.find(candidate => candidate.id === item.port);
     const declared = new Set(dependencyFields.flatMap(field => Object.keys(pkg.manifest[field] ?? {})));
-    const paths = item.shellFiles ?? files(repository.root, item.ownerPath);
+    const paths = item.shellFiles ?? [...files(repository.root, item.ownerPath), ...item.allowed];
     for (const file of paths) {
       if (unsupportedSource.test(file)) { unknown(file, 'Unsupported source language'); continue; }
       if (!sourcePattern.test(file)) continue;
@@ -164,14 +205,15 @@ export function scanImports(repository, { analyzer = createAnalyzers(repository.
       const result = analyzer(readFileSync(inside(repository.root, file), 'utf8'), file, item.port);
       for (const issue of result.forbidden) addIssue(file, issue);
       for (const reason of result.incomplete) unknown(file, reason);
-      for (const { specifier, typeOnly, css } of result.imports) {
-        if (specifier.startsWith('.') || css && !specifier.startsWith('@') && !specifier.startsWith('#') && !specifier.startsWith('/') && !specifier.includes(':')) {
-          const local = specifier.startsWith('.') ? specifier : './' + specifier;
+      for (const dependency of result.imports) {
+        const { specifier, typeOnly } = dependency;
+        const local = localSpecifier(dependency);
+        if (local) {
           try {
             const projected = item.shellFiles && projectedEntrypoints.get(path.posix.normalize(path.posix.join(path.posix.dirname(file), local)));
             if (projected) {
               edges.push({ from: 'package:' + pkg.id, to: projected.unit, fromPort: pkg.id, toPort: pkg.id, type: typeOnly ? 'type' : 'runtime', source: file, specifier });
-            } else if (!resolveLocal(repository.root, file, local, item.ownerPath)
+            } else if (!resolveLocal(repository.root, file, local, item.ownerPath, item.allowed)
               && !(item.shared && local.startsWith('./') && resolveLocal(repository.root, item.shared + '/index.ts', local, item.shared))) {
               unknown(file, 'Unresolved local import: ' + specifier);
             }

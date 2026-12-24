@@ -24,11 +24,10 @@ export interface StudioAdapter {
   configurationRules?: Record<string, StudioFieldRule> | undefined;
   presets?: readonly Preset[] | undefined;
   measurementPreset?: Preset | undefined;
-  studio?: boolean | undefined;
-  /** Keep meaningful authored scenarios in the compact Properties inspector. */
   compactPresets?: boolean;
+  studio?: boolean | undefined;
   /** A real public owner's additional presentation, selected by the shared capability rail. */
-  railPresentation?: { field: string; value: string; id: string; presetLabel: string; purpose: string; previewTitle?: string };
+  railPresentation?: { field: string; value: string; id: string; presetLabel: string; initialValues?: Preset['values']; purpose: string; previewTitle?: string };
   /** Passive specimens do not expose a fictional event feed. */
   previewEvents?: boolean;
   canvas?: 'wide' | undefined;
@@ -92,6 +91,7 @@ export interface StudioMember extends StudioRecipeModel {
   componentRelations?: readonly ComponentRelation[] | null;
 }
 export interface StudioPageModel {
+  compact?: boolean;
   current: StudioMember;
-  family?: { label: string; members: readonly StudioMember[] } | null;
+  family?: { label: string; description?: string; members: readonly StudioMember[] } | null;
 }

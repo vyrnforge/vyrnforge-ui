@@ -1,3 +1,4 @@
+import { loadStudioPage } from '../features/developer-studio/recipe-registry.ts';
 import { useEffect, useState } from 'react';
 import { flushSync } from 'react-dom';
 import type { PageData, RoutePayload } from './page-model.ts';
@@ -151,7 +152,7 @@ export function useDocumentationRoute(initialPage: PageData) {
           document.head.append(link);
           return link;
         });
-        await Promise.all(waits);
+        await Promise.all([...waits, loadStudioPage(next.page.links.studioPage)]);
         if (controller.signal.aborted) {
           if (timedOut) throw new Error('Documentation navigation timed out');
           return;

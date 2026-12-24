@@ -86,7 +86,7 @@ export const avatarPlayground = {
     "appearance": { available: (config: Configuration) => config.mode === 'single', hideWhenUnavailable: true },
     "decorative": { available: (config: Configuration) => config.mode === 'single', hideWhenUnavailable: true },
     "initials": { available: (config: Configuration) => config.mode === 'single' && (config.appearance === 'letter' || (config.appearance === 'image' && config.fallback === 'letter')), hideWhenUnavailable: true },
-    ...studioMediaRules((config: Configuration)=>config.mode==='single'&&config.appearance==='image'),
+    ...studioMediaRules(config=>config.mode==='single'&&config.appearance==='image'),
     "fallback": { available: (config: Configuration) => config.mode === 'single' && config.appearance === 'image', hideWhenUnavailable: true },
     ...Object.fromEntries(['groupName', 'spacing', 'limitMembers', 'additional', 'overflowLabel', 'members'].map(key => [key, { available: (config: Configuration) => config.mode === 'group', hideWhenUnavailable: true }])),
     limit: { available: (config: Configuration) => config.mode === 'group' && Boolean(config.limitMembers), hideWhenUnavailable: true, maxFor: (config: Configuration) => Array.isArray(config.members) ? config.members.length : 0 },

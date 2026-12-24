@@ -63,7 +63,7 @@ it('React documentation uses public text, link, code and pressed controls in aud
     expect(source, file).not.toMatch(/\bh\(\s*['"](?:p|h[1-6]|a|button|code|pre|input|textarea|select|img)['"]\s*,/);
   }
   for (const file of [
-    'product/components/interactive-controls/input/examples/profile-edit/react.tsx',
+    'product/components/fields/input/test/browser/fixtures/profile-edit/react.tsx',
     'product/components/composite-widgets/compound-fields/text-field/examples/form/react.tsx',
   ]) {
     expect(readFileSync(file, 'utf8'), file).not.toMatch(/<(?:p|h[1-6]|a|button|input|textarea|select|div)\b/);
@@ -107,12 +107,17 @@ it('audited guide examples use public components for text, layout and controls',
   const model = compileFrameworkDocumentation('react');
   // Preserve the existing guide-policy scope. The compiler supplies source
   // directly, so this does not require a built site or a browser.
-  const componentIds = ['button', 'toggle-button', 'toggle-group', 'layout',
+  const componentIds = ['button', 'toggle-button', 'toggle-group', 'split-button', 'layout',
     'divider', 'icon', 'image', 'avatar', 'text', 'code', 'kbd'];
   const owners = componentIds.map(id => model.componentCatalog.find(unit => unit.id === id));
   owners.push(model.patternCatalog.find(unit => unit.id === 'button-group'));
   expect(owners.every(Boolean)).toBe(true);
   for (const owner of owners) {
+    if (['button', 'toggle-button', 'toggle-group', 'button-group', 'split-button'].includes(owner.id)) {
+      expect(owner.examples).toEqual([]);
+      expect(owner.studio.configuration.presets).toEqual([]);
+      continue;
+    }
     expect(owner.examples.length, owner.id).toBeGreaterThan(0);
     for (const example of owner.examples) {
       // Native semantic structure and SVG artwork are still intentional.
@@ -171,11 +176,13 @@ it('button and field recipes use typed executable modules', () => {
   const root = 'apps/docs/src/react/features/developer-studio/recipes/';
   const files = readdirSync(root);
   const barrel = readFileSync(root + 'index.ts', 'utf8');
-  for (const [legacy, current] of [['button.mjs','ButtonPlaygrounds.tsx'], ['fields.mjs','FieldPlaygrounds.tsx']]) {
-    expect(files).not.toContain(legacy);
-    expect(files).toContain(current);
-    expect(barrel).toContain("'./" + current + "'");
+  for (const retired of ['button.mjs', 'ButtonPlaygrounds.tsx', 'TogglePlayground.tsx']) {
+    expect(files).not.toContain(retired);
+    expect(barrel).not.toContain(retired);
   }
+  expect(files).not.toContain('fields.mjs');
+  expect(files).toContain('FieldPlaygrounds.tsx');
+  expect(barrel).toContain("'./FieldPlaygrounds.tsx'");
 });
 
 it('identity recipes retire their legacy executable module', () => {

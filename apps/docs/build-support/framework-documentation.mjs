@@ -1,10 +1,11 @@
 import { measurementProfiles } from './measurement-profiles.mjs';
 import { normalizeGalleryPresentation } from './gallery-presentation.mjs';
-import { resolveStudioConfiguration } from './studio-configuration.mjs';
+import { prepareStudioConfiguration, resolveStudioConfiguration } from './studio-configuration.mjs';
+import { readFamilyFields } from './family-fields.mjs';
 import { projectPropertyContractUsage, projectThemePropertyContracts } from './property-contracts.mjs';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { discoverProductGraph, directComponentReferences } from './product-documentation.mjs';
 import { deriveAccessibilityReferences } from './standard-references.mjs';
 
@@ -231,8 +232,20 @@ function measurementStyleSource(root, component, cssPath, fail) {
 
 // Optional, portable presentation annotations. These describe semantic parts and
 // token candidates, not a public slot API or the result of the browser cascade.
+function studioFile(root, owner, filename) {
+  const local = owner.facets.studio && path.join(owner.facets.studio, filename);
+  const legacy = owner.facets.docs && path.join(owner.facets.docs, filename);
+  if (!local) return legacy;
+  const hasLocal = exists(root, local);
+  if (exists(root, legacy) && (hasLocal || exists(root, path.join(owner.facets.studio, 'react.tsx')))) {
+    throw new Error(owner.id + ' must keep Studio metadata at ' + local + '. ' +
+      (hasLocal ? 'Remove the duplicate at ' : 'Move the file from ') + legacy);
+  }
+  return hasLocal ? local : legacy;
+}
+
 function measurementMetadata(root, component) {
-  const sourcePath = component.facets.docs && path.join(component.facets.docs, 'measurements.json');
+  const sourcePath = studioFile(root, component, 'measurements.json');
   if (!exists(root, sourcePath)) return null;
   const authored = readJson(root, sourcePath);
   const fail = message => { throw new Error(component.id + ' measurement: ' + message); };
@@ -298,9 +311,11 @@ function measurementMetadata(root, component) {
   let focusRule = null;
   if (model.focusRule) {
     const { source, selector } = model.focusRule;
-    if (source !== 'web/' + component.unitId + '.css' ||
-        selector !== ':where(' + model.rootSelector.slice(0,-1) + ']:focus-visible)') fail('invalid focus rule reference');
-    const cssPath = path.join(component.facets.root, source);
+    const familyRule = component.componentFamily && source === 'shared/web/accessibility.css' &&
+      /^:where\(\[data-vf-[a-z0-9-]+\]:focus-visible\)$/.test(selector);
+    if (!familyRule && (source !== 'web/' + component.unitId + '.css' ||
+        selector !== ':where(' + model.rootSelector.slice(0,-1) + ']:focus-visible)')) fail('invalid focus rule reference');
+    const cssPath = path.join(familyRule ? component.componentFamily.path : component.facets.root, source);
     if (!exists(root, cssPath)) fail('missing focus rule source');
     const css = readFileSync(path.join(root, cssPath), 'utf8');
     const marker = selector + ' {';
@@ -317,11 +332,16 @@ function measurementMetadata(root, component) {
 // Optional presentation hints for checked-in examples. Default is deliberately
 // restrictive; the renderer owns sandbox policy and sizing, not arbitrary CSS.
 function studioMetadata(root, owner) {
-  const sourcePath = owner.facets.docs && path.join(owner.facets.docs, 'studio.json');
+  const sourcePath = studioFile(root, owner, 'studio.json');
   const authored = exists(root, sourcePath) ? readJson(root, sourcePath) : { schemaVersion: 1 };
   if (authored.schemaVersion !== 1 || Object.keys(authored).some(key => !['schemaVersion', 'exampleFrame', 'configuration', 'themeContracts'].includes(key))) {
     throw new Error('Invalid Studio metadata: ' + owner.id);
   }
+  const familyFile = owner.componentFamily?.path && owner.componentFamily.path + '/studio/fields.json';
+  const configuration = authored.configuration && prepareStudioConfiguration(
+    authored.configuration, familyFile && exists(root, familyFile)
+      ? readFamilyFields(pathToFileURL(path.join(root, familyFile)), owner.id) : {},
+  );
   const frame = authored.exampleFrame ?? {};
   if (!frame || typeof frame !== 'object' || Array.isArray(frame) ||
       Object.keys(frame).some(key => !['forms', 'size'].includes(key)) ||
@@ -330,8 +350,8 @@ function studioMetadata(root, owner) {
     throw new Error('Invalid Studio example frame: ' + owner.id);
   }
   return { schemaVersion: 1, exampleFrame: { forms: frame.forms ?? false, size: frame.size ?? 'regular' },
-    configuration: authored.configuration ? resolveStudioConfiguration(authored.configuration) : null,
-    propertyContracts: projectPropertyContractUsage(authored.configuration),
+    configuration: configuration ? resolveStudioConfiguration(configuration) : null,
+    propertyContracts: projectPropertyContractUsage(configuration),
     themeProperties: projectThemePropertyContracts(authored.themeContracts) };
 }
 
@@ -349,8 +369,12 @@ function normalizeOwner(root, component, framework, graph) {
   const adaptation = frameworkContent(root, component, surface);
   const examples = [...frameworkExamples(root, component, framework), ...referencedFrameworkExamples(root, component, framework)];
   if (new Set(examples.map(example => example.id)).size !== examples.length) throw new Error('Duplicate documentation example: ' + component.id);
+  const studio = studioMetadata(root, component);
+  // Preserve the canonical family landing page on surfaces without a runnable example.
+  const studioGuide = component.facets.studio && studio.configuration &&
+    (framework.id === 'react' || component.componentFamily?.defaultComponent === component.unitId);
   const patternGuide = component.kind === 'pattern' && !Object.keys(component.surfaces).length &&
-    component.documentationAvailable && (framework.id === 'native-web' || examples.length > 0);
+    component.documentationAvailable && (framework.id === 'native-web' || examples.length > 0 || Boolean(studioGuide));
   const cssOnlyGuide = !apiAvailable && Boolean(cssRecipeStyle && shared.content && examples.length);
   const guideOnly = patternGuide || cssOnlyGuide;
   if (!apiAvailable && !guideOnly) return null;
@@ -394,9 +418,9 @@ function normalizeOwner(root, component, framework, graph) {
     accessibility: accessibility.value,
     standardReferences: deriveAccessibilityReferences(accessibility.value),
     measurements: measurementMetadata(root, component),
-    studio: studioMetadata(root, component),
+    studio,
     componentRelations: component.kind === 'component' && apiAvailable ? directComponentReferences(root, graph, component, framework.surface) : [],
-    showcaseAvailable: Boolean(shared.content && (guideOnly || examples.length)),
+    showcaseAvailable: Boolean(shared.content && (guideOnly || examples.length || studioGuide)),
     apiAvailable,
     showcaseRoute: component.kind === 'pattern'
       ? `patterns/${component.unitId}/`
@@ -479,7 +503,24 @@ export function projectRenderedDocumentationCatalog(model, renderedRoutes) {
 }
 
 function compileComponentFamilies(taxonomy, graph, publicCatalog) {
-  const definitions = taxonomy.families ?? [];
+  // Existing cross-owner navigation may also include unmigrated patterns.
+  const definitions = structuredClone(taxonomy.families ?? []);
+  for (const owner of graph.components) {
+    const family = owner.componentFamily;
+    if (!family) continue;
+    const canonical = 'component:' + family.defaultComponent;
+    let group = definitions.find(item => item.canonical === canonical);
+    if (!group) {
+      group = { id: family.id, label: family.name, canonical, members: [] };
+      definitions.push(group);
+    }
+    if (family.description) group.description = family.description;
+    if (!group.members.some(member => member.unit === owner.id)) {
+      const member = { unit: owner.id, purpose: owner.familyPurpose ?? owner.name };
+      if (member.unit === canonical) group.members.unshift(member);
+      else group.members.push(member);
+    }
+  }
   const known = new Set([...graph.components, ...graph.patterns].map(owner => owner.id));
   const available = new Map(publicCatalog.map(owner => [owner.kind + ':' + owner.id, owner]));
   const familyIds = new Set();
@@ -501,7 +542,7 @@ function compileComponentFamilies(taxonomy, graph, publicCatalog) {
       return [{ unit: member.unit, title: owner.title, route, pageKind: owner.showcaseAvailable ? 'showcase' : 'api', purpose: member.purpose }];
     });
     if (members.length < 2 || !members.some(member => member.unit === family.canonical)) return [];
-    return [{ id: family.id, label: family.label, canonical: family.canonical, members }];
+    return [{ id: family.id, label: family.label, ...(family.description && { description: family.description }), canonical: family.canonical, members }];
   });
 }
 
@@ -523,7 +564,7 @@ function compileStudioPages(publicCatalog, families) {
     const family = families.find(entry => entry.canonical === current.unit);
     return {
       schemaVersion: 1, route: current.route, current,
-      family: family ? { id: family.id, label: family.label, members: family.members
+      family: family ? { id: family.id, label: family.label, description: family.description, members: family.members
         .filter(member => member.pageKind === 'showcase')
         .map(member => specimen(owners.get(member.unit), member.purpose)) } : null,
     };

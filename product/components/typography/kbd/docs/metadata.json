@@ -1,0 +1,7 @@
+{
+  "documentation": {
+    "group": "content-disclosure",
+    "category": "content-media",
+    "purpose": "Identify keyboard input or shortcut keys without implementing shortcut registration or activation."
+  }
+}

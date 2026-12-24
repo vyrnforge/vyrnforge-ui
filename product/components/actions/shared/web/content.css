@@ -1,0 +1,63 @@
+@layer vyrnforge.components {
+  /* Leading and trailing regions */
+  :where([data-vf-action] > [data-vf-action-leading], [data-vf-action] > [data-vf-action-trailing]) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+  }
+
+  /* Leading content wrapper */
+  :where([data-vf-action] > [data-vf-action-leading] > [data-vf-action-leading-content]) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Main content region */
+  :where([data-vf-action] > [data-vf-action-content]) {
+    min-inline-size: 0;
+    max-inline-size: 100%;
+
+    white-space: inherit;
+    overflow-wrap: inherit;
+    text-align: inherit;
+
+    unicode-bidi: isolate;
+  }
+
+  /* Recognized action icons */
+  :where(
+    [data-vf-action] > [data-vf-icon],
+    [data-vf-action] > [data-vf-action-content] > [data-vf-icon],
+    [data-vf-action] > [data-vf-action-leading] > [data-vf-icon],
+    [data-vf-action] > [data-vf-action-leading] > [data-vf-action-leading-content] > [data-vf-icon],
+    [data-vf-action] > [data-vf-action-trailing] > [data-vf-icon]
+  ) {
+    --_vf-icon-size: var(--_vf-action-icon-size);
+
+    inline-size: var(--_vf-action-icon-size);
+    block-size: var(--_vf-action-icon-size);
+
+    flex: none;
+  }
+
+  /* Icon-only content alignment */
+  :where([data-vf-action][data-vf-icon-only] > [data-vf-action-content]) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+  }
+
+  /* Empty content regions */
+  :where(
+    [data-vf-action] > [data-vf-action-leading]:empty,
+    [data-vf-action] > [data-vf-action-content]:empty,
+    [data-vf-action] > [data-vf-action-trailing]:empty,
+    [data-vf-action]
+      > [data-vf-action-leading]:has(> [data-vf-action-leading-content]:empty):not(:has(> [data-vf-icon]))
+  ) {
+    display: none;
+  }
+}

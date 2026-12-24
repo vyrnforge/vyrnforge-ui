@@ -15,18 +15,18 @@ import { OverlayUtility } from '../utilities/overlay/OverlayUtility.tsx';
 import { MotionUtility } from '../utilities/motion/MotionUtility.tsx';
 import { StudioPage } from '../developer-studio/StudioPage.tsx';
 import { typographyApi, selectionApi, toggleGroupApi, toggleApi, iconApi, listApi, productApiGuide, chipApi, badgeApi, avatarApi, imageApi, dividerApi, layoutApi, buttonApi } from './ApiGuides.tsx';
-import { buttonUsageGuide, buttonGroupUsage, toggleUsage, selectionGuide, appShellUsage, productUsageGuide, chipUsage, renderGalleryGuide } from './UsageGuides.tsx';
+import { buttonUsageGuide, buttonGroupUsage, toggleUsage, selectionGuide, appShellUsage, productUsageGuide, chipUsage, renderGalleryGuide, typographyUsage } from './UsageGuides.tsx';
 import { required } from './reference-model.ts';
 import type { DocsLinks, PageData } from '../../app/page-model.ts';
 
-function IconLibrary({links}:{links:DocsLinks}) {
+function IconLibrary({ links, entries }: { links: DocsLinks; entries: NonNullable<PageData['iconEntries']> }) {
   return <Flow as="article" gap="lg" className="vf-docs-article vf-docs-icon-library" data-vf-docs-react-icon-library="">
     <header className="vf-docs-component-header">
       <Text as="p" className="vf-docs-eyebrow" variant="overline">React · Icon Library</Text>
       <Text as="h1" variant="heading-lg">VyrnForge Icons</Text>
       <Text as="p" className="vf-docs-lede">Explore every implemented first-party icon in the optional VyrnForge catalog, inspect its actual artwork variants, and copy reusable React code.</Text>
     </header>
-    <IconExplorer/>
+    <IconExplorer entries={entries} />
     <Flow as="section" gap="sm" aria-labelledby="react-icon-library-resources">
       <Text as="h2" variant="heading-md" id="react-icon-library-resources">Usage and public API</Text>
       <Text as="p">Icons render artwork and do not handle clicks, focus or keyboard actions. Use the Icon usage guide for custom SVG definitions, standalone accessible labels, and icon-only controls.</Text>
@@ -69,7 +69,8 @@ export function ReferenceContent({page}:{page:PageData}) {
     case 'toggle-api':return toggleApi(toggle,links);
     case 'toggle-group':return toggleUsage(toggleGroup,links,true);
     case 'toggle-group-api':return toggleGroupApi(required(toggleGroup,'ToggleGroup API'),links);
-    case 'icon-library':return <IconLibrary links={links}/>;
+    case 'icon':return productUsageGuide(required(icon,'Icon guide'),links);
+    case 'icon-library':return <IconLibrary links={links} entries={required(page.iconEntries, 'Icon catalog')} />;
     case 'icon-api':return iconApi(icon,links);
     case 'divider-api':return dividerApi(divider,links);
     case 'list-api':return listApi(list,links);
@@ -84,6 +85,7 @@ export function ReferenceContent({page}:{page:PageData}) {
     case 'badge-api':return badgeApi(badge,links);
     case 'avatar-api':return avatarApi(avatar,links);
     case 'image-api':return imageApi(image,links);
+    case 'typography':return typographyUsage(required(typography,'Typography guide'),links);
     case 'typography-api':return typographyApi(typography,links);
     case 'layout-api':return layoutApi(required(layout,'Layout API'),links);
     case 'api':return buttonApi(required(button,'Button API'),links);

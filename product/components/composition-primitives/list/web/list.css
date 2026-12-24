@@ -116,7 +116,15 @@
     min-inline-size: 0;
   }
 
-  :where([data-vf-list-item-trailing]) {
+  /* Let decorative icons align with the row without an inline baseline gap. */
+  :where([data-vf-list-item-leading], [data-vf-list-item-trailing]) > :where(svg:only-child) {
+    display: block;
+    max-inline-size: 100%;
+  }
+  :where([data-vf-list-item]:focus-within) {
+    scroll-margin-block: var(--vf-space-xs);
+  }
+  :where([data-vf-list-item-leading], [data-vf-list-item-trailing]) {
     max-inline-size: 100%;
     overflow-wrap: anywhere;
   }

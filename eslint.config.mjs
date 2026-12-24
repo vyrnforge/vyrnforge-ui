@@ -90,7 +90,7 @@ export default defineConfig(
     }
   },
   {
-    files: ['apps/docs/src/**/*.{ts,tsx}'],
+    files: ['apps/docs/src/**/*.{ts,tsx}', 'product/**/studio/**/*.{ts,tsx}', 'tooling/studio/**/*.{ts,tsx}'],
     extends: [tseslint.configs.recommended],
     rules: {
       '@typescript-eslint/consistent-type-imports': ['error', { prefer: 'type-imports' }],

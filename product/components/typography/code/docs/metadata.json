@@ -1,0 +1,7 @@
+{
+  "documentation": {
+    "group": "content-disclosure",
+    "category": "content-media",
+    "purpose": "Display read-only computer-readable inline text or whitespace-preserving code excerpts."
+  }
+}

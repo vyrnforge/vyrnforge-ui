@@ -1,0 +1,13 @@
+{
+  "id": "toggle-button/basic",
+  "title": "Toggle bold formatting",
+  "description": "Toggle bold formatting on the sample report text.",
+  "defaultFramework": "native-web",
+  "frameworks": {
+    "native-web": {
+      "label": "Native Web",
+      "language": "html",
+      "source": "native-web.html"
+    }
+  }
+}

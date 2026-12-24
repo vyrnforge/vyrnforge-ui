@@ -849,7 +849,7 @@ function renderComponent(page) {
   const insightsId = insights ? uniqueId('Component insights') : null;
   const toc = [
     { id: setupId, label: 'Native Web setup' },
-    { id: usageId, label: 'Usage preview' },
+    ...(featuredExample ? [{ id: usageId, label: 'Usage preview' }] : []),
     ...sectionModels.map((section) => ({ id: section.id, label: section.heading })),
     ...framework.toc,
     ...(examplesId ? [{ id: examplesId, label: 'More examples' }] : []),
@@ -893,13 +893,13 @@ function renderComponent(page) {
           <p>Load the public stylesheet and author the appropriate native semantics/composition directly.</p>
           <pre data-vf-code-block tabindex="0"><code class="language-css">@import &quot;${escapeHtml(page.styleSpecifier)}&quot;;</code></pre>
         </section>
-        <section aria-labelledby="${escapeHtml(usageId)}">
+        ${featuredExample ? `<section aria-labelledby="${escapeHtml(usageId)}">
           <div class="vf-docs-section-heading" data-vf-flow data-vf-flow-direction="inline" data-vf-flow-wrap="wrap" data-vf-flow-gap="lg" data-vf-flow-align="end" data-vf-flow-justify="space-between">
             <div><p data-vf-text data-vf-text-variant="overline" class="vf-docs-eyebrow">Executable Native HTML</p><h2 id="${escapeHtml(usageId)}">Usage preview</h2></div>
             <p>This example comes from the checked-in product unit and renders with public VyrnForge Web CSS.</p>
           </div>
           <div class="vf-docs-examples" data-vf-flow data-vf-flow-direction="block" data-vf-flow-gap="xl">${renderExample(featuredExample)}</div>
-        </section>
+        </section>` : ''}
         ${sections}
         ${framework.markup}
         ${examplesId ? `<section aria-labelledby="${escapeHtml(examplesId)}">

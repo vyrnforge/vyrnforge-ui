@@ -30,6 +30,11 @@
       "types": "./dist/foundations/icon/index.d.ts",
       "import": "./dist/foundations/icon/index.js",
       "default": "./dist/foundations/icon/index.js"
+    },
+    "./typography": {
+      "types": "./dist/foundations/typography/index.d.ts",
+      "import": "./dist/foundations/typography/index.js",
+      "default": "./dist/foundations/typography/index.js"
     }
   },
   "scripts": {

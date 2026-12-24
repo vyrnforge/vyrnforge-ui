@@ -4,10 +4,10 @@ const entry = (category, kind, purpose, configuration, profile, tokens = []) =>
   Object.freeze({ category, kind, purpose, configuration, ...(profile ? { profile } : {}), tokens: Object.freeze(tokens) });
 
 const contracts = Object.freeze({
-  'appearance.readable-text-tone': entry('appearance', 'component', 'Shared readable semantic foreground roles and omitted/inherited Text color; primary/accent and secondary/muted are aliases. On-accent foreground requires an accent surface; not Badge or Chip surface severity.', 'instance', 'readable-text-tone'),
+  'appearance.readable-text-tone': entry('appearance', 'component', 'Shared readable semantic foreground roles and the default theme text color; primary/accent and secondary/muted are aliases. On-accent foreground requires an accent surface; not Badge or Chip surface severity.', 'instance', 'readable-text-tone'),
   'appearance.artwork-text-tone': entry('appearance', 'component', 'Same readable semantic foreground roles for monochrome Icon artwork; retain accent-colored specimen default. Primary/accent and secondary/muted are public aliases, not extra colors.', 'instance', 'artwork-text-tone'),
   'typography.text-role': entry('typography', 'component', 'Shared public TextVariant vocabulary; Text has a body-md default independent of its semantic HTML element.', 'instance', 'typography-role'),
-  'typography.optional-text-role': entry('typography', 'component', 'Shared TextVariant vocabulary on inline Code; default omits the optional property and preserves native code typography. Not a CodeBlock property.', 'instance', 'typography-role-optional'),
+  'typography.optional-text-role': entry('typography', 'component', 'Inline Code and Kbd accept a shared typography role. Omitting it preserves each native style. CodeBlock uses preformatted text.', 'instance', 'typography-role-optional'),
   'geometry.compact-chip-size': entry('geometry', 'component', 'Compact Chip footprint and removal affordance; existing fixed nominal default, not an inherited ordinary control height.', 'instance', 'control-size'),
   'geometry.identity-size': entry('geometry', 'component', 'Avatar identity footprint with applicable group default; not global control sizing.', 'instance', 'control-size'),
   'geometry.switch-size': entry('geometry', 'component', 'Switch nominal selection drives independent track, thumb and interaction target; existing Studio fixed selection, runtime scoped omission remains separate.', 'scoped', 'control-size'),
@@ -48,6 +48,7 @@ const contracts = Object.freeze({
   'geometry.navigation-size': entry('geometry', 'component', 'SideNav nominal destination geometry; Studio retains explicit medium selection, not an ordinary action prop.', 'instance', 'control-size'),
   'media.icon-size': entry('media', 'component', 'Nominal icon artwork size used by Icon and Rating artwork; interaction target remains independently owned.', 'instance', 'control-size'),
   'geometry.tabs-size': entry('geometry', 'component', 'Tabs list painted tab geometry via the documented data-vf-tabs-size marker; omission uses the existing component default.', 'instance', 'control-size-default'),
+  'geometry.fab-size': entry('geometry', 'component', 'Floating action diameter or extended height, medium by default.', 'instance', 'fab-size'),
   'geometry.tooltip-size': entry('geometry', 'component', 'Tooltip content padding and typography, independent of trigger size.', 'instance', 'control-size'),
   'geometry.badge-size': entry('geometry', 'component', 'Badge count/dot footprint with existing medium default, independent of target geometry.', 'instance', 'control-size'),
   'geometry.list-size': entry('geometry', 'component', 'List row/content sizing, with existing medium default.', 'instance', 'control-size'),
@@ -95,7 +96,6 @@ const contracts = Object.freeze({
   'typography.control': entry('typography', 'token', 'Control type family, size and weight roles.', 'theme', null, ['--vf-control-font-family', '--vf-control-font-size', '--vf-control-font-weight']),
   'typography.editor-content': entry('typography', 'token', 'Shared editor value and placeholder typography roles.', 'theme', null, ['--vf-editor-value-font', '--vf-editor-placeholder-font', '--vf-editor-value-letter-spacing', '--vf-editor-placeholder-letter-spacing']),
   'typography.editor-alignment': entry('typography', 'component', 'Logical alignment of editable content.', 'instance', 'field-text-align'),
-  'appearance.action-variant': entry('appearance', 'component', 'Action emphasis using the existing primary, secondary and ghost vocabulary.', 'instance', 'action-variant'),
   'appearance.group-action-variant': entry('appearance', 'component', 'Group-owned action emphasis for ordinary Button members only; retain the secondary default and distinct ToggleButton pressed-state presentation.', 'instance', 'group-action-variant'),
   'appearance.editor-variant': entry('appearance', 'component', 'Composed editor appearance, not an action emphasis.', 'instance', 'field-variant'),
   'appearance.native-editor-variant': entry('appearance', 'component', 'Native editor appearance including the existing unstyled option.', 'instance', 'native-field-appearance'),
@@ -150,7 +150,6 @@ const contracts = Object.freeze({
   'layout.badge-anchor-origin': entry('layout', 'component', 'Badge anchorOrigin expressed as vertical and logical horizontal components, not popup or Float placement.', 'instance', 'indicator-placement'),
   'media.image-source-example': entry('media', 'preview', 'Select an authored sample or custom Image URL; actual src and native responsive attributes remain independent.', 'preview', 'image-source'),
   'media.image-aspect-ratio': entry('media', 'native', 'Native CSS aspect-ratio on an Image; natural omits the style override and is not a CSS value.', 'instance', 'image-ratio'),
-  'appearance.fab-tone': entry('appearance', 'component', 'FAB-specific semantic tone with accent default and six supported public values.', 'instance', 'fab-tone'),
   'appearance.fab-variant': entry('appearance', 'component', 'FAB action emphasis supports primary and secondary, not ordinary Button ghost.', 'instance', 'fab-variant'),
   'layout.fab-placement-example': entry('layout', 'preview', 'Choose inline FAB or a real Float wrapper with logical corner placement; not a FAB placement prop.', 'preview', 'fab-placement'),
   'forms.placeholder': entry('forms', 'native', 'Placeholder content, not a substitute for an accessible label.', 'instance', 'field-placeholder'),

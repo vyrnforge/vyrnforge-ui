@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "configuration": {
+    "sections": [
+      {
+        "label": "Content",
+        "fields": [
+          {
+            "kind": "choice",
+            "key": "presentation",
+            "label": "Presentation",
+            "default": "inline",
+            "options": [
+              {
+                "value": "inline",
+                "label": "Inline"
+              },
+              {
+                "value": "block",
+                "label": "Block"
+              }
+            ]
+          },
+          {
+            "kind": "text",
+            "key": "label",
+            "label": "Code",
+            "default": "npm run build"
+          }
+        ]
+      },
+      {
+        "label": "Appearance",
+        "fields": [
+          {
+            "contract": "typography.optional-text-role"
+          }
+        ]
+      }
+    ],
+    "presets": [
+      {
+        "label": "Inline command",
+        "values": {
+          "presentation": "inline"
+        }
+      },
+      {
+        "label": "Code block",
+        "values": {
+          "presentation": "block"
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,32 @@
+@layer vyrnforge.reset, vyrnforge.tokens, vyrnforge.themes, vyrnforge.foundation, vyrnforge.components;
+
+@import "@vyrnforge/web/styles/typography.css";
+
+@layer vyrnforge.components {
+  :where([data-vf-kbd]) {
+    background: var(--vf-color-surface);
+    border: 1px solid var(--vf-color-border-strong);
+    border-block-end-width: 2px;
+    border-radius: 0.25rem;
+    font-family: var(--vf-font-family-mono);
+    box-sizing: border-box;
+    min-inline-size: min(100%, 1.65em);
+    max-inline-size: 100%;
+    overflow-wrap: anywhere;
+    padding-block: 0.05em;
+    padding-inline: 0.4em;
+    text-align: center;
+  }
+
+  :where([data-vf-kbd]:not([hidden])) {
+    display: inline-block;
+  }
+
+  :where([data-vf-kbd]:not([data-vf-text], [data-vf-typography])) {
+    font-size: 0.875em;
+  }
+
+  @media (forced-colors: active) {
+    :where([data-vf-kbd]) { border-color: CanvasText; }
+  }
+}

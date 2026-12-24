@@ -4,7 +4,7 @@ export const errorCircleIcon = /* @__PURE__ */ catalogIcon(
   'error-circle',
   [
   "M12 8v5",
-  "M12 16h.01",
+  { x: 12, y: 16 },
   "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Z"
 ],
   [

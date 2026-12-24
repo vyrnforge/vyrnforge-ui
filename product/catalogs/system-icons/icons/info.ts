@@ -4,7 +4,7 @@ export const infoIcon = /* @__PURE__ */ catalogIcon(
   'info',
   [
   "M12 11v6",
-  "M12 7h.01",
+  { x: 12, y: 7 },
   "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Z"
 ],
   [

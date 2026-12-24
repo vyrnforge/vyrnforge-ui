@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { expectNoAxeViolations } from '../../../../../../tooling/testing/accessibility.mjs';
+import { expectHiddenAndRestored, expectNoAxeViolations } from '../../../../../../tooling/testing/accessibility.mjs';
 
 const port = process.env.VF_COMPONENT_PORT || 'web';
 
@@ -10,6 +10,7 @@ test('Icon exposes one semantic contract across ports', async ({ page }) => {
   const meaningful = page.locator('#meaningful').locator('[data-vf-icon]').or(page.locator('#meaningful[data-vf-icon]'));
 
   await expect(custom).toHaveAttribute('data-vf-icon-name', 'custom-diamond');
+  await expectHiddenAndRestored(custom);
   await expect(custom).toHaveAttribute('aria-hidden', 'true');
   await expect(custom).not.toHaveAttribute('tabindex');
   await expect(custom).not.toHaveAttribute('role');

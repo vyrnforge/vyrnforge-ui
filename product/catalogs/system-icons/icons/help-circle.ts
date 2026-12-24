@@ -4,7 +4,7 @@ export const helpCircleIcon = /* @__PURE__ */ catalogIcon(
   'help-circle',
   [
   "M9.8 9a2.4 2.4 0 1 1 3.5 2.1c-.9.5-1.3 1-1.3 1.9",
-  "M12 17h.01",
+  { x: 12, y: 17 },
   "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Z"
 ],
   [

@@ -1,0 +1,167 @@
+{
+  "schemaVersion": 1,
+  "configuration": {
+    "sections": [
+      {
+        "label": "Content",
+        "fields": [
+          {
+            "kind": "text",
+            "key": "label",
+            "label": "Content",
+            "default": "Readable content"
+          }
+        ]
+      },
+      {
+        "label": "Appearance",
+        "fields": [
+          {
+            "contract": "typography.text-role"
+          },
+          {
+            "contract": "appearance.readable-text-tone"
+          }
+        ]
+      },
+      {
+        "label": "Semantics",
+        "fields": [
+          {
+            "kind": "choice",
+            "key": "as",
+            "label": "Semantic element",
+            "default": "p",
+            "options": [
+              {
+                "value": "p",
+                "label": "Paragraph"
+              },
+              {
+                "value": "span",
+                "label": "Inline text"
+              },
+              {
+                "value": "div",
+                "label": "Generic block"
+              },
+              {
+                "value": "h1",
+                "label": "Level 1 heading"
+              },
+              {
+                "value": "h2",
+                "label": "Level 2 heading"
+              },
+              {
+                "value": "h3",
+                "label": "Level 3 heading"
+              },
+              {
+                "value": "h4",
+                "label": "Level 4 heading"
+              },
+              {
+                "value": "h5",
+                "label": "Level 5 heading"
+              },
+              {
+                "value": "h6",
+                "label": "Level 6 heading"
+              },
+              {
+                "value": "strong",
+                "label": "Strong importance"
+              },
+              {
+                "value": "em",
+                "label": "Emphasis"
+              },
+              {
+                "value": "small",
+                "label": "Side comment"
+              },
+              {
+                "value": "mark",
+                "label": "Highlighted text"
+              },
+              {
+                "value": "blockquote",
+                "label": "Quotation"
+              },
+              {
+                "value": "q",
+                "label": "Inline quotation"
+              },
+              {
+                "value": "cite",
+                "label": "Citation"
+              },
+              {
+                "value": "abbr",
+                "label": "Abbreviation"
+              },
+              {
+                "value": "sub",
+                "label": "Subscript"
+              },
+              {
+                "value": "sup",
+                "label": "Superscript"
+              },
+              {
+                "value": "del",
+                "label": "Deleted text"
+              },
+              {
+                "value": "ins",
+                "label": "Inserted text"
+              },
+              {
+                "value": "time",
+                "label": "Time"
+              },
+              {
+                "value": "figcaption",
+                "label": "Figure caption"
+              }
+            ],
+            "description": "Choose document meaning independently of its visual style.",
+            "editor": "select"
+          },
+          {
+            "kind": "text",
+            "key": "abbreviationTitle",
+            "label": "Abbreviation expansion",
+            "default": "",
+            "description": "Optional native title explaining the abbreviation."
+          },
+          {
+            "kind": "text",
+            "key": "dateTime",
+            "label": "Machine-readable date or time",
+            "default": "2026-01-01",
+            "description": "Native time datetime value; use an HTML-compatible date, time or duration."
+          }
+        ]
+      }
+    ],
+    "presets": [
+      {
+        "label": "Heading",
+        "values": {
+          "as": "h2",
+          "variant": "heading-lg"
+        }
+      },
+      {
+        "label": "Caption",
+        "values": {
+          "as": "span",
+          "variant": "caption",
+          "tone": "muted"
+        }
+      }
+    ]
+  }
+}

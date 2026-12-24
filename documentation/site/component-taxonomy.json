@@ -48,10 +48,6 @@
       "canonical": "component:button",
       "members": [
         {
-          "unit": "component:button",
-          "purpose": "Immediate actions, icon-only actions, loading and floating actions."
-        },
-        {
           "unit": "component:toggle-button",
           "purpose": "Independent commands with a persistent pressed state."
         },
@@ -116,10 +112,6 @@
       "label": "Input and field family",
       "canonical": "component:input",
       "members": [
-        {
-          "unit": "component:input",
-          "purpose": "Edit a single native value with the appropriate input type."
-        },
         {
           "unit": "component:textarea",
           "purpose": "Edit multiline text using native textarea semantics."
@@ -408,35 +400,12 @@
       "canonical": "component:image",
       "members": [
         {
-          "unit": "component:image",
-          "purpose": "Render ordinary responsive native imagery with meaningful or decorative alternative text."
-        },
-        {
           "unit": "component:avatar",
           "purpose": "Represent an identity through image, initials or icon; group identities without implementing profile interaction."
         },
         {
           "unit": "component:icon",
           "purpose": "Render reusable SVG artwork with shared appearance; interaction belongs to the owning control."
-        }
-      ]
-    },
-    {
-      "id": "typography",
-      "label": "Typography family",
-      "canonical": "component:text",
-      "members": [
-        {
-          "unit": "component:text",
-          "purpose": "Apply shared visual type roles while preserving the meaning of the authored HTML host."
-        },
-        {
-          "unit": "component:code",
-          "purpose": "Display read-only computer-readable inline text or whitespace-preserving code excerpts."
-        },
-        {
-          "unit": "component:kbd",
-          "purpose": "Identify keyboard input or shortcut keys without implementing shortcut registration or activation."
         }
       ]
     }
