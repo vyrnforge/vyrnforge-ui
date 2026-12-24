@@ -6,13 +6,30 @@ Use ToggleGroup for a named group of related pressed commands, such as coordinat
 
 Use single selection when at most one command can be pressed. Pressing the selected item again clears the choice. This is a toggle group, not a radio group. Use visible labels for choices such as Day, Week and Month. Clearing a choice may restore the application's unfiltered view. Familiar alignment and view commands can use named icons.
 
+## React attributes
+
+`ToggleGroupRoot` always exposes `role="group"`. Name the group with
+`aria-label` or `aria-labelledby`. Each `ToggleGroupItem` is a non-submit
+button. The group derives `aria-pressed` from the item's unique nonempty
+value. Use `defaultValue` for uncontrolled selection or `value` with
+`onValueChange` for controlled selection.
+
+The default `type="single"` takes a string and uses `""` for no selection.
+With `type="multiple"`, pass a string array. The callback receives the same
+shape as the value. When switching modes, convert the selection in the
+application and pass the matching props together.
+
+Passing `role` on the root or `type` and `aria-pressed` on an item is
+deprecated. Existing callers remain type-compatible. These overrides have
+no effect. Keep form submission on a separate button.
+
 ## Multiple selection
 
 Use multiple selection for independent choices within one named group, such as a shared array of team filters. Toggling an item changes only that item's membership in the selected values. Use recognizable icons for compact controls and visible text when the meaning depends on a label. For independent formatting commands that only need visual grouping, compose ToggleButtons using the Button Group pattern instead.
 
 ## Icon-only choices
 
-For familiar view commands, use square icon-only items and give each a stable accessible name. The root also needs a name that describes the group's purpose.
+For familiar view commands, place an Icon inside each item, set `data-vf-icon-only` and give the item a stable accessible name. The root also needs a name that describes the group's purpose.
 
 ## Required selection
 

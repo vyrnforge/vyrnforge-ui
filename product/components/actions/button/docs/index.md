@@ -117,18 +117,13 @@ error handling and operation feedback.
 
 ## Group participation
 
-Button can participate in an Action Family group.
+The React Button Group pattern lays out independent controls using Flow.
+Pass appearance, size and disabled state to each control. Layout alone
+provides no shared state. A disabled fieldset still applies native form rules.
 
-Explicit child appearance overrides inherited group appearance.
-Component defaults apply after inheritance has been resolved.
-
-Disabled state is cumulative. A child cannot override a
-disabled ancestor group.
-
-Loading, content, width, elevation and native button type
-remain individual action responsibilities.
-
-Button does not own group layout or selection state.
+Where an adapter supplies group defaults, explicit child appearance takes
+precedence. A child cannot override a disabled ancestor group. Loading,
+content, width, elevation and native type belong to each action.
 
 ## Native forms
 
@@ -224,6 +219,11 @@ activation and form submission. Inspect shows the rendered dimensions.
 Use the existing Fab export for a prominent, separate command. Provide
 an accessible name for icon-only actions. Floating placement is optional.
 Studio offers small, medium and large FAB sizes. The default is medium.
+
+Omit `elevation` on React `Fab` to use the floating shadow and its pressed
+state. Set `elevation="none"` to remove the shadow or choose `low`, `medium`
+or `high` for an explicit level. Disabled and forced-color states suppress
+the shadow. The Studio Default option omits the prop in copied JSX.
 
 ## Compatibility
 

@@ -1,0 +1,12 @@
+{
+  "id": "textarea/basic",
+  "title": "Native multiline textarea",
+  "description": "A labeled textarea that preserves native multiline and form semantics.",
+  "defaultFramework": "native-web",
+  "frameworks": {
+    "native-web": { "label": "Native Web", "language": "html", "source": "native-web.html" },
+    "angular": { "label": "Angular", "language": "ts", "source": "angular.ts" },
+    "vue": { "label": "Vue", "language": "ts", "source": "vue.ts" },
+    "elements": { "label": "Custom Elements app", "language": "ts", "source": "elements.ts" }
+  }
+}

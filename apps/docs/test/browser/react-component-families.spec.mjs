@@ -47,6 +47,12 @@ test('Button family Studio switches actual component and composition recipes', a
   await fabType.selectOption('button');
   await expect(formValue).toHaveCount(0);
   await expect(studio.getByRole('radiogroup', { name: 'FAB shape' })).toBeVisible();
+  const fabUsage = studio.getByRole('region', { name: 'Generated React usage' });
+  await expect(fabUsage).not.toContainText('elevation=');
+  await studio.getByRole('button', { name: /^Elevation/ }).click();
+  await page.getByRole('listbox', { name: 'Elevation' }).getByRole('option', { name: 'None', exact: true }).click();
+  await expect(fabUsage).toContainText('elevation="none"');
+  await expect(studio.locator('[data-vf-fab]')).toHaveCSS('box-shadow', 'none');
   await expect(studio.getByRole('combobox', { name: 'Property group' })).toHaveCount(0);
   await expect(studio.getByRole('textbox', { name: 'Placement offset' })).toBeVisible();
   await studio.getByRole('button', { name: 'Reset playground' }).click();
@@ -885,7 +891,8 @@ test('Typography family keeps preview and generated usage synchronized across Te
   await tone.click();
   await page.getByRole('listbox',{name:'Tone',exact:true}).getByRole('option',{name:'On accent',exact:true}).click();
   await expect(preview.locator('figcaption')).toHaveAttribute('style',/background-color:/);
-  await expect(textSource).toContainText('colors.accent');
+  await expect(textSource).toContainText('var(--vf-color-accent-background)');
+  await expect(textSource).not.toContainText("from '@vyrnforge/react';");
   await semantics.click();
   await chooseDistantStudioOption(page, page.getByRole('listbox', { name: 'Semantic element', exact: true }).getByRole('option', { name: 'Time', exact: true }));
   await properties.getByRole('textbox',{name:'Machine-readable date or time'}).fill('2026-12-15');
@@ -976,6 +983,9 @@ test('Media family preserves native image semantics and actual Avatar fallback',
   await expect(properties.getByRole('textbox',{name:'Alternative text'})).toHaveCount(0);
   await properties.getByRole('radio',{name:'Square (1:1)',exact:true}).check();
   await expect(preview.locator('img')).toHaveCSS('aspect-ratio','1 / 1');
+  await expect(preview.locator('img')).not.toHaveAttribute('height');
+  await expect(source).not.toContainText(/height=\{\d+\}/);
+  await expect(source).toContainText('alt=""');
   await expect.poll(async()=>{const r=await preview.locator('img').boundingBox();return Math.abs(r.width-r.height);}).toBeLessThanOrEqual(2);
   await properties.getByRole('radio',{name:'Contain',exact:true}).check();
   await expect(preview.locator('img')).toHaveCSS('object-fit','contain');

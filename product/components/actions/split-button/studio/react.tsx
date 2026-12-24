@@ -6,12 +6,11 @@ import {
   content,
   markup,
   iconImports,
-  nativeActionForm,
-  nativeActionSource,
   type Configuration,
   type PreviewProps,
   type CollectionItem,
 } from '../../../../../tooling/studio/authoring.tsx';
+import { nativeActionForm, nativeActionSource } from '../../studio/native-action-form.tsx';
 import { useState, type ComponentProps } from 'react';
 import { Flow } from '@vyrnforge/react/layout';
 import { Text } from '@vyrnforge/react/text';

@@ -64,6 +64,7 @@ export function files(root, relative) {
 function readUnits(root) {
   const units = [];
   const keys = new Set();
+  const families = new Map();
   for (const [folder, definition] of Object.entries(kinds)) {
     function visit(relative, family) {
       const familyPath = relative + '/family.json';
@@ -73,6 +74,10 @@ function readUnits(root) {
             id(data.id) !== relative.split('/').at(-1) || typeof data.name !== 'string' || !data.name.trim() ||
             !id(data.defaultComponent, 'family default component') ||
             existsSync(inside(root, relative + '/' + definition.file))) throw new Error('Invalid family: ' + relative);
+        if (families.has(data.id)) {
+          throw new Error('Duplicate family ID ' + data.id + ': ' + families.get(data.id) + ' and ' + relative);
+        }
+        families.set(data.id, relative);
         family = { ...data, path: relative };
       }
       const manifestPath = relative + '/' + definition.file;
@@ -90,6 +95,7 @@ function readUnits(root) {
         units.push({ id: key, unitId, kind: definition.kind, path: relative, manifest, ...(family && { family }) });
         // A unit is an ownership boundary, not another grouping directory.
         for (const file of files(root, relative)) {
+          if (file.endsWith('/family.json')) throw new Error('Nested family inside ' + key + ': ' + file);
           if (file !== manifestPath && Object.values(kinds).some(type => file.endsWith('/' + type.file))) {
             throw new Error('Nested product owner: ' + file);
           }
@@ -116,22 +122,6 @@ function readUnits(root) {
     visit('product/' + folder);
   }
   return units.sort((a, b) => a.id.localeCompare(b.id));
-}
-
-// Only component-local runtime helpers and the current port cross this boundary.
-export function familySources(root, unit, port) {
-  if (!unit.family) return [];
-  // A port can use family hooks directly without an owner-local shared directory.
-  if (!existsSync(inside(root, unit.path + '/shared'))) {
-    const importsFamily = files(root, unit.path + '/' + port).some(file =>
-      /\.tsx?$/.test(file) && readFileSync(inside(root, file), 'utf8').includes('../../shared/'));
-    if (!importsFamily) return [];
-  }
-  const folders = port === 'web' ? ['web', 'tokens'] : ['contracts', 'behaviors', port];
-  const directories = folders.map(folder => unit.family.path + '/shared/' + folder);
-  if (port !== 'web') directories.push(unit.path + '/shared');
-  return directories.flatMap(folder => files(root, folder))
-    .filter(file => !/\.(test|spec)\./.test(file) && (port === 'web' ? file.endsWith('.css') : /\.tsx?$/.test(file)));
 }
 
 export function discover(root = defaultRoot) {

@@ -65,6 +65,25 @@ describe('React documentation compiler preflight', () => {
     expect(button.sharedContent.sections.some(section => section.heading === 'Developer Studio')).toBe(true);
   });
 
+  it('uses one guide and Studio per migrated component without framework-local docs', () => {
+    const model = documentationModel('react');
+    for (const id of ['button', 'toggle-button', 'toggle-group', 'split-button', 'text', 'code', 'kbd', 'image', 'icon', 'input', 'textarea']) {
+      const owner = model.componentCatalog.find(unit => unit.id === id);
+      expect(owner, id).toMatchObject({
+        sharedSourcePath: expect.stringContaining('/' + id + '/docs/index.md'),
+        frameworkSourcePath: null, frameworkContent: null, gallery: null,
+        showcaseRoute: 'components/' + id + '/', showcaseAvailable: true, apiAvailable: true,
+      });
+      expect(owner.studio.configuration, id).toBeTruthy();
+    }
+  });
+
+  it('loads Image measurements from the same owner as the interactive recipe', () => {
+    const image = documentationModel('react').componentCatalog.find(owner => owner.id === 'image');
+    expect(image.measurements.sourcePath.replaceAll('\\', '/')).toMatch(/image\/studio\/measurements\.json$/);
+    expect(image.measurements.rootSelector).toBe('[data-vf-image]');
+  });
+
   it('discovers Button Studio without standalone example routes', () => {
     const button = documentationModel('react').componentCatalog.find(owner => owner.id === 'button');
     expect(button.examples).toEqual([]);
@@ -237,7 +256,6 @@ describe('React Typography uses Native Web contracts for Text, Code and Kbd', ()
       expect(product).toBeDefined();
       expect(product.publicEntrypoints).toContain(`@vyrnforge/react/${id}`);
       expect(product.sharedContent).toEqual(baseline.sharedContent);
-      expect(product.frameworkSourcePath).toBe(`product/components/typography/${id}/react/docs/index.md`);
       expect(product.examples).toHaveLength(1);
       const example = product.examples[0];
       expect(example.sourcePath).toBe(`product/components/typography/${id}/examples/basic/react.tsx`);
@@ -256,12 +274,7 @@ describe('React Typography uses Native Web contracts for Text, Code and Kbd', ()
     }
     const text = react.componentCatalog.find((component) => component.id === 'text');
     expect(text.publicEntrypoints).toContain('@vyrnforge/react/text');
-    expect(text.frameworkSourcePath).toBe('product/components/typography/text/react/docs/index.md');
-    for (const id of ['text', 'code', 'kbd']) {
-      const component = react.componentCatalog.find((entry) => entry.id === id);
-      expect(component.frameworkContent.sections.find((section) => section.heading === 'React setup')).toBeDefined();
-      expect(JSON.stringify(component.frameworkContent)).not.toContain('@vyrnforge/web/styles.css');
-    }
+    expect(text.sharedContent).toEqual(native.componentCatalog.find(owner => owner.id === 'text').sharedContent);
   });
 });
 
@@ -275,13 +288,8 @@ describe('React Text consumer-first guide examples', () => {
     ]);
     expect(text.sharedContent.sections.map((section) => section.heading)).toContain('When to use');
     expect(text.sharedContent.sections.map((section) => section.heading)).toContain('When not to use');
-    expect(text.frameworkContent.sections.map((section) => section.heading)).toEqual([
-      'React setup', 'Semantic colors and custom themes', 'Choosing a semantic host',
-    ]);
-    expect(text.frameworkContent.sections.find((section) => section.heading === 'React setup')?.blocks
-      .some((block) => block.type === 'code' && block.language === 'tsx' &&
-        block.text.includes('<Text as="h2" variant="heading-md">'))).toBe(true);
-    expect(text.frameworkContent.sections.find((section) => section.heading === 'Choosing a semantic host')?.blocks
+    expect(text.sharedContent.sections.map(section => section.heading)).toContain('Semantic colors and custom themes');
+    expect(text.sharedContent.sections.find((section) => section.heading === 'Choosing a semantic host')?.blocks
       .some((block) => block.type === 'paragraph' && block.text.includes('as="h2"'))).toBe(true);
     for (const example of examples) {
       expect(example.sourcePath.endsWith('/react.tsx')).toBe(true);
@@ -426,6 +434,31 @@ describe('Modal and anchored-overlay families', () => {
 });
 
 describe('Input and field family', () => {
+  it('uses Studio for React fields and publishes traceable WCAG mappings and responsibilities', () => {
+    const model = documentationModel('react');
+    const family = model.componentFamilies.find(entry => entry.id === 'input-field');
+    for (const member of family.members.filter(entry => ['component:input', 'component:textarea'].includes(entry.unit))) {
+      const owner = model.componentCatalog.find(entry => 'component:' + entry.id === member.unit);
+      expect(owner.examples, member.unit).toEqual([]);
+      expect(owner.studio.exampleFrame.forms, member.unit).toBe(false);
+      expect(owner.accessibility.wcag.target, member.unit).toBe('2.2 AA');
+      const references = owner.standardReferences;
+      expect(references.ownership.library.length, member.unit).toBeGreaterThan(0);
+      expect(references.ownership.consumer.length, member.unit).toBeGreaterThan(0);
+      expect(references.evidence.assistiveTechnology, member.unit).toBeTruthy();
+      const criteria = references.criteria.map(item => item.id);
+      expect(criteria, member.unit).toEqual(expect.arrayContaining([
+        '1.3.1', '1.4.3', '1.4.10', '1.4.11', '2.1.1', '2.4.7', '2.4.11', '2.5.3', '2.5.8', '3.3.2', '4.1.2',
+      ]));
+      expect(references.criteria.filter(item => !item.label || !item.url), member.unit).toEqual([]);
+    }
+    const native = documentationModel('native-web');
+    for (const id of ['input', 'textarea', 'text-field']) {
+      const owner = native.componentCatalog.find(entry => entry.id === id);
+      expect(owner.examples.some(example => example.id === id + '/basic'), id).toBe(true);
+    }
+  });
+
   it('retains distinct native controls and compound field APIs with accurate framework routes', () => {
     const ids = ['input', 'textarea', 'text-field', 'password-field', 'search-field', 'number-field', 'otp-field'];
     for (const framework of ['native-web', 'react']) {
@@ -529,7 +562,7 @@ describe('Portable Studio page projection', () => {
 describe('Product-owned example frame capabilities', () => {
   it('projects form-enabled previews without broadening the default sandbox', () => {
     const model = documentationModel('react');
-    for (const id of ["input","textarea","text-field","number-field","native-select","select","combobox","multi-select","file-uploader","password-field","otp-field","search-field","file-input"]) {
+    for (const id of ["text-field","number-field","native-select","select","combobox","multi-select","file-uploader","password-field","otp-field","search-field","file-input"]) {
       expect(model.componentCatalog.find(unit => unit.id === id).studio.exampleFrame.forms, id).toBe(true);
     }
     expect(model.componentCatalog.find(unit => unit.id === 'tooltip').studio.exampleFrame.forms).toBe(false);
@@ -577,15 +610,15 @@ describe('Rendered documentation catalog projection', () => {
 });
 
 describe('Portable gallery presentation', () => {
-  it('compiles retained source-owned galleries and compact media routes', () => {
+  it('compiles retained source-owned galleries and compact media and typography routes', () => {
     const model = documentationModel('react');
-    for (const id of ["badge","divider","layout","list","icon","code","kbd","text"]) {
+    for (const id of ['badge','divider','layout','list']) {
       const unit = model.componentCatalog.find(entry => entry.id === id);
       expect(unit.gallery, id).toBeTruthy();
       expect(unit.gallery.sections.map(section => section.role)).toEqual(['playground','setup','examples','guidance','reference']);
       expect(unit.showcaseRoute).toBe('components/' + id + '/');
     }
-    for (const id of ['image','avatar']) {
+    for (const id of ['image','avatar','text','code','kbd','icon']) {
       const unit = model.componentCatalog.find(entry => entry.id === id);
       expect(unit.gallery, id).toBeNull();
       expect(unit.showcaseRoute).toBe('components/' + id + '/');

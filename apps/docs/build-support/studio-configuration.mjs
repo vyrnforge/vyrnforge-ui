@@ -228,6 +228,18 @@ function expandStudioField(entry) {
   return {...studioField(profile), ...(entry.description===undefined ? {} : {description:entry.description}),
     ...(entry.visual===undefined ? {} : {visual:entry.visual})};
 }
+// A contract may grow before a glyph exists. Only choices derived from
+// a product contract can take this fallback. Hand-authored visuals stay strict.
+export function familyChoice(editor, options) {
+  const field = { ...editor, options };
+  if (Object.hasOwn(visualChoices, field.visual) &&
+      options.some(option => !visualChoices[field.visual].includes(option.value))) {
+    delete field.visual;
+    field.editor = 'select';
+  }
+  return field;
+}
+
 // Keep authored contract references for the API inspector. The existing
 // resolver validates both grouped recipes and the older flat representation.
 export function prepareStudioConfiguration(definition, familyFields = {}) {

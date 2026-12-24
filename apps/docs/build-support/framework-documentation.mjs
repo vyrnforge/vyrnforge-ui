@@ -1,10 +1,11 @@
 import { measurementProfiles } from './measurement-profiles.mjs';
 import { normalizeGalleryPresentation } from './gallery-presentation.mjs';
 import { prepareStudioConfiguration, resolveStudioConfiguration } from './studio-configuration.mjs';
+import { readFamilyFields } from './family-fields.mjs';
 import { projectPropertyContractUsage, projectThemePropertyContracts } from './property-contracts.mjs';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { discoverProductGraph, directComponentReferences } from './product-documentation.mjs';
 import { deriveAccessibilityReferences } from './standard-references.mjs';
 
@@ -233,7 +234,14 @@ function measurementStyleSource(root, component, cssPath, fail) {
 // token candidates, not a public slot API or the result of the browser cascade.
 function studioFile(root, owner, filename) {
   const local = owner.facets.studio && path.join(owner.facets.studio, filename);
-  return exists(root, local) ? local : owner.facets.docs && path.join(owner.facets.docs, filename);
+  const legacy = owner.facets.docs && path.join(owner.facets.docs, filename);
+  if (!local) return legacy;
+  const hasLocal = exists(root, local);
+  if (exists(root, legacy) && (hasLocal || exists(root, path.join(owner.facets.studio, 'react.tsx')))) {
+    throw new Error(owner.id + ' must keep Studio metadata at ' + local + '. ' +
+      (hasLocal ? 'Remove the duplicate at ' : 'Move the file from ') + legacy);
+  }
+  return hasLocal ? local : legacy;
 }
 
 function measurementMetadata(root, component) {
@@ -331,7 +339,8 @@ function studioMetadata(root, owner) {
   }
   const familyFile = owner.componentFamily?.path && owner.componentFamily.path + '/studio/fields.json';
   const configuration = authored.configuration && prepareStudioConfiguration(
-    authored.configuration, familyFile && exists(root, familyFile) ? readJson(root, familyFile) : {},
+    authored.configuration, familyFile && exists(root, familyFile)
+      ? readFamilyFields(pathToFileURL(path.join(root, familyFile)), owner.id) : {},
   );
   const frame = authored.exampleFrame ?? {};
   if (!frame || typeof frame !== 'object' || Array.isArray(frame) ||

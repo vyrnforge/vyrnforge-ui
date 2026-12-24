@@ -1,4 +1,4 @@
-import { useCallback, type MouseEvent, type MouseEventHandler } from 'react';
+import { useCallback, type MouseEventHandler, type SyntheticEvent } from 'react';
 import { canActivate } from '../behaviors/activation.js';
 
 export interface UseActionActivationOptions {
@@ -8,13 +8,19 @@ export interface UseActionActivationOptions {
   onActivate?: MouseEventHandler<HTMLButtonElement>;
 }
 
-function isActivationAllowed(event: MouseEvent<HTMLButtonElement>, disabled?: boolean, ariaDisabled?: boolean) {
+export function guardActionActivation(
+  event: SyntheticEvent<HTMLButtonElement>,
+  disabled?: boolean,
+  ariaDisabled?: boolean,
+) {
   const element = event.currentTarget;
-  return canActivate({
+  const allowed = canActivate({
     disabled: disabled || element.matches(':disabled'),
     ariaDisabled: ariaDisabled || element.getAttribute('aria-disabled') === 'true',
     defaultPrevented: event.defaultPrevented,
   });
+  if (!allowed) event.preventDefault();
+  return allowed;
 }
 
 export function useActionActivation({
@@ -25,20 +31,12 @@ export function useActionActivation({
 }: UseActionActivationOptions): MouseEventHandler<HTMLButtonElement> {
   return useCallback(
     (event) => {
-      if (!isActivationAllowed(event, disabled, ariaDisabled)) {
-        event.preventDefault();
-        return;
-      }
+      if (!guardActionActivation(event, disabled, ariaDisabled)) return;
 
       onClick?.(event);
 
       // The consumer may cancel the event or disable the element during onClick.
-      if (!isActivationAllowed(event, disabled, ariaDisabled)) {
-        event.preventDefault();
-        return;
-      }
-
-      onActivate?.(event);
+      if (guardActionActivation(event, disabled, ariaDisabled)) onActivate?.(event);
     },
     [disabled, ariaDisabled, onClick, onActivate],
   );

@@ -107,7 +107,6 @@
     --_vf-button-fab-radius: var(--vf-fab-radius, 1rem);
     --_vf-button-fab-icon-size: var(--vf-fab-icon-size, 1.5rem);
     border-radius: var(--_vf-button-fab-radius);
-    box-shadow: var(--vf-fab-shadow, var(--vf-shadow-md));
     font-family: var(--vf-fab-font-family, var(--vf-control-font-family));
     font-weight: var(--vf-fab-font-weight, var(--vf-control-font-weight));
     max-inline-size: 100%;
@@ -208,15 +207,20 @@
     --_vf-button-background-pressed: var(--vf-color-surface-pressed);
   }
 
-  :where([data-vf-button][data-vf-fab]:active:not(:disabled)) {
+  /* Managed actions already resolve elevation, including active and disabled states. */
+  :where([data-vf-button][data-vf-fab]:not([data-vf-action])) {
+    box-shadow: var(--vf-fab-shadow, var(--vf-shadow-md));
+  }
+
+  :where([data-vf-button][data-vf-fab]:not([data-vf-action]):active:not(:disabled, [aria-disabled="true"])) {
     box-shadow: var(--vf-fab-shadow, var(--vf-shadow-sm));
   }
 
-  :where([data-vf-button][data-vf-fab]:disabled) {
+  :where([data-vf-button][data-vf-fab]:not([data-vf-action]):is(:disabled, [aria-disabled="true"])) {
     box-shadow: none;
   }
 
-  :where([data-vf-button]:is(:not([data-vf-action]), [data-vf-fab]):hover:not(:disabled)) {
+  :where([data-vf-button]:is(:not([data-vf-action]), [data-vf-fab]):hover:not(:disabled, [aria-disabled="true"])) {
     background: var(--_vf-button-background-hover);
     border-color: var(--_vf-button-background-hover);
   }
@@ -225,7 +229,7 @@
     border-color: var(--_vf-button-border);
   }
 
-  :where([data-vf-button]:is(:not([data-vf-action]), [data-vf-fab]):active:not(:disabled)) {
+  :where([data-vf-button]:is(:not([data-vf-action]), [data-vf-fab]):active:not(:disabled, [aria-disabled="true"])) {
     background: var(--_vf-button-background-pressed);
   }
 
@@ -238,7 +242,7 @@
     outline-offset: 1px;
   }
 
-  :where([data-vf-button]:is(:not([data-vf-action]), [data-vf-fab]):disabled) {
+  :where([data-vf-button]:is(:not([data-vf-action]), [data-vf-fab]):is(:disabled, [aria-disabled="true"])) {
     --_vf-button-background: var(--vf-color-disabled-background);
     --_vf-button-background-hover: var(--vf-color-disabled-background);
     --_vf-button-background-pressed: var(--vf-color-disabled-background);
@@ -263,7 +267,7 @@
   /* Joined Button actions are a visual recipe, not a selection/toolbar widget.
      Consumers provide a native group name when the related actions need one.
      All child buttons keep independent Tab stops and their own state. */
-  :where([data-vf-button-group]) {
+  :where([data-vf-button-group]:not([hidden])) {
     align-items: stretch;
     display: inline-flex;
     max-inline-size: 100%;

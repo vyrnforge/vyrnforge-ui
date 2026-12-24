@@ -64,6 +64,9 @@ test('React root auto-loads canonical aggregate styles, preserving existing root
   assert.match(css, /data-vf-code/);
   assert.match(css, /data-vf-kbd/);
   assert.match(css, /data-vf-button/);
+  assert.match(css, /data-vf-avatar/);
+  assert.match(css, /data-vf-badge/);
+  assert.match(css, /data-vf-divider/);
   assert.ok(Object.keys(result.metafile.inputs).some((file) => file.endsWith('/react/dist/browser.js')));
   assert.ok(!Object.keys(result.metafile.inputs).some((file) => file.endsWith('/styles/reset.css')));
 });

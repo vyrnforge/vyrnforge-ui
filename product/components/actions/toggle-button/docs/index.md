@@ -28,7 +28,9 @@ Pressed describes the committed on/off state; disabled describes whether the com
 
 ## Controlled and uncontrolled state
 
-Use uncontrolled state when the toggle owns its initial and subsequent state. Use controlled state when the application owns the committed value or needs to coordinate it with other UI, such as formatting that follows the currently selected cell. Native Web uses `connectToggleButton`; framework ports supply their documented state interfaces.
+Use uncontrolled state when the toggle owns its value. Use controlled state when the application coordinates the toggle with other UI, such as formatting that follows the selected cell. Native Web uses `connectToggleButton`.
+
+In React, set `defaultPressed` for an initial uncontrolled value. For controlled state, pass `pressed` and update it in `onPressedChange`. A disabled button or a click cancelled with `preventDefault()` leaves the value unchanged. The default button type is `button`.
 
 ## Related controls and grouping
 

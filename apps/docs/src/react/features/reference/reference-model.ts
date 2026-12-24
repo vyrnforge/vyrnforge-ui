@@ -18,7 +18,6 @@ export interface GuideUnit extends SpecializedApi {
 }
 export interface GalleryPresentation {
   anchorPrefix: string;
-  legacyGroup?: string;
   sections: readonly (GuideSectionLink & {role: 'playground' | 'setup' | 'examples' | 'guidance' | 'reference'})[];
   guidance: readonly {source: string; headings: readonly string[]; anchorPrefix?: string}[];
 }

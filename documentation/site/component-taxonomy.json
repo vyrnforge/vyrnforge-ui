@@ -113,10 +113,6 @@
       "canonical": "component:input",
       "members": [
         {
-          "unit": "component:input",
-          "purpose": "Edit a single native value with the appropriate input type."
-        },
-        {
           "unit": "component:textarea",
           "purpose": "Edit multiline text using native textarea semantics."
         },

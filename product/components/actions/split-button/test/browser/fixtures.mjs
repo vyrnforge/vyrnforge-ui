@@ -48,6 +48,30 @@ export async function createReactStory() {
       ),
     ),
     h('button', { id: 'after', type: 'button' }, 'After'),
+    h(
+      'form',
+      {
+        id: 'guarded-form',
+        onSubmit(event) {
+          event.preventDefault();
+          document.body.dataset.unexpectedSubmit = 'true';
+        },
+      },
+      h(
+        SplitButtonRoot,
+        null,
+        h(SplitButtonAction, { type: 'submit', 'aria-disabled': true, onClick: primary }, 'Unavailable action'),
+        h(SplitButtonTrigger, {
+          type: 'submit',
+          'aria-disabled': true,
+          onClick: selected,
+          onKeyDown(event) {
+            if (['Enter', ' ', 'ArrowDown', 'ArrowUp'].includes(event.key)) selected();
+          },
+        }, 'Unavailable options'),
+        h(SplitButtonContent, { 'aria-label': 'Unavailable commands' }, h(SplitButtonItem, null, 'Other command')),
+      ),
+    ),
   );
 }
 

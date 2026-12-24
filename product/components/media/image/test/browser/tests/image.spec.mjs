@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { expectNoAxeViolations } from '../../../../../../../tooling/testing/accessibility.mjs';
+import { expectHiddenAndRestored, expectNoAxeViolations } from '../../../../../../../tooling/testing/accessibility.mjs';
 
 const imagePort = process.env.VF_COMPONENT_PORT === 'react' ? 'react' : 'web';
 const imageFixtureUrl = '/components/image/' + imagePort + '.html';
@@ -13,6 +13,8 @@ test('Image preserves native semantics, responsive ratio and authored presentati
   }
 
   await expect(image).toHaveJSProperty('tagName', 'IMG');
+  await expectHiddenAndRestored(image);
+  await expect(image).toHaveCSS('display', 'block');
   await expect(image).toHaveAttribute('alt', 'Sample placeholder');
   await expect(image).toHaveAttribute('width', '16');
   await expect(image).toHaveAttribute('height', '16');

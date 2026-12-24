@@ -5,16 +5,16 @@ import { resolveStudioAdapter } from '../../src/react/features/developer-studio/
 import { compileFrameworkDocumentation } from '../../build-support/framework-documentation.mjs';
 
 import { iconEntries } from '../../src/react/features/icons/catalog.ts';
-import { makeIconPlayground } from '../../src/react/features/developer-studio/recipes/IconPlayground.tsx';
-import { resolveStudioConfiguration } from '../../build-support/studio-configuration.mjs';
-import iconStudio from '../../../../product/foundations/icon/docs/studio.json' with { type: 'json' };
 
 const { studioPages } = compileFrameworkDocumentation('react');
 const recipe = unit => resolveStudioAdapter(studioPages.find(page => page.current.unit === unit).current);
 const textPlayground = recipe('component:text');
 const codePlayground = recipe('component:code');
 const kbdPlayground = recipe('component:kbd');
-const iconPlayground = makeIconPlayground(iconEntries, resolveStudioConfiguration(iconStudio.configuration));
+const iconPlayground = resolveStudioAdapter({
+  ...studioPages.find(page => page.current.unit === 'component:icon').current,
+  recipeInput: iconEntries,
+});
 
 it('shares one typography role vocabulary and preserves optional inline Code semantics', () => {
   const text = textPlayground.fields.find(field => field.key === 'variant');

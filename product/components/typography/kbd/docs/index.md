@@ -22,6 +22,8 @@ Native `<kbd>` conveys user keyboard input. Styling adds the canonical `data-vf-
 
 `@vyrnforge/web/styles/kbd.css` supplies the keycap treatment, monospace identity, and shared theme/forced-colors behavior. Use `<kbd data-vf-kbd data-vf-typography="label-md">Ctrl</kbd>` to apply a shared role. The Kbd stylesheet includes role styling. The visual keycap does not become an interactive control.
 
+In React, use `variant` to select a shared role, for example `<Kbd variant="label-md">Ctrl</Kbd>`. Omit it for the default keycap size. Both retain the monospace typeface.
+
 ## Accessibility
 
 - Describe shortcuts in text and provide a discoverable alternative for application actions; keyboard-only shortcuts must not be the only available path.

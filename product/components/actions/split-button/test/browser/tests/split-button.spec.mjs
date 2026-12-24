@@ -1,8 +1,10 @@
 import { test, expect } from '@playwright/test';
-import { expectNoAxeViolations } from '../../../../../../../tooling/testing/accessibility.mjs';
+import { expectHiddenAndRestored, expectNoAxeViolations } from '../../../../../../../tooling/testing/accessibility.mjs';
 const port = process.env.VF_COMPONENT_PORT || 'react';
 
 async function assertSplitButtonSemantics(page) {
+  await expectHiddenAndRestored(page.locator('[data-vf-split-button-root]').first());
+  await expectHiddenAndRestored(page.locator('[data-vf-split-button-action]').first());
   await expect(page.getByRole('button', { name: 'Save', exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: 'More save options' })).toHaveAttribute('aria-haspopup', 'menu');
   await expect(page.locator('#trigger')).toHaveAttribute('aria-expanded', 'false');
@@ -62,4 +64,22 @@ test('runtime split button keeps primary activation independent and inherits key
   await page.keyboard.press('Tab');
   await expect(menu).toBeHidden();
   await expect(page.locator('#after')).toBeFocused();
+  if (port === 'react') {
+    const form = page.locator('#guarded-form');
+    for (const control of [form.locator('[data-vf-split-button-action]'), form.locator('[data-vf-split-button-trigger]')]) {
+      await control.focus();
+      await expect(control).toBeFocused();
+      await control.press('Enter');
+      await control.press('Space');
+      await control.evaluate(node => node.click());
+    }
+    const guardedTrigger = form.locator('[data-vf-split-button-trigger]');
+    await guardedTrigger.press('ArrowDown');
+    await guardedTrigger.press('ArrowUp');
+    await expect(guardedTrigger).toBeFocused();
+    await expect(guardedTrigger).toHaveAttribute('aria-expanded', 'false');
+    await expect(body).toHaveAttribute('data-primary-count', '2');
+    await expect(body).toHaveAttribute('data-selected-count', '1');
+    await expect(body).not.toHaveAttribute('data-unexpected-submit', 'true');
+  }
 });

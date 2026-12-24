@@ -1,98 +1,56 @@
-import {
-    useCallback,
-    useLayoutEffect,
-    useRef,
-    useState,
-} from 'react';
-
-import {
-    resolveInitialState,
-    resolveState,
-} from '../behaviors/state.js';
+import { useCallback, useLayoutEffect, useRef, useState } from 'react';
+import { resolveInitialState, resolveState } from '../behaviors/state.js';
 
 export interface UseActionStateOptions<T> {
-    value?: T;
-    defaultValue?: T;
-    fallback: T;
-    onChange?: (value: T) => void;
+  value?: T;
+  defaultValue?: T;
+  fallback: T;
+  onChange?: (value: T) => void;
 }
 
 export interface UseActionStateResult<T> {
-    readonly value: T;
-    readonly controlled: boolean;
-
-    setValue: (value: T) => void;
-
-    updateValue: (
-        transition: (current: T) => T,
-    ) => void;
+  readonly value: T;
+  readonly controlled: boolean;
+  setValue: (value: T) => void;
+  /** Return the requested value, even when a controlled parent can reject it. */
+  updateValue: (transition: (current: T) => T) => T;
 }
 
 export function useActionState<T>({
-    value,
-    defaultValue,
-    fallback,
-    onChange,
+  value,
+  defaultValue,
+  fallback,
+  onChange,
 }: UseActionStateOptions<T>): UseActionStateResult<T> {
-    const [internalValue, setInternalValue] =
-        useState<T>(() =>
-            resolveInitialState(defaultValue, fallback),
-        );
+  const [internal, setInternal] = useState<T>(() => resolveInitialState(defaultValue, fallback));
+  const { value: committed, controlled } = resolveState(value, internal);
+  const latest = useRef(committed);
 
-    const state = resolveState(
-        value,
-        internalValue,
-    );
+  useLayoutEffect(() => {
+    latest.current = committed;
+  }, [committed]);
 
-    const currentValueRef = useRef(state.value);
+  const updateValue = useCallback(
+    (transition: (current: T) => T) => {
+      // Only uncontrolled requests can advance state between React commits.
+      const current = controlled ? committed : latest.current;
+      const next = transition(current);
+      if (Object.is(current, next)) return current;
+      if (!controlled) {
+        latest.current = next;
+        setInternal(() => next);
+      }
+      onChange?.(next);
+      return next;
+    },
+    [committed, controlled, onChange],
+  );
 
-    useLayoutEffect(() => {
-        currentValueRef.current = state.value;
-    }, [state.value]);
-
-    const setValue = useCallback(
-        (next: T) => {
-            const current = state.controlled
-                ? state.value
-                : currentValueRef.current;
-
-            if (Object.is(current, next)) {
-                return;
-            }
-
-            if (!state.controlled) {
-                currentValueRef.current = next;
-                setInternalValue(() => next);
-            }
-
-            onChange?.(next);
-        },
-        [
-            state.controlled,
-            state.value,
-            onChange,
-        ],
-    );
-
-    const updateValue = useCallback(
-        (transition: (current: T) => T) => {
-            const current = state.controlled
-                ? state.value
-                : currentValueRef.current;
-
-            setValue(transition(current));
-        },
-        [
-            state.controlled,
-            state.value,
-            setValue,
-        ],
-    );
-
-    return {
-        value: state.value,
-        controlled: state.controlled,
-        setValue,
-        updateValue,
-    };
+  const setValue = useCallback(
+    (next: T) => {
+      updateValue(() => next);
+    },
+    [updateValue],
+  );
+  return { value: committed, controlled, setValue, updateValue };
 }

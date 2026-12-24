@@ -192,14 +192,26 @@ function compactArticleTargets(unit: GuideUnit | GalleryUnit, links: DocsLinks, 
     const href = byId.get(example.id);
     if (!href) continue;
     const id = example.id.slice(unit.id.length + 1);
-    targets[gallery ? galleryExampleId(unit, example, gallery) : prefix + '-example-' + id] = href;
+    targets[(gallery?.anchorPrefix ?? prefix) + '-example-' + id] = href;
     if (example.documentationSection) targets[prefix + '-' + slug(example.documentationSection)] ??= href;
   }
   for (const section of unit.sharedContent.sections ?? []) targets[prefix + '-guidance-' + slug(section.heading)] ??= tabFor(section.heading);
-  for (const section of unit.frameworkContent?.sections ?? []) {
-    const target = tabFor(section.heading);
-    targets[prefix + '-configuration-' + slug(section.heading)] ??= target;
-    targets[prefix + '-integration-' + slug(section.heading)] ??= target;
+  // Keep published fragments when an owner folds framework notes into its guide.
+  const headings = (unit.frameworkContent ?? unit.sharedContent).sections.map(section => section.heading);
+  if (!unit.frameworkContent) headings.push('React setup');
+  for (const heading of headings) {
+    const target = tabFor(heading);
+    targets[prefix + '-configuration-' + slug(heading)] ??= target;
+    targets[prefix + '-integration-' + slug(heading)] ??= target;
+  }
+  if (unit.id === 'image' || headings.includes('Choosing a field component') || headings.includes('Controlled values')) {
+    targets[prefix + '-configuration'] = '#studio-api';
+  }
+  if (headings.includes('React tokens')) targets[prefix + '-tokens'] = '#studio-css';
+  if (unit.id === 'icon') {
+    targets['react-icon-authoring-react-color-and-theming'] = '#studio-css';
+    targets['react-icon-authoring-inline-svg-tags'] = '#studio-api';
+    targets['react-icon-guidelines'] = '#studio-standards';
   }
   // Preserve the former gallery's reference destination without its layout metadata.
   targets[prefix + '-related'] ??= '#studio-api';
@@ -271,17 +283,31 @@ export function chipUsage(chip: GuideUnit | null | undefined,links: DocsLinks) {
     </Flow>
   </div>;
 }
-function galleryExampleId(unit: { id: string },example: { id: string },presentation: GalleryPresentation) {
-  const slug=example.id.slice(unit.id.length+1);
-  return presentation.legacyGroup==='typography'?presentation.anchorPrefix+'-'+unit.id+'-'+slug:presentation.anchorPrefix+'-example-'+slug;
+export function typographyUsage(unit: GuideUnit, links: DocsLinks) {
+  // Keep published fragments working after the Typography galleries retire.
+  const prefix = 'react-' + unit.id;
+  const targets = compactArticleTargets(unit, links, [], prefix);
+  targets['react-typography-setup'] = '#studio-api';
+  targets['react-typography-preview'] = '#studio-api';
+  targets['react-typography-guidelines'] = '#studio-standards';
+  targets['react-typography-reference'] = '#studio-api';
+  if (unit.id === 'text') {
+    targets['react-text-authoring-semantic-colors-and-custom-themes'] = '#studio-css';
+    targets['react-text-authoring-choosing-a-semantic-host'] = '#studio-api';
+  }
+  if (unit.id === 'code') targets['react-code-authoring-semantic-authoring'] = '#studio-api';
+  for (const example of links.studioPage?.current?.reference?.examples ?? []) {
+    targets['react-typography-' + example.id.replace('/', '-')] = example.href;
+  }
+  return <CompactStudioGuide unit={unit} links={links} title={unit.title}
+    attribute="data-vf-docs-react-typography" anchor="react-typography-playground"
+    options={{ focusedTitle: true, attributeValue: unit.id }} targets={targets} />;
 }
 // Gallery metadata retains published anchors. Studio owns the interactive page.
 export function renderGalleryGuide(unit: GalleryUnit, links: DocsLinks) {
-  const { sections, legacyGroup } = unit.gallery;
+  const { sections } = unit.gallery;
   const anchor = required(sections.find(section => section.role === 'playground'), 'gallery playground section').id;
   return compactUsageArticle(unit, links, sections, anchor, {
-    attribute: 'data-vf-docs-react-' + (legacyGroup ?? unit.id),
-    attributeValue: legacyGroup ? unit.id : '',
     attributes: { 'data-vf-docs-gallery': unit.kind + ':' + unit.id },
     gallery: unit.gallery,
   });

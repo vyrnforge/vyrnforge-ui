@@ -38,7 +38,7 @@ function ImageInstance(props: ImageProps) {
       );
     };
     const observer =
-      typeof IntersectionObserver !== 'undefined'
+      props.loading === 'lazy' && typeof IntersectionObserver !== 'undefined'
         ? new IntersectionObserver((entries) => {
             if (entries.some((entry) => entry.isIntersecting)) {
               observer?.disconnect();
@@ -52,7 +52,7 @@ function ImageInstance(props: ImageProps) {
       observer?.disconnect();
       window.clearTimeout(timer);
     };
-  }, [knownRatio]);
+  }, [knownRatio, props.loading]);
   const pending = feedback === 'pending';
   return (
     <Flow
@@ -97,5 +97,5 @@ function ImageInstance(props: ImageProps) {
   );
 }
 export function StudioImagePreview(props: ImageProps) {
-  return <ImageInstance key={JSON.stringify([props.src, props.srcSet, props.sizes, props.loading])} {...props} />;
+  return <ImageInstance key={JSON.stringify([props.src, props.srcSet, props.sizes])} {...props} />;
 }

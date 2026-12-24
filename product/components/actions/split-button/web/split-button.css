@@ -1,7 +1,7 @@
 @import '#styles/command-menu.css';
 
 @layer vyrnforge.components {
-  [data-vf-split-button-root] {
+  [data-vf-split-button-root]:where(:not([hidden])) {
     display: inline-flex;
     position: relative;
     min-inline-size: 0;
@@ -20,7 +20,7 @@
     background: var(--vf-color-accent-background);
     color: var(--vf-color-accent-foreground);
   }
-  [data-vf-split-button-action] {
+  [data-vf-split-button-action]:where(:not([hidden])) {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -45,11 +45,11 @@
     border-end-end-radius: var(--vf-control-radius);
   }
   @media (forced-colors: none) {
-    :is([data-vf-split-button-action], [data-vf-split-button-trigger]):hover:not(:disabled) {
+    :is([data-vf-split-button-action], [data-vf-split-button-trigger]):hover:not(:disabled, [aria-disabled='true']) {
       background: var(--vf-color-accent-background-hover);
     }
-    :is([data-vf-split-button-action], [data-vf-split-button-trigger]):active:not(:disabled),
-    [data-vf-split-button-trigger][aria-expanded='true']:not(:disabled) {
+    :is([data-vf-split-button-action], [data-vf-split-button-trigger]):active:not(:disabled, [aria-disabled='true']),
+    [data-vf-split-button-trigger][aria-expanded='true']:not(:disabled, [aria-disabled='true']) {
       background: var(--vf-color-accent-background-pressed);
     }
   }
@@ -59,7 +59,7 @@
     outline: 2px solid var(--vf-color-focus-ring);
     outline-offset: 2px;
   }
-  :is([data-vf-split-button-action], [data-vf-split-button-trigger]):disabled {
+  :is([data-vf-split-button-action], [data-vf-split-button-trigger]):is(:disabled, [aria-disabled='true']) {
     background: var(--vf-color-disabled-background);
     color: var(--vf-color-disabled-foreground);
     border-color: var(--vf-color-disabled-border);
@@ -74,7 +74,7 @@
     :is([data-vf-split-button-action], [data-vf-split-button-trigger]):focus-visible {
       outline-color: Highlight;
     }
-    :is([data-vf-split-button-action], [data-vf-split-button-trigger]):disabled {
+    :is([data-vf-split-button-action], [data-vf-split-button-trigger]):is(:disabled, [aria-disabled='true']) {
       color: GrayText;
       border-color: GrayText;
     }

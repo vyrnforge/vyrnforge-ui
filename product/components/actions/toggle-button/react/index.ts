@@ -1,7 +1,8 @@
-import { createElement, forwardRef, useState } from 'react';
+import { createElement, forwardRef } from 'react';
 import type { ButtonHTMLAttributes, MouseEvent } from 'react';
 import { togglePressed } from '../../shared/behaviors/toggle.js';
 import { useActionActivation } from '../../shared/react/use-action-activation.js';
+import { useActionState } from '../../shared/react/use-action-state.js';
 
 export interface ToggleButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'aria-pressed'> {
   pressed?: boolean;
@@ -27,14 +28,16 @@ export const ToggleButton = forwardRef<HTMLButtonElement, ToggleButtonProps>(fun
   },
   ref,
 ) {
-  const [internalPressed, setInternalPressed] = useState(defaultPressed);
-  const currentPressed = pressed ?? internalPressed;
+  const state = useActionState<boolean>({
+    ...(pressed !== undefined && { value: pressed }),
+    defaultValue: defaultPressed,
+    fallback: false,
+  });
   const handleClick = useActionActivation({
     ...(disabled !== undefined && { disabled }),
     ...(onClick && { onClick }),
     onActivate(event) {
-      const nextPressed = togglePressed(currentPressed);
-      if (pressed === undefined) setInternalPressed(nextPressed);
+      const nextPressed = state.updateValue(togglePressed);
       onPressedChange?.(nextPressed, event);
     },
   });
@@ -43,7 +46,7 @@ export const ToggleButton = forwardRef<HTMLButtonElement, ToggleButtonProps>(fun
     ref,
     type,
     disabled,
-    'aria-pressed': currentPressed,
+    'aria-pressed': state.value,
     'data-vf-button': '',
     'data-vf-toggle-button': '',
     'data-vf-size': size,

@@ -26,6 +26,14 @@ Use display roles for prominent short titles, heading and title roles for hierar
 
 A `p` with a heading-like visual role is still a paragraph. A genuine `h2` styled as a title remains a second-level heading.
 
+## Choosing a semantic host
+
+In React, `as` selects the element and `variant` selects the visual role. For example, `<Text as="h2" variant="title-lg">Settings</Text>` remains a second-level heading. The defaults are `span` and `body-md`.
+
+## Semantic colors and custom themes
+
+Use `tone` for a theme-aware foreground such as `primary`, `secondary`, `accent` or `danger`. Omit it for the theme's default text color. Use `style={{ color: 'inherit' }}` to follow the surrounding element. Theme scopes and custom CSS token overrides apply to the same semantic colors.
+
 ## Native Web
 
 Load `@vyrnforge/web/styles/text.css`, apply `data-vf-text`, and set `data-vf-text-variant` for the desired visual role. Native elements retain their own semantic responsibility.

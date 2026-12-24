@@ -13,11 +13,10 @@ import {
   markup,
   iconImports,
   measurementSpecimen,
-  nativeActionForm,
-  nativeActionSource,
+  type Configuration,
+  type PreviewProps,
 } from '../../../../../tooling/studio/authoring.tsx';
-
-import type { Configuration, PreviewProps } from '../../../../../tooling/studio/authoring.tsx';
+import { nativeActionForm, nativeActionSource } from '../../studio/native-action-form.tsx';
 
 type ButtonConfig = Configuration &
   Required<Pick<ButtonProps, 'variant' | 'tone' | 'shape' | 'width' | 'elevation' | 'loading' | 'iconOnly'>> & {
@@ -32,6 +31,7 @@ type ButtonConfig = Configuration &
     fabSize: 'sm' | 'md' | 'lg';
     fabVariant: NonNullable<FabProps['variant']>;
     fabShape: NonNullable<FabProps['shape']>;
+    fabElevation: NonNullable<FabProps['elevation']> | 'default';
     extended: boolean;
     placement: NonNullable<FloatProps['placement']> | 'inline';
     offset: string;
@@ -151,6 +151,7 @@ export default {
     shape: buttonOnly,
     width: buttonOnly,
     elevation: buttonOnly,
+    fabElevation: fabOnly,
     iconOnly: buttonOnly,
     fabVariant: fabOnly,
     fabShape: fabOnly,
@@ -170,25 +171,30 @@ export default {
   },
 } as const;
 
+function fabProps(config: ButtonConfig) {
+  return {
+    size: config.fabSize,
+    type: config.nativeType,
+    variant: config.fabVariant,
+    shape: config.fabShape,
+    tone: config.tone,
+    extended: config.extended,
+    loading: config.loading,
+    disabled: config.disabled,
+    ...(config.fabElevation !== 'default' && { elevation: config.fabElevation }),
+    ...(config.ariaDisabled && { 'aria-disabled': true }),
+    ...(!config.extended && { 'aria-label': label(config, 'Save bookmark') }),
+  } satisfies FabProps;
+}
+
 function fabSpecimen(config: ButtonConfig, activate: () => void) {
   const name = label(config, 'Save bookmark');
+  const props = fabProps(config);
   const action = (
-    <Fab
-      size={config.fabSize}
-      type={config.nativeType}
-      variant={config.fabVariant}
-      shape={config.fabShape}
-      tone={config.tone}
-      extended={config.extended}
-      aria-disabled={config.ariaDisabled || undefined}
-      loading={config.loading}
-      disabled={config.disabled}
-      aria-label={config.extended ? undefined : name}
-      onClick={activate}
-    >
-      {config.trailing && config.extended ? name : null}
+    <Fab {...props} onClick={activate}>
+      {config.trailing && props.extended ? name : null}
       <Icon icon={bookmarkIcon} />
-      {!config.trailing && config.extended ? name : null}
+      {!config.trailing && props.extended ? name : null}
     </Fab>
   );
   const specimen = measurementSpecimen(action);
@@ -203,6 +209,7 @@ function fabSpecimen(config: ButtonConfig, activate: () => void) {
 }
 
 function fabSource(config: ButtonConfig) {
+  const props = fabProps(config);
   const name = label(config, 'Save bookmark');
   const artwork = '<Icon icon={bookmarkIcon} />';
   const children = config.extended
@@ -213,16 +220,17 @@ function fabSource(config: ButtonConfig) {
   const action = markup(
     'Fab',
     [
-      attribute('type', config.nativeType, 'button'),
-      attribute('size', config.fabSize, 'md'),
-      attribute('variant', config.fabVariant, 'primary'),
-      attribute('shape', config.fabShape, 'rounded'),
-      attribute('tone', config.tone, 'accent'),
-      flag('extended', config.extended),
-      config.ariaDisabled && 'aria-disabled="true"',
-      flag('disabled', config.disabled),
-      flag('loading', config.loading),
-      config.extended ? '' : attribute('aria-label', name),
+      attribute('type', props.type, 'button'),
+      attribute('size', props.size, 'md'),
+      attribute('variant', props.variant, 'primary'),
+      attribute('shape', props.shape, 'rounded'),
+      attribute('tone', props.tone, 'accent'),
+      attribute('elevation', props.elevation),
+      flag('extended', props.extended),
+      props['aria-disabled'] && 'aria-disabled="true"',
+      flag('disabled', props.disabled),
+      flag('loading', props.loading),
+      attribute('aria-label', props['aria-label']),
     ],
     children,
   );

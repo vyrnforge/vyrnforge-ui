@@ -1,6 +1,6 @@
 @layer vyrnforge.components {
   /* Group layout */
-  :where([data-vf-action-group]) {
+  :where([data-vf-action-group]:not([hidden])) {
     display: inline-flex;
     flex-direction: row;
     flex-wrap: nowrap;

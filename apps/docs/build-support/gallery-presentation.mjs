@@ -15,10 +15,10 @@ const sectionDefaults = {
 export function normalizeGalleryPresentation(authored, context) {
   const { unit, framework, sharedContent, frameworkContent, examples } = context;
   const fail = detail => { throw new Error(unit + ' gallery: ' + detail); };
-  if (!allowed(authored, ['schemaVersion','eyebrow','anchorPrefix','legacyGroup','sections','setup','guidance','examples','apiLabel','related']) ||
+  if (!allowed(authored, ['schemaVersion','eyebrow','anchorPrefix','sections','setup','guidance','examples','apiLabel','related']) ||
       authored.schemaVersion !== 1 || !text(authored.eyebrow)) fail('invalid metadata');
   const anchorPrefix = authored.anchorPrefix ?? framework + '-' + unit.split(':')[1];
-  if (!identity(anchorPrefix) || (authored.legacyGroup !== undefined && authored.legacyGroup !== 'typography')) fail('invalid anchor or legacy group');
+  if (!identity(anchorPrefix)) fail('invalid anchor');
   if (authored.sections !== undefined && !allowed(authored.sections, Object.keys(sectionDefaults))) fail('invalid section overrides');
   const sections = Object.entries(sectionDefaults).map(([role, defaults]) => {
     const override = authored.sections?.[role] ?? {};
@@ -60,7 +60,7 @@ export function normalizeGalleryPresentation(authored, context) {
   if (authored.apiLabel !== undefined && !text(authored.apiLabel)) fail('invalid API label');
   return {
     schemaVersion: 1, eyebrow: authored.eyebrow, anchorPrefix,
-    legacyGroup: authored.legacyGroup ?? null, sections, setup: authored.setup,
+    sections, setup: authored.setup,
     guidance: authored.guidance, examples: options, apiLabel: authored.apiLabel ?? null, related,
   };
 }

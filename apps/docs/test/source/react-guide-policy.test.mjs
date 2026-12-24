@@ -63,7 +63,7 @@ it('React documentation uses public text, link, code and pressed controls in aud
     expect(source, file).not.toMatch(/\bh\(\s*['"](?:p|h[1-6]|a|button|code|pre|input|textarea|select|img)['"]\s*,/);
   }
   for (const file of [
-    'product/components/interactive-controls/input/examples/profile-edit/react.tsx',
+    'product/components/fields/input/test/browser/fixtures/profile-edit/react.tsx',
     'product/components/composite-widgets/compound-fields/text-field/examples/form/react.tsx',
   ]) {
     expect(readFileSync(file, 'utf8'), file).not.toMatch(/<(?:p|h[1-6]|a|button|input|textarea|select|div)\b/);

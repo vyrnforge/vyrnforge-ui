@@ -39,7 +39,7 @@ export interface PageData {
   iconEntries?: readonly IconEntry[];
   view: string; links: DocsLinks;
   button?: GuideUnit | null; toggle?: GuideUnit | null; buttonGroup?: GuideUnit | null; toggleGroup?: GuideUnit | null;
-  layout?: Omit<SpecializedApi,'title'> | null; typography?: SpecializedApi | null; icon?: SpecializedApi | null;
+  layout?: Omit<SpecializedApi,'title'> | null; typography?: GuideUnit | null; icon?: GuideUnit | null;
   image?: GuideUnit | null; avatar?: GuideUnit | null; divider?: SpecializedApi | null; badge?: SpecializedApi | null;
   chip?: GuideUnit | null; list?: SpecializedApi | null;
   overlayGuide?: UtilityGuide | null; motionGuide?: UtilityGuide | null; requestedTopic?: string | null;

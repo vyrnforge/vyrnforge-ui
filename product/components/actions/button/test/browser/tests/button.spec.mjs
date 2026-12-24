@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { build } from 'esbuild';
-import { expectNoAxeViolations } from '../../../../../../../tooling/testing/accessibility.mjs';
+import { expectHiddenAndRestored, expectNoAxeViolations } from '../../../../../../../tooling/testing/accessibility.mjs';
 
 const port = process.env.VF_COMPONENT_PORT || 'web';
 
@@ -269,6 +269,7 @@ test.describe('React Button action slots and layout', () => {
   test('joined buttons keep the outer corners and skip hidden siblings', async ({ page }) => {
     await page.goto('/components/button/react.html');
     const group = page.locator('#react-joined');
+    await expectHiddenAndRestored(group);
     const actions = group.getByRole('button');
     await expect(actions).toHaveCount(2);
     const first = actions.first();
@@ -376,6 +377,25 @@ test.describe('Button framework hydration', () => {
         await expect(extended).toHaveCSS('height', '56px');
         await extended.focus();
         await expect(extended).toBeFocused();
+        if (framework === 'react') {
+          const flat = page.locator('#react-fab-flat');
+          const raised = page.locator('#react-fab-raised');
+          await expect(extended).not.toHaveCSS('box-shadow', 'none');
+          await expect(flat).toHaveCSS('box-shadow', 'none');
+          await raised.evaluate(node => {
+            node.style.setProperty('--vf-shadow-lg', '0 0 11px red');
+            node.style.setProperty('--vf-shadow-md', '0 0 7px red');
+          });
+          await expect(raised).toHaveCSS('box-shadow', /11px/);
+          await raised.hover();
+          await page.mouse.down();
+          await expect(raised).toHaveCSS('box-shadow', /7px/);
+          await page.mouse.up();
+          await raised.evaluate(node => { node.disabled = true; });
+          await expect(raised).toHaveCSS('box-shadow', 'none');
+          await page.emulateMedia({ forcedColors: 'active' });
+          await expect(extended).toHaveCSS('box-shadow', 'none');
+        }
       });
       expect(errors.filter((error) => /hydration|mismatch/i.test(error))).toEqual([]);
       expect(pageErrors).toEqual([]);

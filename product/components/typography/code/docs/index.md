@@ -22,6 +22,10 @@ Inline Code is native `<code>`. Block Code is a native `<pre>` containing `<code
 
 The canonical Code styling uses `@vyrnforge/web/styles/code.css` and preserves monospace identity. Use `<code data-vf-code data-vf-typography="body-sm">` to apply a shared role. The Code stylesheet includes role styling. Code remains visually distinct from a normal paragraph and does not change the surrounding semantics.
 
+## Semantic authoring
+
+In React, pass a typography role through `variant` on inline `Code` or omit it for relative sizing. Pass source text directly to `CodeBlock`. It supplies the inner `code` element, preserves whitespace and scrolls long lines locally.
+
 ## Accessibility
 
 - Provide a meaningful description, caption, or surrounding instruction for examples when their purpose is not obvious.

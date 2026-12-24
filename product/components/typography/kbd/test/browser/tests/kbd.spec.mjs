@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { expectNoAxeViolations } from '../../../../../../../tooling/testing/accessibility.mjs';
+import { expectHiddenAndRestored, expectNoAxeViolations } from '../../../../../../../tooling/testing/accessibility.mjs';
 
 const port = process.env.VF_COMPONENT_PORT || 'web';
 
@@ -10,6 +10,7 @@ test('Kbd preserves native semantics, presentation and adapted readability', asy
   const kbd = page.locator('#kbd');
   await expect(kbd).toHaveJSProperty('tagName', 'KBD');
   await expect(kbd).toHaveAttribute('data-vf-kbd', '');
+  await expectHiddenAndRestored(kbd);
   await expect(kbd).toHaveCSS('display', 'inline-block');
   await expect(kbd).toHaveCSS('font-family', /mono/i);
   await expect(kbd).toHaveCSS('border-bottom-width', '2px');

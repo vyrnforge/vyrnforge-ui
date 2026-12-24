@@ -1,5 +1,4 @@
 import { Text, type TextElement, type TextVariant, type TextTone } from '@vyrnforge/react/text';
-import { colors } from '@vyrnforge/react';
 import {
   attribute,
   content,
@@ -20,6 +19,17 @@ type TextConfig = Configuration & {
   dateTime: string;
 };
 
+function textProps(c: TextConfig) {
+  const title = c.as === 'abbr' ? c.abbreviationTitle.trim() : '';
+  return {
+    variant: c.variant,
+    ...(c.tone === 'inherit' ? {} : { tone: c.tone }),
+    ...(c.tone === 'onAccent' ? { style: { backgroundColor: 'var(--vf-color-accent-background)' } } : {}),
+    ...(c.as === 'time' ? { dateTime: c.dateTime.trim() || '2026-01-01' } : {}),
+    ...(title ? { title } : {}),
+  };
+}
+
 export default {
   studio: true,
   previewEvents: false,
@@ -29,11 +39,7 @@ export default {
   },
   Preview({ config }: PreviewProps) {
     const c = config as TextConfig;
-    const props = {
-      variant: c.variant,
-      ...(c.tone === 'inherit' ? {} : { tone: c.tone }),
-      ...(c.tone === 'onAccent' ? { style: { backgroundColor: colors.accent } } : {}),
-    };
+    const props = textProps(c);
     const children = label(c, 'Readable content');
     if (c.as === 'figcaption')
       return (
@@ -44,18 +50,6 @@ export default {
           </Text>
         </figure>
       );
-    if (c.as === 'time')
-      return (
-        <Text as="time" {...props} dateTime={c.dateTime.trim() || '2026-01-01'}>
-          {children}
-        </Text>
-      );
-    if (c.as === 'abbr')
-      return (
-        <Text as="abbr" {...props} {...(c.abbreviationTitle.trim() ? { title: c.abbreviationTitle.trim() } : {})}>
-          {children}
-        </Text>
-      );
     return (
       <Text as={c.as} {...props}>
         {children}
@@ -64,20 +58,21 @@ export default {
   },
   source: (configuration: Configuration) => {
     const c = configuration as TextConfig;
+    const props = textProps(c);
     const text = markup(
       'Text',
       [
         attribute('as', c.as),
-        attribute('variant', c.variant),
-        attribute('tone', c.tone, 'inherit'),
-        c.tone === 'onAccent' ? 'style={{ backgroundColor: colors.accent }}' : '',
-        c.as === 'time' ? attribute('dateTime', c.dateTime.trim() || '2026-01-01') : '',
-        c.as === 'abbr' && c.abbreviationTitle.trim() ? attribute('title', c.abbreviationTitle.trim()) : '',
+        attribute('variant', props.variant),
+        attribute('tone', props.tone),
+        attribute('style', props.style),
+        attribute('dateTime', props.dateTime),
+        attribute('title', props.title),
       ],
       content(label(c, 'Readable content')),
     );
     return snippet(
-      [importLine('Text', 'text'), ...(c.tone === 'onAccent' ? ["import { colors } from '@vyrnforge/react';"] : [])],
+      [importLine('Text', 'text')],
       c.as === 'figcaption' ? markup('figure', [], markup('Text', ['as="p"'], 'Figure content') + '\n' + text) : text,
     );
   },

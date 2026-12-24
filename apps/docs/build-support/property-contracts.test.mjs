@@ -93,7 +93,7 @@ it('does not conflate compact, identity, switch and inherited ordinary control s
 it('reuses the common size editor for applicable action and editor showcases', () => {
   const families = {
     'geometry.control-size': ['actions/toggle-button', 'interactive-controls/checkbox', 'interactive-controls/radio'],
-    'geometry.editor-size': ['interactive-controls/input', 'interactive-controls/textarea', 'interactive-controls/native-select', 'composite-widgets/compound-fields/text-field', 'composite-widgets/collection-selection/combobox', 'composite-widgets/collection-selection/select', 'composite-widgets/compound-fields/number-field'],
+    'geometry.editor-size': ['fields/input', 'fields/textarea', 'interactive-controls/native-select', 'composite-widgets/compound-fields/text-field', 'composite-widgets/collection-selection/combobox', 'composite-widgets/collection-selection/select', 'composite-widgets/compound-fields/number-field'],
   };
   for (const [contract, owners] of Object.entries(families)) {
     const profile = studioField(propertyContractProfile(contract));
@@ -148,7 +148,7 @@ it('preserves specialized and composed size fields while sharing their editor vo
       "geometry.list-size"
     ],
     [
-      "product/foundations/icon/docs/studio.json",
+      "product/foundations/icon/studio/studio.json",
       "control-size",
       "media.icon-size"
     ],

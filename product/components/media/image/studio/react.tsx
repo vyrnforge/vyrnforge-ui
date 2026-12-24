@@ -37,7 +37,9 @@ function imageProps(c: ImageConfig): ImageProps {
     ...media,
     alt: c.decorative ? '' : c.alt,
     width: c.width,
-    ...(media.src === studioImageSource && !media.srcSet ? { height: c.width / 2 } : {}),
+    // Only the uncropped sample has known intrinsic dimensions. An explicit
+    // aspect ratio reserves its own box, even before the image loads.
+    ...(!style && media.src === studioImageSource && !media.srcSet ? { height: Math.round(c.width / 2) } : {}),
     ...(style ? { style } : {}),
   };
 }
@@ -58,16 +60,15 @@ export default {
     return props.src === studioImageSource && !props.srcSet ? <Image {...props} /> : <StudioImagePreview {...props} />;
   },
   source(configuration: Configuration) {
-    const c = configuration as ImageConfig;
-    const props = imageProps(c);
+    const props = imageProps(configuration as ImageConfig);
     return snippet(
       [importLine('Image', 'image')],
       markup('Image', [
         ...studioMediaAttributes(props),
         attribute('alt', props.alt),
         attribute('width', props.width),
-        attribute('height', props.height, undefined),
-        props.style ? 'style={' + JSON.stringify(props.style) + '}' : '',
+        attribute('height', props.height),
+        attribute('style', props.style),
       ]),
     );
   },

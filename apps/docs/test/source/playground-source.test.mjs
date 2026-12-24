@@ -7,10 +7,11 @@ import ts from 'typescript';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { normalizeConfiguration, defaultsFor, configurationGroups, bindStudioConfiguration } from '../../playground-config.mjs';
-import { checkboxPlayground, radioPlayground, switchPlayground, sliderPlayground, ratingPlayground, tooltipPlayground, avatarPlayground, badgePlayground, chipPlayground, dividerPlayground, listPlayground, loadingPlayground, backdropPlayground, inputPlayground, textareaPlayground, textFieldPlayground, sideNavPlayground } from '../../src/react/features/developer-studio/recipes/index.ts';
+import { checkboxPlayground, radioPlayground, switchPlayground, sliderPlayground, ratingPlayground, tooltipPlayground, avatarPlayground, badgePlayground, chipPlayground, dividerPlayground, listPlayground, loadingPlayground, backdropPlayground, textFieldPlayground, sideNavPlayground } from '../../src/react/features/developer-studio/recipes/index.ts';
 
 import { compactStudioUnits, reviewUnits } from '../../src/react/features/developer-studio/review-admission.mjs';
 import { productStudioUnits } from '../../src/react/features/developer-studio/product-recipes.ts';
+import { iconEntries } from '../../src/react/features/icons/catalog.ts';
 import * as adapters from '../../src/react/features/developer-studio/recipes/index.ts';
 import { collectStudioRecipes, hasStudioRecipe, resolveStudioAdapter } from '../../src/react/features/developer-studio/recipe-registry.ts';
 import { compileFrameworkDocumentation } from '../../build-support/framework-documentation.mjs';
@@ -21,7 +22,8 @@ let studioPages;
 function productRecipe(unit) {
   if (!productRecipes.has(unit)) {
     studioPages ??= compileFrameworkDocumentation('react').studioPages;
-    const adapter = resolveStudioAdapter(studioPages.find(page => page.current.unit === unit).current);
+    const { current } = studioPages.find(page => page.current.unit === unit);
+    const adapter = resolveStudioAdapter(unit === 'component:icon' ? { ...current, recipeInput: iconEntries } : current);
     expect(adapter, unit).not.toBeNull();
     productRecipes.set(unit, adapter);
   }
@@ -127,11 +129,10 @@ it('Pagination Studio uses the example defaults and bounds very large page windo
   expect(normalizeConfiguration(adapter.fields, { ...paginationDefaults, total: 10000, windowed: false }).windowed).toBe(true);
 });
 
-it('All existing Studio adapters have valid group and scenario metadata without orphaned fields', () => {
-  const { studioPages } = compileFrameworkDocumentation('react');
+it('All existing Studio adapters have valid group and preset metadata without orphaned fields', () => {
   const entries = Object.entries(adapters).filter(([name]) => name.endsWith('Playground'));
   for (const unit of productStudioUnits) {
-    entries.push([unit, resolveStudioAdapter(studioPages.find(page => page.current.unit === unit).current)]);
+    entries.push([unit, productRecipe(unit)]);
   }
   expect(entries.length).toBeGreaterThan(0);
   for (const [name, adapter] of entries) {
@@ -205,7 +206,10 @@ it('Generated playground examples typecheck and bundle against installed public 
     [loadingPlayground, {}], [loadingPlayground, { presentation: 'progress', value: 72 }],
     [loadingPlayground, { presentation: 'placeholder', shape: 'circle' }], [loadingPlayground, { presentation: 'custom' }],
     [backdropPlayground, {}], [backdropPlayground, { hidden: true, opacity: 0.5 }],
-    [inputPlayground, { type: 'email', required: true }], [textareaPlayground, { rows: '5', invalid: true }],
+    [productRecipe('component:input'), { type: 'email', required: true }],
+    [productRecipe('component:input'), { fieldSize: 'lg', initial: 'A & B', invalid: true, label: 'Name <required>' }],
+    [productRecipe('component:textarea'), { rows: '5', invalid: true }],
+    [productRecipe('component:textarea'), { autosize: true, minRows: '2', maxRows: '8', fullWidth: true }],
     [textFieldPlayground, {}], [textFieldPlayground, { editingMode: 'autosize', fieldSize: 'lg', error: 'Try again' }],
     [textFieldPlayground, { leadingIcon: true, prefix: '$', variant: 'filled', fullWidth: true }],
     [textFieldPlayground, { variant: 'underlined', labelPlacement: 'floating' }],

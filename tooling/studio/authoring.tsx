@@ -1,13 +1,12 @@
 import type { ReactNode } from 'react';
-import { Flow } from '@vyrnforge/react/layout';
-import { Input } from '@vyrnforge/react/input';
+
 const jsxText = (value: unknown) => '{' + JSON.stringify(value) + '}';
 export type Configuration = Record<string, unknown>;
 export type CollectionItem = { id: string; values: Record<string, string | number | boolean> };
 export type PreviewProps = {
   config: Configuration;
   update: (key: string, value: string | number | boolean | readonly CollectionItem[]) => void;
-  report?: ActionReport | undefined;
+  report?: ((name: string, payload?: Record<string, unknown>) => void) | undefined;
 };
 
 export const importLine = (component: string, path: string) => "import { " + component + " } from '@vyrnforge/react/" + path + "';";
@@ -48,23 +47,6 @@ export const iconImports = (symbol: string, path: string) => [
   importLine('Icon', 'icon'), "import { " + symbol + " } from '@vyrnforge/icons/" + path + "';",
 ];
 
-// Native action types share one real form specimen and public usage projection.
-type ActionReport = (name: string, payload?: Record<string, unknown>) => void;
-export function nativeActionForm(type: string, action: ReactNode, report?: ActionReport) {
-  if (type !== 'submit' && type !== 'reset') return action;
-  return <Flow as="form" gap="sm" align="center" style={{inlineSize:'100%'}}
-    onSubmit={event=>{event.preventDefault();report?.('onSubmit',{});}} onReset={()=>report?.('onReset',{})}>
-    <label>Form value <Input name="example" defaultValue="Example" /></label>{action}
-  </Flow>;
-}
-export function nativeActionSource(type: string, imports: string[], action: string, setup: readonly string[] = []) {
-  return type === 'submit' || type === 'reset'
-    ? snippet([...imports,importLine('Input','input'),importLine('Flow','layout')],
-      markup('Flow',['as="form"','gap="sm"','align="center"','onSubmit={event => event.preventDefault()}'],
-        '<label>Form value <Input name="example" defaultValue="Example" /></label>\n'+action),
-      {setup:[...setup,'// Native form behavior; handle submission in your application.']})
-    : snippet(imports,action,{setup});
-}
 // Documentation-only layout reservation; native phrasing wrappers are intentional.
 export function measurementSpecimen(action: ReactNode, Tag: 'div' | 'span' = 'div', fullWidth = false) {
   // A percentage-sized specimen needs a definite containing block at both levels.

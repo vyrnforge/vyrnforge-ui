@@ -46,8 +46,9 @@ export async function createReactStory({ client }) {
   return h(
     Fragment,
     null,
-    group('group', { defaultValue: 'bold' }, [
-      item('bold', 'Bold'),
+    group('group', { defaultValue: 'bold', role: 'toolbar' }, [
+      // Legacy overrides must never change the group semantics or submit a form.
+      h(ToggleGroupItem, { value: 'bold', type: 'submit', 'aria-pressed': false }, 'Bold'),
       item('italic', 'Italic'),
       item('disabled', 'Disabled', true),
       nested,

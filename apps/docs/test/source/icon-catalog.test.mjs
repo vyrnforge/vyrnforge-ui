@@ -5,7 +5,7 @@ import { matchesIcon } from '../../src/react/features/icons/icon-search.ts';
 import { resolveStudioAdapter } from '../../src/react/features/developer-studio/recipe-registry.ts';
 import { createConfigurationState, reduceConfiguration } from '../../src/react/features/developer-studio/state/configuration.ts';
 import { resolveStudioConfiguration } from '../../build-support/studio-configuration.mjs';
-import iconStudio from '../../../../product/foundations/icon/docs/studio.json' with { type: 'json' };
+import iconStudio from '../../../../product/foundations/icon/studio/studio.json' with { type: 'json' };
 
 const adapter = resolveStudioAdapter({
   unit: 'component:icon',

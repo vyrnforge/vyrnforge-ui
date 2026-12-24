@@ -115,6 +115,8 @@ export async function createReactStory({ client }) {
     ),
     createElement(Fab, { id: 'react-fab', size: 'lg', shape: 'round', loading: true, 'aria-label': 'Floating bookmark' }, createElement('svg', { 'aria-hidden': true })),
     createElement(Fab, { id: 'react-fab-extended', extended: true, variant: 'secondary' }, 'Create project'),
+    createElement(Fab, { id: 'react-fab-flat', extended: true, elevation: 'none' }, 'Flat action'),
+    createElement(Fab, { id: 'react-fab-raised', extended: true, elevation: 'high' }, 'Raised action'),
   );
 }
 

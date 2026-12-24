@@ -19,7 +19,8 @@
 
   /* Explicit elevation overrides */
 
-  :where([data-vf-action][data-vf-elevation='none']) {
+  /* Older adapters always emit Button's default "none" for an omitted FAB elevation. */
+  :where([data-vf-action][data-vf-elevation='none']:is(:not([data-vf-fab]), [data-vf-elevation-explicit])) {
     --_vf-action-shadow: none;
     --_vf-action-shadow-active: none;
   }

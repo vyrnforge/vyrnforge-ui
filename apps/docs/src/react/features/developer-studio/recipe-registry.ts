@@ -1,7 +1,6 @@
 import { productRecipes, productLoaders } from './product-recipes.ts';
 import * as exportedAdapters from './recipes/index.ts';
 import { bindStudioConfiguration } from '../../../../playground-config.mjs';
-import { makeIconPlayground } from './recipes/IconPlayground.tsx';
 import { makeAppShellPlayground } from './recipes/AppShellPlayground.tsx';
 import { makePaginationPlayground } from './recipes/PaginationPlayground.tsx';
 import type { StudioAdapter, StudioRecipeModel, StudioPageModel } from './model.ts';
@@ -36,13 +35,12 @@ export function collectStudioRecipes(exports: Record<string, unknown>) {
 
 type AuthoredRecipe = StudioAdapter & { recipeUnit: string };
 const authoredExports: Record<string, AuthoredRecipe | Readonly<Record<string, StudioAdapter>>> = exportedAdapters;
-const recipes = collectStudioRecipes({ ...authoredExports, ...productRecipes });
+const recipes = collectStudioRecipes(authoredExports);
 function configure(recipe: StudioAdapter, configuration: StudioRecipeModel['configuration']) {
   return configuration ? { ...recipe, ...bindStudioConfiguration(configuration, recipe.configurationRules) } : recipe;
 }
 
 const factories: Readonly<Record<string, (input: unknown, configuration?: StudioRecipeModel['configuration']) => StudioAdapter>> = Object.freeze({
-  'component:icon': makeIconPlayground,
   'component:app-shell': (input, configuration) => {
     if (!isRecord(input) || typeof input.source !== 'string') throw new Error('AppShell example source missing');
     return configure(makeAppShellPlayground({ source: input.source, ...(typeof input.styleSource === 'string' ? { styleSource: input.styleSource } : {}) }), configuration);
@@ -60,26 +58,35 @@ function isStudioAdapter(value: unknown): value is StudioAdapter {
   return isRecord(value) && Array.isArray(value.fields) && typeof value.Preview === 'function' && typeof value.source === 'function';
 }
 
-const loaded = new Map<string, StudioAdapter>();
+type RecipeFactory = (input: unknown, configuration?: StudioRecipeModel['configuration']) => unknown;
+const loaded = new Map<string, StudioAdapter | RecipeFactory>();
+
+function registerProductRecipe(unit: string, recipe: unknown) {
+  if (Object.hasOwn(recipes, unit) || Object.hasOwn(factories, unit)) {
+    throw new Error('Duplicate Studio recipe: ' + unit);
+  }
+  if (typeof recipe === 'function') {
+    loaded.set(unit, recipe as RecipeFactory);
+    return;
+  }
+  const adapter = isRecord(recipe) && { ...recipe, fields: [] };
+  if (!isStudioAdapter(adapter)) throw new Error('Invalid Studio recipe: ' + unit);
+  loaded.set(unit, adapter);
+}
+
+for (const [unit, recipe] of Object.entries(productRecipes)) registerProductRecipe(unit, recipe);
+
 export async function loadStudioPage(page?: StudioPageModel | null) {
   if (!page) return;
   const units = new Set([page.current.unit, ...(page.family?.members ?? []).map(member => member.unit)]);
   await Promise.all([...units].map(async unit => {
     const load = Object.hasOwn(productLoaders, unit) ? productLoaders[unit] : undefined;
     if (loaded.has(unit) || !load) return;
-    const { default: adapter } = await load();
-    if (!isRecord(adapter) || Object.hasOwn(recipes, unit) || Object.hasOwn(factories, unit)) {
-      throw new Error('Invalid or duplicate Studio recipe: ' + unit);
-    }
-    const candidate = { ...adapter, fields: [], recipeUnit: unit };
-    if (!isStudioAdapter(candidate)) throw new Error('Invalid Studio recipe: ' + unit);
-    loaded.set(unit, candidate);
+    registerProductRecipe(unit, (await load()).default);
   }));
 }
 
 function existingRecipe(unit: string): StudioAdapter | null {
-  const adapter = loaded.get(unit);
-  if (adapter) return adapter;
   if (!Object.hasOwn(recipes, unit)) return null;
   const candidate = recipes[unit];
   if (!isRecord(candidate) || !Array.isArray(candidate.fields)) throw new Error('Missing Studio recipe fields: ' + unit);
@@ -90,11 +97,15 @@ function existingRecipe(unit: string): StudioAdapter | null {
 export function resolveStudioAdapter(model?: StudioRecipeModel | null): StudioAdapter | null {
   if (!model) return null;
   const factory = Object.hasOwn(factories, model.unit) ? factories[model.unit] : undefined;
-  if (factory) return factory(model.recipeInput, model.configuration);
-  const recipe = existingRecipe(model.unit);
+  const recipe = factory ?? loaded.get(model.unit) ?? existingRecipe(model.unit);
+  if (typeof recipe === 'function') {
+    const adapter = recipe(model.recipeInput, model.configuration);
+    if (!isStudioAdapter(adapter)) throw new Error('Invalid Studio recipe: ' + model.unit);
+    return adapter;
+  }
   return recipe && configure(recipe, model.configuration);
 }
 
 export function hasStudioRecipe(unit: string) {
-  return Object.hasOwn(productLoaders, unit) || Object.hasOwn(recipes, unit) || Object.hasOwn(factories, unit);
+  return loaded.has(unit) || Object.hasOwn(productLoaders, unit) || Object.hasOwn(recipes, unit) || Object.hasOwn(factories, unit);
 }

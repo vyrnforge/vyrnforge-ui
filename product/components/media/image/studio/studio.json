@@ -28,6 +28,7 @@
             "kind": "text",
             "key": "alt",
             "label": "Alternative text",
+            "description": "Describe the image's purpose in context. Update the sample text when using a custom source.",
             "default": "Illustration of green hills beneath a yellow sun"
           }
         ]

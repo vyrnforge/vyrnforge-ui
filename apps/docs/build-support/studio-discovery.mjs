@@ -1,6 +1,7 @@
 import { existsSync } from 'node:fs';
 import path from 'node:path';
-import { discover, inside, slash } from '../../../tooling/repository.mjs';
+import { discover, inside, json, slash } from '../../../tooling/repository.mjs';
+import { documentationIdentity } from './product-documentation.mjs';
 
 export const registryPath = 'apps/docs/src/react/features/developer-studio/product-recipes.ts';
 
@@ -17,15 +18,18 @@ export function studioRegistrySource(repository = discover(), lazy = false) {
     if (!existsSync(inside(repository.root, unit.path + '/studio/studio.json'))) {
       throw new Error('Missing Studio configuration for ' + unit.id);
     }
-    units.push(unit.id);
+    const metadata = unit.path + '/docs/metadata.json';
+    const { id } = documentationIdentity(unit, existsSync(inside(repository.root, metadata)) ? json(repository.root, metadata) : {});
+    if (units.includes(id)) throw new Error('Duplicate Studio recipe: ' + id);
+    units.push(id);
     const name = 'recipe' + entries.length;
     const specifier = slash(path.relative(path.dirname(registryPath), source));
     if (lazy) {
-      loaders.push(JSON.stringify(unit.id) + ': () => import(' + JSON.stringify(specifier) + ')');
+      loaders.push(JSON.stringify(id) + ': () => import(' + JSON.stringify(specifier) + ')');
       continue;
     }
     imports.push('import ' + name + ' from ' + JSON.stringify(specifier) + ';');
-    entries.push(name + 'Playground: { ...' + name + ', fields: [], recipeUnit: ' + JSON.stringify(unit.id) + ' }');
+    entries.push(JSON.stringify(id) + ': ' + name);
   }
   imports.push('export const productStudioUnits = new Set(' + JSON.stringify(units) + ');');
   imports.push('export const productLoaders = {' + loaders.join(',\n') + '};');

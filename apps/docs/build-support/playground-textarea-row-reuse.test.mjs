@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolveStudioConfiguration } from './studio-configuration.mjs';
-const paths=["product/components/interactive-controls/textarea/docs/studio.json","product/components/composite-widgets/compound-fields/text-field/docs/studio.json"];
+const paths=["product/components/fields/textarea/studio/studio.json","product/components/composite-widgets/compound-fields/text-field/docs/studio.json"];
 const contracts=[{"rows":"geometry.textarea-fixed-rows","minRows":"geometry.textarea-min-rows-two","maxRows":"geometry.textarea-max-rows-eight"},{"rows":"geometry.textarea-fixed-rows-compact","minRows":"geometry.textarea-min-rows-one","maxRows":"geometry.textarea-max-rows-six"}];
 const previous=[
   [

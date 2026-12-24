@@ -20,8 +20,8 @@ export function ChoiceField({ field, value, disabled, id, description, described
       onValueChange={name => { if (name) update(name); }} />
   );
   const typography = field.visual === 'typography-role';
-  if (typography || field.editor === 'select' || (inline && (field.visual === 'tone' || field.visual === 'action-variant' || field.key === 'elevation'))) {
-    const tone = field.visual === 'tone' || field.key === 'tone';
+  if (typography || field.editor === 'select' || (inline && (field.visual === 'tone' || field.visual === 'action-variant'))) {
+    const tone = field.visual === 'tone';
     return <Flow direction={inline ? 'inline' : 'block'} align={inline ? 'center' : 'stretch'} gap="xs" className="vf-docs-playground-field">
       <Select id={id} label={field.label} value={String(value)} options={typography ? typographyRoleGroups(options) : options}
         disabled={disabled} fullWidth {...a11y}

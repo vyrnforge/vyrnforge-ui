@@ -36,6 +36,18 @@ Image does not change native `img` semantics, focusability, keyboard interaction
 
 The public styling entrypoint is `@vyrnforge/web/styles/image.css`. The only VyrnForge markup hook is `data-vf-image` on a native `img`. Native Web needs no Image runtime. React consumers can also use the thin `@vyrnforge/react/image` convenience component, which renders the same native `img` and applies the same CSS hook without changing browser semantics.
 
+## React attributes and refs
+
+`Image` accepts native image props including `srcSet`, `sizes`, `fetchPriority`, `onLoad` and `onError`. It forwards the ref to the underlying `HTMLImageElement` and accepts no children. Place alternative sources in a surrounding `picture`.
+
+## SSR and hydration
+
+The server renders an ordinary `img` with `data-vf-image`. Keep sources and attributes consistent between server and client. Image needs no client-side loading state to hydrate.
+
+## Styling
+
+Load `@vyrnforge/web/styles/image.css` in the application. Use CSS `aspect-ratio`, `object-fit` and `object-position` on the image to control cropping.
+
 ## Boundaries
 
 Image does not own network failures, placeholders, caching, lazy-loading policy, captions, interactive controls, or asset transformation. Keep those decisions with native HTML, the consuming application, or an independently justified higher-level media capability.

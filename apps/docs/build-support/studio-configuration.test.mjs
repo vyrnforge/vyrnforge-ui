@@ -1,9 +1,28 @@
 import { describe, expect, it } from 'vitest';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { propertyContractProfile } from './property-contracts.mjs';
+import { readFamilyFields, resolveFamilyFields } from './family-fields.mjs';
 import { studioField, studioFieldProfileNames, studioSizePresentation, prepareStudioConfiguration, resolveStudioConfiguration } from './studio-configuration.mjs';
 
 describe('Shared Studio metadata', () => {
+  it('derives new choices from the product and falls back when a glyph is unavailable', () => {
+    const variant = { kind: 'choice', key: 'variant', label: 'Variant', default: 'solid',
+      visual: 'action-variant', optionsFrom: 'appearance.appearance.variant' };
+    const source = () => "export const appearance = {variant: ['solid', 'new-choice']} as const;";
+    const fields = resolveFamilyFields({ variant }, source, 'component:sample');
+    const config = prepareStudioConfiguration({
+      sections: [{ label: 'Options', fields: [{ familyField: 'variant' }] }],
+    }, fields);
+    const field = resolveStudioConfiguration(config).fields[0];
+    expect(field.options.map(option => option.value)).toEqual(['solid', 'new-choice']);
+    expect(field.editor).toBe('select');
+    expect(field.visual).toBeUndefined();
+    for (const change of [{ default: 'invalid' }, { options: [] }, { optionsFrom: '../outside' }]) {
+      expect(() => resolveFamilyFields({ variant: { ...variant, ...change } }, source, 'component:sample'))
+        .toThrow('Invalid family choices for component:sample.variant');
+    }
+  });
+
   it('derives keys from grouped fields and keeps existing validation for contracts and family fields', () => {
     const family = { variant: { kind: 'text', key: 'variant', label: 'Variant', default: 'solid' } };
     const group = fields => prepareStudioConfiguration({ sections: [{ label: 'Options', fields }] }, family);
@@ -146,7 +165,7 @@ it('all authored Studio configurations resolve and exact shared definitions are 
     const authored = JSON.parse(readFileSync(new URL(path,root),'utf8')).configuration;
     if (!authored) continue; // checked-in example-only Studio metadata
     const familyFile = new URL('../../studio/fields.json', new URL(path,root));
-    const config = prepareStudioConfiguration(authored, existsSync(familyFile) ? JSON.parse(readFileSync(familyFile,'utf8')) : {});
+    const config = prepareStudioConfiguration(authored, existsSync(familyFile) ? readFamilyFields(familyFile, path) : {});
     expect(()=>resolveStudioConfiguration(config),path).not.toThrow();
     const inspect = (field,member=false) => {
       if (Object.hasOwn(field,'contract')) { used.add(propertyContractProfile(field.contract)); return; }

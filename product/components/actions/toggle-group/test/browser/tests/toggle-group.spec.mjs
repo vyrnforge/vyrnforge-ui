@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { expectNoAxeViolations } from '../../../../../../../tooling/testing/accessibility.mjs';
+import { expectHiddenAndRestored, expectNoAxeViolations } from '../../../../../../../tooling/testing/accessibility.mjs';
 
 const port = process.env.VF_COMPONENT_PORT || 'react';
 
@@ -9,6 +9,12 @@ test('initial native toggle state is present before activation', async ({ browse
     const page = await context.newPage();
     await page.goto(`/components/toggle-group/${port}.html`);
     const root = page.locator('#group');
+    await expectHiddenAndRestored(root);
+    await expectHiddenAndRestored(root.locator('[data-vf-toggle-group-item]').first());
+    if (port === 'react') {
+      await expect(root).toHaveAttribute('role', 'group');
+      await expect(root.getByRole('button', { name: 'Bold', exact: true })).toHaveAttribute('type', 'button');
+    }
     await expect(root.getByRole('button', { name: 'Bold', exact: true })).toHaveAttribute('aria-pressed', 'true');
     await expect(root.getByRole('button', { name: 'Italic', exact: true })).toHaveAttribute('aria-pressed', 'false');
   } finally {

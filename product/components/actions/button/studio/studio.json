@@ -109,6 +109,10 @@
           {
             "description": "Controls the visual elevation of the action.",
             "familyField": "elevation"
+          },
+          {
+            "familyField": "fabElevation",
+            "description": "Default uses the floating action shadow. None removes it."
           }
         ]
       },

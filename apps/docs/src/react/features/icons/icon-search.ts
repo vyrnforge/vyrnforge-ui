@@ -18,7 +18,3 @@ export function matchesIcon(name: string, query: string) {
   return normalize(name).includes(term) ||
     (aliases[name] ?? '').split(' ').some(alias => normalize(alias).includes(term));
 }
-
-export function iconLabel(name: string) {
-  return name.charAt(0).toUpperCase() + name.slice(1).replaceAll('-', ' ');
-}

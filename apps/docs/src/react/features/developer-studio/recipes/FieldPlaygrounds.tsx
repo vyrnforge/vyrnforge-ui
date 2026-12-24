@@ -1,17 +1,13 @@
-import { Input, type InputProps } from '@vyrnforge/react/input';
-import { Textarea, type TextareaProps } from '@vyrnforge/react/textarea';
+import type { InputProps } from '@vyrnforge/react/input';
+import type { TextareaProps } from '@vyrnforge/react/textarea';
 import { TextField, type TextFieldProps, type TextFieldInputProps } from '@vyrnforge/react/text-field';
-import { useId, useState, type ComponentProps, type ChangeEvent } from 'react';
+import { useState, type ComponentProps, type ChangeEvent } from 'react';
 import { Icon } from '@vyrnforge/react/icon';
 import { userIcon } from '@vyrnforge/icons/user';
-import { Flow } from '@vyrnforge/react/layout';
-import { Text } from '@vyrnforge/react/text';
 import { bindStudioConfiguration } from '../../../../../playground-config.mjs';
 import { resolveStudioConfiguration } from '../../../../../build-support/studio-configuration.mjs';
-import inputStudio from '../../../../../../../product/components/interactive-controls/input/docs/studio.json' with { type: 'json' };
-import textareaStudio from '../../../../../../../product/components/interactive-controls/textarea/docs/studio.json' with { type: 'json' };
 import textFieldStudio from '../../../../../../../product/components/composite-widgets/compound-fields/text-field/docs/studio.json' with { type: 'json' };
-import { importLine, label, flag, attribute, content, indent, markup, snippet, iconImports, measurementSpecimen } from './helpers.tsx';
+import { importLine, label, flag, attribute, markup, snippet, iconImports } from './helpers.tsx';
 
 import type { Configuration } from '../../../../../playground-config.mjs';
 import type { StudioAdapter } from '../model.ts';
@@ -22,60 +18,11 @@ type NativeFieldValues = {
   fullWidth: boolean; textAlign: NonNullable<InputProps['textAlign']>; type: NonNullable<InputProps['type']>;
   autosize: boolean; rows: number; minRows: number; maxRows: number; resize: NonNullable<TextareaProps['resize']> | 'native';
 };
-type NativeConfig = Configuration & NativeFieldValues;
 type TextConfig = Configuration & Omit<NativeFieldValues, 'type' | 'variant'> & {
   type: NonNullable<TextFieldInputProps['type']>; variant: NonNullable<TextFieldInputProps['variant']>;
   labelPlacement: NonNullable<TextFieldInputProps['labelPlacement']>; status: NonNullable<TextFieldInputProps['status']> | 'none';
   description: string; error: string; prefix: string; suffix: string; editingMode: 'single' | 'multiline' | 'autosize'; leadingIcon: boolean;
 };
-function nativeFieldAdapter(multiline: boolean, definition: Parameters<typeof resolveStudioConfiguration>[0]): StudioAdapter {
-  const name = multiline ? 'Textarea' : 'Input';
-  const fieldProps = (config: NativeConfig) => ({
-    placeholder: config.placeholder, disabled: config.disabled, readOnly: config.readOnly, required: config.required,
-    defaultValue: config.initial, 'aria-invalid': config.invalid || undefined,
-    variant: config.variant, ...(config.fieldSize === 'inherit' ? {} : { fieldSize: config.fieldSize }),
-    fullWidth: config.fullWidth, textAlign: config.textAlign,
-  });
-  return {
-    studio: true,
-    compactPresets: true,
-    ...bindStudioConfiguration(resolveStudioConfiguration(definition), multiline ? {
-      rows: { available: (c: Configuration) => !c.autosize, hideWhenUnavailable: true },
-      minRows: { available: (c: Configuration) => Boolean(c.autosize), hideWhenUnavailable: true },
-      maxRows: { available: (c: Configuration) => Boolean(c.autosize), hideWhenUnavailable: true },
-    } : {}),
-    Preview({ config: configuration, report }: PreviewProps) {
-      const config = configuration as NativeConfig;
-      const id = useId();
-      const key = JSON.stringify([config.type, config.initial]);
-      const onChange = (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => report?.('onChange', { length: event.currentTarget.value.length });
-      const control = multiline
-        ? <Textarea {...fieldProps(config)} id={id} key={key} onChange={onChange} autosize={config.autosize}
-            {...(config.autosize ? { minRows: Number(config.minRows), maxRows: Number(config.maxRows) } : { rows: Number(config.rows) })}
-            {...(config.resize === 'native' ? {} : { resize: config.resize })} />
-        : <Input {...fieldProps(config)} id={id} key={key} onChange={onChange} type={config.type} />;
-      return <Flow gap="xs" style={{ maxInlineSize: '100%', inlineSize: config.fullWidth ? '100%' : undefined }}>
-        <label htmlFor={id}><Text variant="label-md">{label(config, name)}</Text></label>
-        {!multiline && !config.fullWidth ? measurementSpecimen(control) : control}
-      </Flow>;
-    },
-    source(configuration: Configuration) {
-      const config = configuration as NativeConfig;
-      const control = markup(name, ['id="field"', attribute('placeholder', config.placeholder, ''), attribute('defaultValue', config.initial, ''),
-        multiline ? (config.autosize ? '' : 'rows={' + Number(config.rows) + '}') : attribute('type', config.type, 'text'),
-        attribute('variant', config.variant, 'outlined'), attribute('fieldSize', config.fieldSize, 'inherit'), attribute('textAlign', config.textAlign, 'start'), flag('fullWidth', config.fullWidth),
-        multiline ? flag('autosize', config.autosize) : '', multiline && config.autosize ? 'minRows={' + Number(config.minRows) + '}' : '', multiline && config.autosize ? 'maxRows={' + Number(config.maxRows) + '}' : '', multiline ? attribute('resize', config.resize, 'native') : '',
-        flag('disabled', config.disabled), flag('readOnly', config.readOnly), flag('required', config.required),
-        config.invalid ? 'aria-invalid="true"' : '']);
-      return snippet([importLine(name, name.toLowerCase()), importLine('Text', 'text')],
-        '<>\n  <label htmlFor="field"><Text variant="label-md">' + content(label(config, name)) + '</Text></label>\n' + indent(control, 2) + '\n</>');
-    },
-  };
-}
-export const inputPlayground = {
-  recipeUnit: 'component:input', ...nativeFieldAdapter(false, inputStudio.configuration), measurementZoom:'2', measurementControls: () => ['variant','fieldSize'] } satisfies StudioAdapter & { recipeUnit: string };
-export const textareaPlayground = {
-  recipeUnit: 'component:textarea', ...nativeFieldAdapter(true, textareaStudio.configuration), measurementControls: () => ['variant','fieldSize'] } satisfies StudioAdapter & { recipeUnit: string };
 function textFieldProps(config: TextConfig): TextFieldProps {
   const common = {
     label: label(config, 'Text field'), placeholder: config.placeholder,

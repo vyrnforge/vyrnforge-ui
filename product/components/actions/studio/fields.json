@@ -4,28 +4,7 @@
     "key": "variant",
     "label": "Variant",
     "default": "solid",
-    "options": [
-      {
-        "value": "solid",
-        "label": "Solid"
-      },
-      {
-        "value": "soft",
-        "label": "Soft"
-      },
-      {
-        "value": "outline",
-        "label": "Outline"
-      },
-      {
-        "value": "ghost",
-        "label": "Ghost"
-      },
-      {
-        "value": "text",
-        "label": "Text"
-      }
-    ],
+    "optionsFrom": "appearance.actionAppearance.variant",
     "visual": "action-variant"
   },
   "tone": {
@@ -33,32 +12,7 @@
     "key": "tone",
     "label": "Tone",
     "default": "accent",
-    "options": [
-      {
-        "value": "accent",
-        "label": "Accent"
-      },
-      {
-        "value": "neutral",
-        "label": "Neutral"
-      },
-      {
-        "value": "success",
-        "label": "Success"
-      },
-      {
-        "value": "warning",
-        "label": "Warning"
-      },
-      {
-        "value": "danger",
-        "label": "Danger"
-      },
-      {
-        "value": "info",
-        "label": "Info"
-      }
-    ],
+    "optionsFrom": "appearance.actionAppearance.tone",
     "visual": "tone"
   },
   "size": {
@@ -66,32 +20,8 @@
     "key": "size",
     "label": "Size",
     "default": "inherit",
-    "options": [
-      {
-        "value": "inherit",
-        "label": "Inherit"
-      },
-      {
-        "value": "xs",
-        "label": "Xs"
-      },
-      {
-        "value": "sm",
-        "label": "Sm"
-      },
-      {
-        "value": "md",
-        "label": "Md"
-      },
-      {
-        "value": "lg",
-        "label": "Lg"
-      },
-      {
-        "value": "xl",
-        "label": "Xl"
-      }
-    ],
+    "optionsFrom": "appearance.actionAppearance.size",
+    "inherit": true,
     "visual": "control-size"
   },
   "shape": {
@@ -99,59 +29,30 @@
     "key": "shape",
     "label": "Shape",
     "default": "rounded",
-    "options": [
-      {
-        "value": "square",
-        "label": "Square"
-      },
-      {
-        "value": "rounded",
-        "label": "Rounded"
-      },
-      {
-        "value": "pill",
-        "label": "Pill"
-      }
-    ]
+    "optionsFrom": "appearance.actionAppearance.shape"
   },
   "width": {
     "kind": "choice",
     "key": "width",
     "label": "Width",
     "default": "auto",
-    "options": [
-      {
-        "value": "auto",
-        "label": "Auto"
-      },
-      {
-        "value": "full",
-        "label": "Full"
-      }
-    ]
+    "optionsFrom": "appearance.actionAppearance.width"
   },
   "elevation": {
     "kind": "choice",
     "key": "elevation",
     "label": "Elevation",
     "default": "none",
-    "options": [
-      {
-        "value": "none",
-        "label": "None"
-      },
-      {
-        "value": "low",
-        "label": "Low"
-      },
-      {
-        "value": "medium",
-        "label": "Medium"
-      },
-      {
-        "value": "high",
-        "label": "High"
-      }
-    ]
+    "optionsFrom": "appearance.actionAppearance.elevation",
+    "editor": "select"
+  },
+  "fabElevation": {
+    "kind": "choice",
+    "key": "fabElevation",
+    "label": "Elevation",
+    "default": "default",
+    "optionsFrom": "appearance.actionAppearance.elevation",
+    "includeDefault": true,
+    "editor": "select"
   }
 }

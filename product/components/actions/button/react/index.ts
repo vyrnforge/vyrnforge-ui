@@ -105,6 +105,8 @@ export const Fab = forwardRef<HTMLButtonElement, FabProps>(function Fab(
     size,
     iconOnly: !extended,
     'data-vf-fab': '',
+    // Button normalizes omitted elevation to "none". FAB needs to distinguish an explicit opt-out.
+    'data-vf-elevation-explicit': props.elevation !== undefined ? '' : undefined,
     'data-vf-fab-shape': shape,
     'data-vf-fab-tone': tone,
   };

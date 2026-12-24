@@ -1,6 +1,7 @@
 import { existsSync, mkdirSync, cpSync, rmSync, lstatSync, writeFileSync, readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
-import { familySources, inside, id, json } from './repository.mjs';
+import { inside, id, json } from './repository.mjs';
+import { createAnalyzers, familySources } from './imports.mjs';
 
 import { entries, exportPlan, iconAssets, projectionPath } from './product.mjs';
 import { renderTokens } from './tokens.mjs';
@@ -32,6 +33,8 @@ export function stage(repository, packageId, options = {}) {
   if (existsSync(absolute)) throw new Error('Stage already exists; clean it explicitly: ' + target);
   mkdirSync(path.dirname(absolute), { recursive: true });
   const sourceRoot = inside(repository.root, plan.package.path);
+  const analyzer = createAnalyzers(repository.root);
+  const stagedSources = new Map();
   function copy(source, target, exclusions = []) {
     cpSync(source, target, {
       recursive: true, errorOnExist: true, force: false,
@@ -49,7 +52,7 @@ export function stage(repository, packageId, options = {}) {
       if (existsSync(dest)) throw new Error('Package shell conflicts with product source: ' + item.destination);
       mkdirSync(path.dirname(dest), { recursive: true });
       const unit = repository.units.find(unit => unit.id === item.unit);
-      const privateFiles = familySources(repository.root, unit, packageId);
+      const privateFiles = familySources(repository.root, unit, packageId, analyzer);
       if (item.generated === 'tokens') {
         if (existsSync(inside(repository.root, item.source))) copy(inside(repository.root, item.source), dest);
         else mkdirSync(dest, { recursive: true });
@@ -64,12 +67,15 @@ export function stage(repository, packageId, options = {}) {
         // Angular compiles each secondary entrypoint in its own source root.
         const base = packageId === 'angular' ? dest : path.join(absolute, 'src');
         const familyRoot = path.join(base, '_families', unit.family.id);
-        const runtime = path.join(familyRoot, unit.unitId, packageId);
+        const runtime = path.join(familyRoot, item.source.slice(unit.family.path.length + 1));
         mkdirSync(dest, { recursive: true });
         copy(inside(repository.root, item.source), runtime, ['docs', 'examples', 'test']);
         for (const file of privateFiles) {
           const target = path.join(familyRoot, file.slice(unit.family.path.length + 1));
-          if (!existsSync(target)) copy(inside(repository.root, file), target);
+          if (stagedSources.get(target) === file) continue;
+          if (existsSync(target)) throw new Error('Family projection collision: ' + file);
+          copy(inside(repository.root, file), target);
+          stagedSources.set(target, file);
         }
         const relative = './' + path.relative(dest, runtime).split(path.sep).join('/');
         for (const name of readdirSync(runtime)) {
@@ -79,7 +85,7 @@ export function stage(repository, packageId, options = {}) {
       } else {
         copy(inside(repository.root, item.source), dest, ['docs', 'examples', 'test']);
         const shared = inside(repository.root, unit.path + '/shared');
-        if (existsSync(shared)) {
+        if (!unit.family && existsSync(shared)) {
           for (const file of readdirSync(shared, { withFileTypes: true })) {
             if (!file.isFile() || !/^[a-z][a-z0-9-]*\.ts$/.test(file.name) || file.name === 'index.ts') {
               throw new Error('Invalid owner-local shared module: ' + unit.id + '/' + file.name);

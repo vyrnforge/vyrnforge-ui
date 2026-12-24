@@ -15,7 +15,7 @@ import { OverlayUtility } from '../utilities/overlay/OverlayUtility.tsx';
 import { MotionUtility } from '../utilities/motion/MotionUtility.tsx';
 import { StudioPage } from '../developer-studio/StudioPage.tsx';
 import { typographyApi, selectionApi, toggleGroupApi, toggleApi, iconApi, listApi, productApiGuide, chipApi, badgeApi, avatarApi, imageApi, dividerApi, layoutApi, buttonApi } from './ApiGuides.tsx';
-import { buttonUsageGuide, buttonGroupUsage, toggleUsage, selectionGuide, appShellUsage, productUsageGuide, chipUsage, renderGalleryGuide } from './UsageGuides.tsx';
+import { buttonUsageGuide, buttonGroupUsage, toggleUsage, selectionGuide, appShellUsage, productUsageGuide, chipUsage, renderGalleryGuide, typographyUsage } from './UsageGuides.tsx';
 import { required } from './reference-model.ts';
 import type { DocsLinks, PageData } from '../../app/page-model.ts';
 
@@ -69,6 +69,7 @@ export function ReferenceContent({page}:{page:PageData}) {
     case 'toggle-api':return toggleApi(toggle,links);
     case 'toggle-group':return toggleUsage(toggleGroup,links,true);
     case 'toggle-group-api':return toggleGroupApi(required(toggleGroup,'ToggleGroup API'),links);
+    case 'icon':return productUsageGuide(required(icon,'Icon guide'),links);
     case 'icon-library':return <IconLibrary links={links} entries={required(page.iconEntries, 'Icon catalog')} />;
     case 'icon-api':return iconApi(icon,links);
     case 'divider-api':return dividerApi(divider,links);
@@ -84,6 +85,7 @@ export function ReferenceContent({page}:{page:PageData}) {
     case 'badge-api':return badgeApi(badge,links);
     case 'avatar-api':return avatarApi(avatar,links);
     case 'image-api':return imageApi(image,links);
+    case 'typography':return typographyUsage(required(typography,'Typography guide'),links);
     case 'typography-api':return typographyApi(typography,links);
     case 'layout-api':return layoutApi(required(layout,'Layout API'),links);
     case 'api':return buttonApi(required(button,'Button API'),links);

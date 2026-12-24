@@ -7,11 +7,10 @@ import {
   markup,
   iconImports,
   measurementSpecimen,
-  nativeActionForm,
-  nativeActionSource,
   type Configuration,
   type PreviewProps,
 } from '../../../../../tooling/studio/authoring.tsx';
+import { nativeActionForm, nativeActionSource } from '../../studio/native-action-form.tsx';
 import { useState } from 'react';
 import { ToggleButton, type ToggleButtonProps } from '@vyrnforge/react/toggle-button';
 import { bookmarkIcon } from '@vyrnforge/icons/bookmark';

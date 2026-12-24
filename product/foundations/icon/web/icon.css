@@ -1,7 +1,7 @@
 @layer vyrnforge.reset, vyrnforge.tokens, vyrnforge.themes, vyrnforge.foundation, vyrnforge.components;
 
 @layer vyrnforge.components {
-  :where([data-vf-icon-host]) {
+  :where([data-vf-icon-host]:not([hidden])) {
     display: inline-flex;
     line-height: 0;
   }
@@ -9,7 +9,6 @@
   :where([data-vf-icon]) {
     --_vf-icon-size: var(--vf-icon-size-md, 1.25rem);
 
-    display: inline-block;
     flex: none;
 
     inline-size: var(--vf-icon-size, var(--_vf-icon-size));
@@ -18,6 +17,14 @@
     color: inherit;
     overflow: visible;
     vertical-align: -0.125em;
+  }
+
+  :where([data-vf-icon]:not([hidden])) {
+    display: inline-block;
+  }
+
+  :where([data-vf-icon][hidden]:not([hidden='until-found' i])) {
+    display: none;
   }
 
   :where([data-vf-icon][data-vf-size='sm']) {
