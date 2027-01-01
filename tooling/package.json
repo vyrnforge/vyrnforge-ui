@@ -10,8 +10,8 @@
   },
   "devDependencies": {
     "typescript": "6.0.3",
-    "@vue/compiler-sfc": "3.5.46",
-    "postcss": "8.5.32",
+    "@vue/compiler-sfc": "3.5.48",
+    "postcss": "8.5.35",
     "postcss-value-parser": "4.2.0"
   }
 }
